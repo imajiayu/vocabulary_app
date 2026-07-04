@@ -184,7 +184,10 @@ defineExpose({
 
 .is-disabled .editor-textarea {
   cursor: default;
-  color: rgba(250, 247, 242, 0.6);
+  color: rgba(250, 247, 242, 0.85);
+  /* 覆盖 WebKit/Chrome 对 :disabled 表单控件的额外置灰 */
+  -webkit-text-fill-color: rgba(250, 247, 242, 0.85);
+  opacity: 1;
 }
 
 /* ═══════════ 反馈模式 ═══════════ */
