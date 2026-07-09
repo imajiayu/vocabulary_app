@@ -5,7 +5,8 @@
       'is-selected': isSelected,
       'is-expanded': isExpanded,
       'is-task-1': prompt.task_type === 1,
-      'is-task-2': prompt.task_type === 2
+      'is-task-2': prompt.task_type === 2,
+      'has-sessions': hasSessions
     }"
   >
     <!-- Prompt Header (clickable) -->
@@ -261,6 +262,7 @@ onUnmounted(() => {
 
 /* ── Prompt Header ── */
 .prompt-header {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -296,10 +298,16 @@ onUnmounted(() => {
 /* ── Prompt Text (full display, no truncation) ── */
 .prompt-text {
   flex: 1;
+  min-width: 0;
   font-size: 13px;
   line-height: 1.5;
   color: var(--primitive-paper-300);
   word-break: break-word;
+}
+
+/* 有练习记录时右上角常显 chevron，给第一行留出通道 */
+.prompt-item.has-sessions .prompt-text {
+  padding-right: 20px;
 }
 
 .prompt-item.is-selected .prompt-text,
@@ -309,12 +317,13 @@ onUnmounted(() => {
 
 /* ── Expand Chevron ── */
 .expand-chevron {
-  flex-shrink: 0;
+  position: absolute;
+  top: 11px;
+  right: 12px;
   width: 16px;
   height: 16px;
-  margin-top: 2px;
   color: var(--primitive-ink-400);
-  transition: transform 0.2s ease, color 0.2s ease;
+  transition: transform 0.2s ease, color 0.2s ease, opacity 0.15s ease;
 }
 
 .expand-chevron.is-open {
@@ -322,21 +331,36 @@ onUnmounted(() => {
   color: var(--primitive-azure-400);
 }
 
-/* ── Action Buttons ── */
+/* ── Action Buttons (悬浮工具条，hover 时淡入右上角) ── */
 .action-buttons {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 4px;
-  margin-left: 4px;
-  flex-shrink: 0;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: rgba(22, 27, 40, 0.92);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.15s ease;
+  transform: translateX(4px);
+  transition: opacity 0.15s ease, transform 0.15s ease;
 }
 
 .prompt-item:hover .action-buttons {
   opacity: 1;
   pointer-events: auto;
+  transform: translateX(0);
+}
+
+/* hover 时 chevron 淡出，让位给工具条 */
+.prompt-item:hover .expand-chevron {
+  opacity: 0;
 }
 
 .action-btn {
@@ -559,11 +583,30 @@ onUnmounted(() => {
     line-height: 1.45;
   }
 
-  /* Always show action buttons on mobile */
+  /* Mobile: chevron 与操作按钮回归流式常显（无 hover 场景） */
+  .expand-chevron {
+    position: static;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .prompt-item.has-sessions .prompt-text {
+    padding-right: 0;
+  }
+
   .action-buttons {
+    position: static;
+    z-index: auto;
+    padding: 0;
+    margin-left: 4px;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     opacity: 1;
     pointer-events: auto;
-    margin-left: 4px;
+    transform: none;
+    flex-shrink: 0;
   }
 
   .action-btn {
@@ -591,6 +634,10 @@ onUnmounted(() => {
   .prompt-item:hover {
     background: rgba(250, 247, 242, 0.02);
     border-color: transparent;
+  }
+
+  .prompt-item:hover .expand-chevron {
+    opacity: 1;
   }
 
   .prompt-item:active {
