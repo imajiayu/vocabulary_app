@@ -224,6 +224,39 @@ export class SpeakingApi {
   }
 
   /**
+   * 获取每个主题的「上次练习时间」
+   * 关联 speaking_records → speaking_questions(topic_id)，按用户所有录音的 created_at 倒序，
+   * 前端归组取每个 topic 的最近一次时间。返回 { [topicId]: created_at }。
+   */
+  static async getTopicLastPracticedDirect(): Promise<Record<number, string>> {
+    const userId = getCurrentUserId()
+    // 分页拉取（规避 PostgREST 1000 行上限），全局按 created_at 倒序，
+    // 逐条归组：每个 topic 首次命中即其最近一次练习时间。
+    const rows = await paginateSupabase<Record<string, unknown>>(
+      (from, to) =>
+        supabase
+          .from('speaking_records')
+          .select('created_at, speaking_questions!inner(topic_id)')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .range(from, to),
+      1000,
+      '获取练习时间失败'
+    )
+
+    const result: Record<number, string> = {}
+    for (const row of rows) {
+      // 外键为「多对一」，PostgREST 通常返回对象；兼容数组形态防御处理
+      const q = row.speaking_questions as { topic_id?: number } | { topic_id?: number }[] | null
+      const topicId = Array.isArray(q) ? q[0]?.topic_id : q?.topic_id
+      if (topicId != null && !(topicId in result)) {
+        result[topicId] = row.created_at as string
+      }
+    }
+    return result
+  }
+
+  /**
    * 创建新话题
    */
   static async createTopicDirect(data: { part: number; title: string }): Promise<TopicGroup> {

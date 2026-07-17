@@ -8,7 +8,16 @@
           class="expand-icon"
           :class="{ 'is-rotated': isExpanded }"
         />
-        <span class="topic-title">{{ topic.title }}</span>
+        <div class="topic-heading">
+          <span class="topic-title">{{ topic.title }}</span>
+          <span v-if="lastPracticedText" class="topic-practiced">
+            <svg class="practiced-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" />
+              <polyline points="12 7 12 12 16 14" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            {{ lastPracticedText }}
+          </span>
+        </div>
       </div>
 
       <div class="topic-right">
@@ -104,10 +113,33 @@ import AppIcon from '@/shared/components/controls/Icons.vue'
 import QuestionItem from './QuestionItem.vue'
 import type { TopicGroup } from '@/shared/types'
 import { useSpeakingContext } from '../composables/useSpeakingContext'
+import { storeToRefs } from 'pinia'
+import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
 
 const props = defineProps<{
   topic: TopicGroup
 }>()
+
+// 该主题「上次练习时间」（跨题聚合的最近一次录音时间）
+const { topicLastPracticed } = storeToRefs(useSpeakingPracticeTimesStore())
+
+const lastPracticedText = computed(() => {
+  const ts = topicLastPracticed.value[props.topic.id]
+  return ts ? formatPracticedTime(ts) : ''
+})
+
+// DB 为 TIMESTAMP WITHOUT TIME ZONE（无 'Z' 后缀），强制按 UTC 解析
+function formatPracticedTime(timeStr: string): string {
+  const utcStr = timeStr.endsWith('Z') || timeStr.includes('+') ? timeStr : timeStr + 'Z'
+  const date = new Date(utcStr)
+  const diff = Date.now() - date.getTime()
+
+  if (diff < 60_000) return '刚刚练习'
+  if (diff < 3_600_000) return `${Math.floor(diff / 60_000)} 分钟前`
+  if (diff < 86_400_000) return `${Math.floor(diff / 3_600_000)} 小时前`
+  if (diff < 86_400_000 * 7) return `${Math.floor(diff / 86_400_000)} 天前`
+  return date.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' })
+}
 
 // Context state and methods
 const {
@@ -268,6 +300,14 @@ watch(() => props.topic.title, (newTitle) => {
   color: var(--primitive-gold-400);
 }
 
+.topic-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+
 .topic-title {
   font-size: 13px;
   font-weight: 500;
@@ -278,6 +318,26 @@ watch(() => props.topic.title, (newTitle) => {
 
 .topic-card.is-expanded .topic-title {
   color: var(--primitive-paper-200);
+}
+
+/* 上次练习时间 — 常驻可见的次要信息 */
+.topic-practiced {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--primitive-paper-500);
+}
+
+.practiced-icon {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  color: var(--primitive-gold-500);
+  opacity: 0.85;
 }
 
 /* ── Right side container ── */

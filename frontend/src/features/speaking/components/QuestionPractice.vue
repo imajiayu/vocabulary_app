@@ -79,6 +79,11 @@ import { Question, SpeakingRecord } from '@/shared/types'
 import RecordsList from './RecordsList.vue'
 import VoicePractice from './VoicePractice.vue'
 import { api } from '@/shared/api'
+import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
+
+const practiceTimes = useSpeakingPracticeTimesStore()
+// 乐观记录 tempId → topicId，用于保存确认后刷新左栏时间（避免保存期间切题错标主题）
+const pendingTopicIds = new Map<number, number>()
 
 const props = defineProps<{
   selectQuestion: Question | null
@@ -142,6 +147,9 @@ const handleDeleteRecord = async (recordId: number) => {
 // 处理新记录（含乐观记录）
 const handleNewRecord = (newRecord: SpeakingRecord) => {
   records.value.push(newRecord)
+  // 记下该乐观记录归属的主题，待保存确认后再刷新左栏时间
+  const topicId = props.selectQuestion?.topic_id
+  if (topicId != null) pendingTopicIds.set(newRecord.id, topicId)
 }
 
 // 后台保存成功：替换乐观记录为真实数据
@@ -150,14 +158,19 @@ const handleRecordSaved = ({ tempId, savedRecord }: { tempId: number, savedRecor
   if (index > -1) {
     records.value[index] = savedRecord
   }
+  // 保存确认后再刷新左侧该主题「上次练习时间」（兄弟树，走 Pinia 桥接）
+  const topicId = pendingTopicIds.get(tempId)
+  if (topicId != null) practiceTimes.markPracticed(topicId)
+  pendingTopicIds.delete(tempId)
 }
 
-// 后台保存失败：移除乐观记录
+// 后台保存失败：移除乐观记录（不刷新左栏时间，避免残留幻影时间）
 const handleRecordSaveFailed = (tempId: number) => {
   const index = records.value.findIndex(r => r.id === tempId)
   if (index > -1) {
     records.value.splice(index, 1)
   }
+  pendingTopicIds.delete(tempId)
 }
 
 // 处理临时记录
@@ -183,10 +196,10 @@ watch(() => props.selectQuestion, (newQuestion) => {
 /* ═══════════════════════════════════════════════════════════════════════════
    Studio Workspace - 录音工作室风格
 
-   桌面端：两栏 grid (1fr + 420px)，行分布 1fr auto
-     - main-stage (col:1, row:1) 题目+笔记，flex:1 填充
+   桌面端：两栏 grid (400px + 1fr)，行分布 1fr auto
+     - main-stage (col:1, row:1) 题目+笔记，flex:1 填充；中栏固定窄宽
      - voice-practice-sticky (col:1, row:2) 录音控制台，auto 高度
-     - history-panel (col:2, row:1/-1) 跨两行，内部滚动
+     - history-panel (col:2, row:1/-1) 跨两行，内部滚动；1fr 占主要宽度
    移动端：单列 flex，整页滚动
      - 三者均为 studio-workspace 直接子元素 → sticky 约束矩形覆盖全部内容
    ═══════════════════════════════════════════════════════════════════════════ */
@@ -195,7 +208,7 @@ watch(() => props.selectQuestion, (newQuestion) => {
   width: 100%;
   height: 100vh;
   display: grid;
-  grid-template-columns: 1fr 420px;
+  grid-template-columns: 400px 1fr;
   grid-template-rows: 1fr auto;
   background: linear-gradient(
     135deg,
@@ -445,7 +458,7 @@ watch(() => props.selectQuestion, (newQuestion) => {
   align-items: center;
   gap: 10px;
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--primitive-paper-200);
   letter-spacing: 0.02em;
@@ -517,7 +530,7 @@ watch(() => props.selectQuestion, (newQuestion) => {
 
 @media (max-width: 1024px) {
   .studio-workspace {
-    grid-template-columns: 1fr 340px;
+    grid-template-columns: 340px 1fr;
   }
 
   .main-stage {
@@ -654,7 +667,7 @@ watch(() => props.selectQuestion, (newQuestion) => {
 
 @media (max-height: 500px) and (orientation: landscape) {
   .studio-workspace {
-    grid-template-columns: 1fr 300px;
+    grid-template-columns: 300px 1fr;
   }
 
   .main-stage {

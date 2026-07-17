@@ -161,7 +161,7 @@ const formatTime = (timeStr: string) => {
 
 .record-time {
   font-family: var(--font-ui);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 500;
   color: var(--primitive-ink-400);
 }

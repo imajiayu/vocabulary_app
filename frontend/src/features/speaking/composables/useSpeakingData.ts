@@ -2,8 +2,12 @@ import { ref, computed } from 'vue'
 import type { Question, TopicGroup, PartGroup } from '@/shared/types'
 import { api } from '@/shared/api'
 import { speakingLogger } from '@/shared/utils/logger'
+import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
 
 export function useSpeakingData() {
+  // 各主题「上次练习时间」跨模块共享（Pinia，供侧边栏 TopicItem 渲染）
+  const practiceTimes = useSpeakingPracticeTimesStore()
+
   // State
   const loading = ref(false)
   const topics = ref<TopicGroup[]>([])
@@ -25,13 +29,21 @@ export function useSpeakingData() {
   async function loadTopics() {
     loading.value = true
     try {
-      const data = await api.speaking.getTopicsDirect()
+      // 题库与「各主题上次练习时间」并行加载，练习时间失败不阻断题库
+      const [data, lastPracticed] = await Promise.all([
+        api.speaking.getTopicsDirect(),
+        api.speaking.getTopicLastPracticedDirect().catch(err => {
+          speakingLogger.error('加载练习时间失败:', err)
+          return {} as Record<number, string>
+        })
+      ])
       if (Array.isArray(data)) {
         topics.value = JSON.parse(JSON.stringify(data))
       } else {
         speakingLogger.error('API返回的数据格式不正确:', data)
         topics.value = []
       }
+      practiceTimes.setAll(lastPracticed)
     } catch (e) {
       speakingLogger.error('加载目录失败:', e)
       topics.value = []
@@ -46,6 +58,7 @@ export function useSpeakingData() {
     expandedParts.value.clear()
     expandedTopics.value.clear()
     selectedQuestion.value = null
+    practiceTimes.clear()
   }
 
   // Toggle part expansion

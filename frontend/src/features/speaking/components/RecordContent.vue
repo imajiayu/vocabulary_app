@@ -136,7 +136,7 @@ const getDisplayText = () => {
 
 .section-label {
   font-family: var(--font-ui);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
@@ -170,8 +170,8 @@ const getDisplayText = () => {
 .transcript-text {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.7;
   color: var(--primitive-paper-300);
   white-space: pre-wrap;
   word-break: break-word;
@@ -206,14 +206,14 @@ const getDisplayText = () => {
 
 .score-number {
   font-family: var(--font-data);
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--primitive-gold-400);
 }
 
 .score-unit {
   font-family: var(--font-ui);
-  font-size: 10px;
+  font-size: 11px;
   color: var(--primitive-gold-500);
   opacity: 0.8;
 }
@@ -221,8 +221,8 @@ const getDisplayText = () => {
 .feedback-text {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: 16px;
+  line-height: 1.7;
   color: var(--primitive-paper-400);
   white-space: pre-wrap;
   word-break: break-word;
@@ -244,7 +244,7 @@ const getDisplayText = () => {
 .improved-text {
   margin: 0;
   font-family: var(--font-serif);
-  font-size: 14px;
+  font-size: 16px;
   line-height: 1.75;
   color: var(--primitive-paper-300);
   white-space: pre-wrap;
