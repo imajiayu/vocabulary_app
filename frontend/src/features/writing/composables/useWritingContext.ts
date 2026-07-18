@@ -150,6 +150,26 @@ export function createWritingContext(options: CreateWritingContextOptions = {}) 
     }
   }
 
+  // 包装"原地更新选中题目"的操作：这些方法会把 data.selectedPrompt 替换成新对象，
+  // 但父组件（HomePage）持有的是通过 onPromptSelected 同步的快照，只在选中/取消选中时
+  // 更新，不会自动跟随 mutation。这里显式回传，修复"保存笔记 / 改题后工作区不更新、
+  // 要刷新才生效"的问题。与 handleSelectPrompt/handleDeletePrompt 保持一致的同步模式。
+  async function handleUpdatePromptNotes(promptId: number, notes: string) {
+    const updated = await data.updatePromptNotes(promptId, notes)
+    if (data.selectedPrompt.value?.id === promptId) {
+      options.onPromptSelected?.(data.selectedPrompt.value)
+    }
+    return updated
+  }
+
+  async function handleUpdatePrompt(id: number, payload: Partial<WritingPrompt>) {
+    const updated = await data.updatePrompt(id, payload)
+    if (data.selectedPrompt.value?.id === id) {
+      options.onPromptSelected?.(data.selectedPrompt.value)
+    }
+    return updated
+  }
+
   const context: WritingContext = {
     // 状态
     loading: data.loading,
@@ -174,8 +194,8 @@ export function createWritingContext(options: CreateWritingContextOptions = {}) 
 
     // 题目操作
     createPrompt: data.createPrompt,
-    updatePrompt: data.updatePrompt,
-    updatePromptNotes: data.updatePromptNotes,
+    updatePrompt: handleUpdatePrompt,
+    updatePromptNotes: handleUpdatePromptNotes,
     deletePrompt: handleDeletePrompt,
     movePrompt: data.movePrompt,
     selectPrompt: handleSelectPrompt,
