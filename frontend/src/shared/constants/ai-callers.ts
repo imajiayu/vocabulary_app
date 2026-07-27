@@ -33,16 +33,6 @@ const _AI_CALLERS_LITERAL = {
     defaultModel: 'gemini-3-flash-preview',
     description: '作文按段给出修改建议（JSON 输出）',
   },
-  writing_outline_optimize: {
-    label: '写作·大纲优化',
-    group: 'writing',
-    defaultModel: 'gemini-3-flash-preview',
-  },
-  writing_paragraph_reoptimize: {
-    label: '写作·段落重优化',
-    group: 'writing',
-    defaultModel: 'gemini-3-flash-preview',
-  },
   writing_final_scoring: {
     label: '写作·最终评分',
     group: 'writing',

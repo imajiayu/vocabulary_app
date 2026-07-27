@@ -193,7 +193,6 @@ import type { WritingPrompt } from '@/shared/types/writing'
 import { useWritingContext, useWritingTimer } from '../composables'
 import { TASK_TIME_LIMITS } from '@/shared/types/writing'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
-import { editWritingText, streamWritingQuestion } from '@/shared/services/writing-ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
 import { logger } from '@/shared/utils/logger'
 import { useToast } from '@/shared/composables/useToast'
@@ -456,7 +455,7 @@ function handleReplace(newText: string) {
 }
 
 async function handleEditText(selectedText: string, instruction: string) {
-  return await editWritingText(selectedText, instruction, latestEssay.value)
+  return await context.handleEssayEdit(latestEssay.value, selectedText, instruction)
 }
 
 function handleAskQuestion(
@@ -465,7 +464,7 @@ function handleAskQuestion(
   selectedText?: string,
   signal?: AbortSignal
 ) {
-  return streamWritingQuestion(question, latestEssay.value, history, selectedText, signal)
+  return context.handleEssayAsk(latestEssay.value, question, history, selectedText, signal)
 }
 
 // 进入"写初稿"阶段时启动计时器（含从已有会话恢复的情况，修复计时器不走动的问题）

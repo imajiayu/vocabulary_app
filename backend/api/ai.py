@@ -34,6 +34,21 @@ ALLOWED_CHAT_FIELDS = {"model", "messages", "temperature", "max_tokens", "respon
 UPSTREAM_TIMEOUT = 120  # 秒
 
 
+def _proxy_status(upstream_status: int) -> int:
+    """
+    上游状态码 → 回给前端的状态码。三条代理路径（chat / transcribe / synthesize）共用。
+
+    4xx 原样透传：这类是"上游拒绝了请求内容"，前端据此才能判断改内容重发有没有意义。
+    目前只有 chat 真的用上了：带图请求撞上不支持 vision 的模型返回 400，前端去图重试一次
+    （见 frontend/src/shared/services/writing-ai.ts 的 IMAGE_REJECT_STATUSES）。
+    transcribe / synthesize 同样透传，但前端暂时只把错误展示出来，没有自动降级。
+
+    5xx 仍归一为 502：上游内部故障对前端只有"网关那边挂了"这一种含义，
+    透传 500/503 反而会让前端误以为是自己这一端的后端出错。
+    """
+    return upstream_status if 400 <= upstream_status < 500 else 502
+
+
 def _base_url() -> str:
     raw = os.environ.get("AI_BASE_URL")
     if not raw:
@@ -113,12 +128,30 @@ def chat():
 
     if not resp.ok:
         logger.warning("AI chat upstream %s: %s", resp.status_code, resp.text[:500])
-        return api_error(f"上游返回 {resp.status_code}: {resp.text[:300]}", 502)
+        return api_error(
+            f"上游返回 {resp.status_code}: {resp.text[:300]}", _proxy_status(resp.status_code)
+        )
 
     try:
         return api_success(resp.json())
     except ValueError:
         return api_error("上游响应不是合法 JSON", 502)
+
+
+def _error_stream(message: str, status: int):
+    """
+    把失败包装成单帧 SSE 错误流。
+
+    状态码放进 payload 而不是 Response 的 HTTP status：前端 streamAI 一旦看到非 200
+    就直接按状态码抛错、不再读 body，上游返回的具体原因就丢了。塞进帧里前端才能同时
+    拿到 status（用于判断能否改内容重发）和上游原文（用于排障与提示）。
+    """
+    def err_gen():
+        payload = json.dumps({"error": message, "status": status}, ensure_ascii=False)
+        yield f"data: {payload}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return Response(stream_with_context(err_gen()), mimetype="text/event-stream")
 
 
 def _stream_chat(upstream_url: str, headers: dict, body: dict):
@@ -129,28 +162,15 @@ def _stream_chat(upstream_url: str, headers: dict, body: dict):
         )
     except requests.RequestException as e:
         logger.error("AI chat stream upstream request failed: %s", e)
-
-        def err_gen():
-            payload = json.dumps({"error": f"上游请求失败: {e}"}, ensure_ascii=False)
-            yield f"data: {payload}\n\n"
-            yield "data: [DONE]\n\n"
-
-        return Response(stream_with_context(err_gen()), mimetype="text/event-stream")
+        # 请求压根没到上游，没有真实状态码可透传，按上游故障处理
+        return _error_stream(f"上游请求失败: {e}", 502)
 
     if not upstream.ok:
         status = upstream.status_code
         detail = upstream.text[:300]
         upstream.close()
         logger.warning("AI chat stream upstream %s: %s", status, detail)
-
-        def err_gen():
-            payload = json.dumps(
-                {"error": f"上游返回 {status}: {detail}"}, ensure_ascii=False
-            )
-            yield f"data: {payload}\n\n"
-            yield "data: [DONE]\n\n"
-
-        return Response(stream_with_context(err_gen()), mimetype="text/event-stream")
+        return _error_stream(f"上游返回 {status}: {detail}", _proxy_status(status))
 
     def sse_gen():
         try:
@@ -221,7 +241,9 @@ def transcribe():
         return api_error(f"STT 上游错误: {e}", 502)
 
     if not resp.ok:
-        return api_error(f"STT 上游返回 {resp.status_code}: {resp.text[:200]}", 502)
+        return api_error(
+            f"STT 上游返回 {resp.status_code}: {resp.text[:200]}", _proxy_status(resp.status_code)
+        )
 
     try:
         body = resp.json() or {}
@@ -282,7 +304,9 @@ def synthesize():
         return api_error(f"TTS 上游错误: {e}", 502)
 
     if not resp.ok:
-        return api_error(f"TTS 上游返回 {resp.status_code}: {resp.text[:200]}", 502)
+        return api_error(
+            f"TTS 上游返回 {resp.status_code}: {resp.text[:200]}", _proxy_status(resp.status_code)
+        )
 
     # OpenAI /audio/speech 返回音频二进制（Content-Type: audio/mpeg 等）
     audio_bytes = resp.content

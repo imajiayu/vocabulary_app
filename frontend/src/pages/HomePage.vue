@@ -289,6 +289,9 @@ const handleWritingSidebarToggle = (expanded: boolean) => {
 createWritingContext({
   onPromptSelected: (prompt) => {
     selectedPrompt.value = prompt
+  },
+  onImageSkipped: (reason) => {
+    toast.warning(reason)
   }
 })
 

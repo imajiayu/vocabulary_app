@@ -17,14 +17,25 @@ import {
   getParagraphFeedback,
   getFinalScores,
   streamOutlineQuestion,
-  editOutlineText
+  editOutlineText,
+  streamWritingQuestion,
+  editWritingText,
+  type WritingImageOptions
 } from '@/shared/services/writing-ai'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { logger } from '@/shared/utils/logger'
 
 const writingLogger = logger.create('Writing')
 
-export function useWritingData() {
+export interface UseWritingDataOptions {
+  /**
+   * 题目图表未能送达模型时的通知钩子，由 UI 层注入。
+   * 数据层只负责把降级原因传出去，不直接碰 toast（与本文件其余错误处理保持同一分层）。
+   */
+  onImageSkipped?: (reason: string) => void
+}
+
+export function useWritingData(options: UseWritingDataOptions = {}) {
   // ============================================================================
   // 状态
   // ============================================================================
@@ -455,6 +466,21 @@ export function useWritingData() {
   }
 
   /**
+   * 构造传给 AI 的题目图表选项。
+   * 只有 Task 1 有图表题；Task 2 是纯文字题，传图纯属浪费 token。
+   */
+  function promptImage(prompt: WritingPrompt | null): WritingImageOptions | undefined {
+    if (!prompt || prompt.task_type !== 1 || !prompt.image_url) return undefined
+    return {
+      imageUrl: prompt.image_url,
+      onImageSkipped: (reason) => {
+        writingLogger.warn('题目图表未参与本次 AI 调用:', reason)
+        options.onImageSkipped?.(reason)
+      }
+    }
+  }
+
+  /**
    * 提交初稿并触发 AI 逐段反馈
    */
   async function submitDraft(content: string) {
@@ -470,12 +496,13 @@ export function useWritingData() {
       word_count: wordCount
     })
 
-    // 调用 AI 获取逐段反馈（带大纲，保持论点方向）
+    // 调用 AI 获取逐段反馈（带大纲，保持论点方向；Task 1 另带题目图表）
     const feedback = await getParagraphFeedback(
       prompt.prompt_text,
       content,
       prompt.task_type,
-      outline
+      outline,
+      promptImage(prompt)
     )
 
     // AI 成功后才落 feedback + status，并切到反馈页
@@ -503,7 +530,8 @@ export function useWritingData() {
     const result = await getFinalScores(
       selectedPrompt.value.prompt_text,
       content,
-      selectedPrompt.value.task_type
+      selectedPrompt.value.task_type,
+      promptImage(selectedPrompt.value)
     )
 
     // 保存评分、时间并完成会话（单次写入）
@@ -539,7 +567,8 @@ export function useWritingData() {
       question,
       history,
       selectedText,
-      signal
+      signal,
+      promptImage(selectedPrompt.value)
     )
   }
 
@@ -560,7 +589,55 @@ export function useWritingData() {
       selectedPrompt.value.prompt_text,
       outline,
       selectedText,
-      instruction
+      instruction,
+      promptImage(selectedPrompt.value)
+    )
+  }
+
+  /**
+   * 正文问答（流式 + 多轮记忆）
+   * essayContext 由组件传入（初稿/终稿的当前文本），题目与 Task 1 图表由本层补齐
+   */
+  function handleEssayAsk(
+    essayContext: string,
+    question: string,
+    history: AiChatMessage[] = [],
+    selectedText?: string,
+    signal?: AbortSignal
+  ): AsyncGenerator<string> {
+    if (!selectedPrompt.value) {
+      throw new Error('No selected prompt')
+    }
+
+    return streamWritingQuestion(
+      selectedPrompt.value.prompt_text,
+      essayContext,
+      question,
+      history,
+      selectedText,
+      signal,
+      promptImage(selectedPrompt.value)
+    )
+  }
+
+  /**
+   * 编辑正文选中文本
+   */
+  async function handleEssayEdit(
+    essayContext: string,
+    selectedText: string,
+    instruction: string
+  ): Promise<string> {
+    if (!selectedPrompt.value) {
+      throw new Error('No selected prompt')
+    }
+
+    return editWritingText(
+      selectedPrompt.value.prompt_text,
+      essayContext,
+      selectedText,
+      instruction,
+      promptImage(selectedPrompt.value)
     )
   }
 
@@ -672,6 +749,8 @@ export function useWritingData() {
     submitFinal,
     handleOutlineAsk,
     handleOutlineEdit,
+    handleEssayAsk,
+    handleEssayEdit,
 
     // 状态管理
     updatePageState,

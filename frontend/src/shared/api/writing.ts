@@ -11,6 +11,7 @@ import { supabase } from '@/shared/config/supabase'
 import { countWords } from '@/shared/utils/text'
 import { getCurrentUserId } from '@/shared/composables/useAuth'
 import { logger } from '@/shared/utils/logger'
+import { clearImageCache } from '@/shared/utils/image'
 import { throwIfError } from './errors'
 import type {
   WritingFolder,
@@ -397,6 +398,9 @@ export class WritingApi {
    * 删除图片
    */
   static async deleteImage(url: string): Promise<void> {
+    // 图片没了，发给模型的那份压缩副本也该跟着失效
+    clearImageCache(url)
+
     const filename = this.extractFilename(url)
     if (!filename) return
 

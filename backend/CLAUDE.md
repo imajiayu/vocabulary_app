@@ -36,7 +36,8 @@ Flask 后端 — 关系生成 + TTS 缓存 + 外部 AI 代理（LLM/STT/TTS）�
 | 文件/目录 | 职责 |
 |------|------|
 | `app.py` | Flask 入口（CORS 来源限制、请求体大小限制 10MB、健康检查含活跃任务数） |
-| `api/ai.py` | 外部 AI 代理（LLM chat 同步+流式 / STT / TTS），上游 API key 只在本端 |
+| `api/ai.py` | 外部 AI 代理（LLM chat 同步+流式 / STT / TTS），上游 API key 只在本端；上游状态码经 `_proxy_status` 处理：4xx 透传、5xx 归一 502，流式则塞进 SSE 错误帧的 `status` 字段 |
+| `tests/` | pytest（AI 代理状态码契约，配合前端 `__tests__/ai-image-fallback.test.ts`） |
 | `api/generation.py` | 关系生成/停止/进度 API（SSE 空闲 5min 超时断开） |
 | `api/tts_cache.py` | TTS 音频缓存保存/删除（base64 → 文件系统，路径遍历防护） |
 | `generators/` | 5种关系生成器（synonym, antonym, root, confused, topic） |
@@ -91,6 +92,14 @@ AI_DEFAULT_TTS_VOICE=alloy
 ```bash
 source .venv/bin/activate && python -m backend.app
 ```
+
+## 测试
+
+```bash
+source .venv/bin/activate && python -m pytest backend/tests/ -q
+```
+
+不依赖数据库与 JWKS：`conftest.py` 只挂蓝图起最小 Flask 应用，上游 `requests.post` 由 `FakeResponse` 替身接管。
 
 ## 本地直连数据库（运维 / 数据补录）
 

@@ -42,8 +42,8 @@
           class="chat-msg"
           :class="msg.role"
         >
-          <div class="chat-bubble" v-if="msg.role === 'user'">{{ msg.content }}</div>
-          <div class="chat-bubble" v-else v-html="formatMarkdown(msg.content)">
+          <div class="chat-bubble" v-if="msg.role === 'user'">{{ messageText(msg.content) }}</div>
+          <div class="chat-bubble" v-else v-html="formatMarkdown(messageText(msg.content))">
           </div>
         </div>
         <div v-if="streaming" class="chat-msg assistant">
@@ -95,7 +95,7 @@ import { ref, inject, onMounted, onBeforeUnmount, nextTick, computed } from 'vue
 import type { ComputedRef, Ref } from 'vue'
 import type { CourseConfig } from '../../types/course'
 import type { ChatMessage } from '@/shared/services/ai'
-import { streamAI } from '@/shared/services/ai'
+import { streamAI, messageText } from '@/shared/services/ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
 import { useCourseTts } from '../../composables/useCourseTts'
 import { lookupCourseDefinition } from '../../composables/useCourseDefinitionLookup'

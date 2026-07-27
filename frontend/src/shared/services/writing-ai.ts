@@ -9,15 +9,22 @@
  * - final scoring 的 overall 由前端按 IELTS 规则计算，不让 LLM 算
  */
 
-import { callAI, streamAI, type ChatMessage } from './ai'
+import {
+  callAI,
+  streamAI,
+  buildUserContent,
+  AIError,
+  type AIOptions,
+  type CallAIOptions,
+  type ChatMessage,
+} from './ai'
 import type { ParagraphFeedback, ParagraphIssue, WritingScores } from '@/shared/types/writing'
 import { logger } from '@/shared/utils/logger'
 import { parseJsonResponse } from '@/shared/utils/json'
 import { countWords } from '@/shared/utils/text'
+import { fetchImageAsDataUri, ImageTooLargeError } from '@/shared/utils/image'
 import {
   PARAGRAPH_IMPROVEMENT_PROMPT,
-  OPTIMIZE_OUTLINE_PROMPT,
-  REOPTIMIZE_PARAGRAPH_PROMPT,
   FINAL_SCORING_PROMPT,
   TASK1_RUBRIC,
   TASK2_RUBRIC,
@@ -31,6 +38,142 @@ import {
 const TASK_MIN_WORDS = { 1: 150, 2: 250 } as const
 
 const log = logger.create('writing-ai')
+
+/**
+ * Task 1 题目图表的传递选项。
+ *
+ * 只有 Task 1 会带图（Task 2 是纯文字题），且图片对模型是"题目的一部分"，
+ * 不是附件 —— 所以随 user message 一起发，并在文本里点明它的作用。
+ */
+export interface WritingImageOptions {
+  /** Task 1 题目图表 URL；Task 2 或无图时留空 */
+  imageUrl?: string | null
+  /** 图片最终未能送达模型时回调（加载失败或模型不支持 vision），供 UI 提示 */
+  onImageSkipped?: (reason: string) => void
+}
+
+/** 带图时追加到 user message 的说明，避免模型把图当无关附件 */
+const IMAGE_HINT =
+  '\n\n（题目图表见随附图片。请据图核对作文中的数据、趋势与关键特征是否准确。）'
+
+/**
+ * 下载并压缩题目图片；失败则返回 null 并通知调用方降级。
+ * 图片是"锦上添花"，任何异常都不该阻断批改流程。
+ */
+async function prepareImage(image?: WritingImageOptions): Promise<string | null> {
+  if (!image?.imageUrl) return null
+  try {
+    return await fetchImageAsDataUri(image.imageUrl)
+  } catch (error) {
+    log.warn('题目图片准备失败，降级为纯文本:', error)
+    image.onImageSkipped?.(
+      error instanceof ImageTooLargeError
+        ? '题目图片过大，本次结果未参考图表'
+        : '题目图片加载失败，本次结果未参考图表'
+    )
+    return null
+  }
+}
+
+/**
+ * 网关"拒绝了请求内容"的状态码 —— 只有这几类才值得去图重发：
+ * - 400：模型不支持 vision（实测 claude 系走网关 vision 路由如此）
+ * - 413/415/422：请求体过大 / 媒体类型不支持 / 实体无法处理
+ *
+ * 反过来，鉴权（401/403）、限流（429）、上游故障（5xx）、以及未登录与网络中断
+ * （压根没到网关、没有 status）去图重发一样会失败：既白烧一轮完整 prompt 的 token，
+ * 又会弹出"图表读取失败"这种指错方向的提示，把真正的报错盖掉。这类一律原样冒泡。
+ *
+ * 不硬编码模型黑名单：网关侧修好 vision 路由后，这里会自动恢复带图，无需改代码。
+ *
+ * ⚠️ 依赖后端把上游真实状态码传出来（backend/api/ai.py 的 `_proxy_status` / `_error_stream`）：
+ * 非流式靠 HTTP status 透传 4xx，流式靠 SSE 错误帧里的 `status` 字段（SSE 一建立就改不了 HTTP status）。
+ * 后端一旦把状态码折叠掉，这里就恒为 false、整套降级变成死代码 —— 契约由两侧测试共同锁定，
+ * 见 __tests__/ai-image-fallback.test.ts 与 backend/tests/test_ai_proxy.py。
+ */
+const IMAGE_REJECT_STATUSES = new Set([400, 413, 415, 422])
+
+function isImageRejected(error: unknown): boolean {
+  return error instanceof AIError
+    && error.status !== undefined
+    && IMAGE_REJECT_STATUSES.has(error.status)
+}
+
+/** 非流式调用，带图被网关拒绝时去图重试一次 */
+async function callAIWithImage(
+  systemPrompt: string,
+  userMessage: string,
+  options: CallAIOptions,
+  image?: WritingImageOptions
+): Promise<string> {
+  const dataUri = await prepareImage(image)
+  if (!dataUri) return callAI(systemPrompt, userMessage, [], options)
+
+  try {
+    return await callAI(systemPrompt, userMessage + IMAGE_HINT, [], {
+      ...options,
+      imageDataUri: dataUri,
+    })
+  } catch (error) {
+    if (!isImageRejected(error)) throw error
+    log.warn('带图请求被网关拒绝，去图重试:', error)
+    image?.onImageSkipped?.('当前模型未能读取图表，本次结果未参考图表')
+    return callAI(systemPrompt, userMessage, [], options)
+  }
+}
+
+/** 拼一轮问答的完整 messages；带图时把图挂在最后这轮 user message 上 */
+function buildQaMessages(
+  systemPrompt: string,
+  history: ChatMessage[],
+  userTurn: string,
+  dataUri: string | null
+): ChatMessage[] {
+  return [
+    { role: 'system', content: systemPrompt },
+    ...history,
+    {
+      role: 'user',
+      content: dataUri ? buildUserContent(userTurn + IMAGE_HINT, dataUri) : userTurn,
+    },
+  ]
+}
+
+/**
+ * 流式调用，带图被网关拒绝时去图重试一次。
+ *
+ * 只在一个 chunk 都还没吐出去之前才重试 —— 否则用户会看到重复内容。
+ * 网关非 200 会在首个 chunk 前抛出，正好覆盖降级场景。
+ */
+async function* streamAIWithImage(
+  systemPrompt: string,
+  history: ChatMessage[],
+  userTurn: string,
+  options: AIOptions & { signal?: AbortSignal },
+  image?: WritingImageOptions
+): AsyncGenerator<string> {
+  const messages = (dataUri: string | null) =>
+    buildQaMessages(systemPrompt, history, userTurn, dataUri)
+
+  const dataUri = await prepareImage(image)
+  if (!dataUri) {
+    yield* streamAI(messages(null), options)
+    return
+  }
+
+  let emitted = false
+  try {
+    for await (const chunk of streamAI(messages(dataUri), options)) {
+      emitted = true
+      yield chunk
+    }
+  } catch (error) {
+    if (emitted || !isImageRejected(error)) throw error
+    log.warn('带图流式请求被网关拒绝，去图重试:', error)
+    image?.onImageSkipped?.('当前模型未能读取图表，本次回答未参考图表')
+    yield* streamAI(messages(null), options)
+  }
+}
 
 /** 把 essay 字符串按 \n\n 分段，并以【段落N】编号拼接，传给 LLM */
 function splitParagraphs(essay: string): string[] {
@@ -100,7 +243,8 @@ export async function getParagraphFeedback(
   promptText: string,
   essay: string,
   taskType: 1 | 2,
-  outline?: string | null
+  outline?: string | null,
+  image?: WritingImageOptions
 ): Promise<ParagraphFeedback[]> {
   const paragraphs = splitParagraphs(essay)
   const numberedEssay = formatEssayForPrompt(paragraphs)
@@ -111,11 +255,16 @@ export async function getParagraphFeedback(
     .replace('{outline}', outline?.trim() || '（学生未提供大纲）')
     .replace('{essay}', numberedEssay)
 
-  const response = await callAI(systemPrompt, '请逐段分析并返回 JSON 格式的改进建议。', [], {
-    caller: 'writing_paragraph_feedback',
-    temperature: 0.5,
-    jsonMode: true,
-  })
+  const response = await callAIWithImage(
+    systemPrompt,
+    '请逐段分析并返回 JSON 格式的改进建议。',
+    {
+      caller: 'writing_paragraph_feedback',
+      temperature: 0.5,
+      jsonMode: true,
+    },
+    image
+  )
 
   let parsed: unknown
   try {
@@ -171,69 +320,13 @@ export async function getParagraphFeedback(
 }
 
 /**
- * 优化大纲
- */
-export async function optimizeOutline(
-  promptText: string,
-  outline: string,
-  instruction: string
-): Promise<string> {
-  const systemPrompt = OPTIMIZE_OUTLINE_PROMPT
-    .replace('{prompt}', promptText)
-    .replace('{outline}', outline)
-    .replace('{instruction}', instruction)
-
-  const response = await callAI(systemPrompt, instruction, [], {
-    caller: 'writing_outline_optimize',
-    temperature: 0.7,
-  })
-  return response.trim()
-}
-
-/**
- * 重新优化指定段落
- */
-export async function reoptimizeParagraph(
-  promptText: string,
-  originalParagraph: string,
-  currentImproved: string,
-  instruction: string
-): Promise<ParagraphFeedback> {
-  const systemPrompt = REOPTIMIZE_PARAGRAPH_PROMPT
-    .replace('{prompt}', promptText)
-    .replace('{originalParagraph}', originalParagraph)
-    .replace('{currentImproved}', currentImproved)
-    .replace('{instruction}', instruction)
-
-  const response = await callAI(systemPrompt, instruction, [], {
-    caller: 'writing_paragraph_reoptimize',
-    temperature: 0.5,
-    jsonMode: true,
-  })
-
-  try {
-    const raw = parseJsonResponse<Record<string, unknown>>(response)
-    const improved = typeof raw.improved === 'string' ? raw.improved : currentImproved
-    const notes = typeof raw.notes === 'string' ? raw.notes : ''
-    return {
-      improved,
-      notes,
-      // 与"当前改进版"比较而不是原段落：用户是基于 currentImproved 再改
-      changed: inferChanged(currentImproved, improved, raw.changed),
-    }
-  } catch {
-    log.error('解析 AI 段落优化失败:', response)
-    throw new Error('AI 段落优化格式错误，请重试')
-  }
-}
-
-/**
  * 获取最终评分（overall 由本函数按 IELTS 规则计算，不从 LLM 取）
  */
 export async function getFinalScores(
   promptText: string,
   finalEssay: string,
-  taskType: 1 | 2
+  taskType: 1 | 2,
+  image?: WritingImageOptions
 ): Promise<{ scores: WritingScores; summary: string }> {
   const wordCount = countWords(finalEssay)
   const minWords = TASK_MIN_WORDS[taskType]
@@ -247,11 +340,16 @@ export async function getFinalScores(
     .replace('{rubric}', rubric)
     .replace('{finalEssay}', finalEssay)
 
-  const response = await callAI(systemPrompt, '请评分并返回 JSON 格式的结果。', [], {
-    caller: 'writing_final_scoring',
-    temperature: 0.3,
-    jsonMode: true,
-  })
+  const response = await callAIWithImage(
+    systemPrompt,
+    '请评分并返回 JSON 格式的结果。',
+    {
+      caller: 'writing_final_scoring',
+      temperature: 0.3,
+      jsonMode: true,
+    },
+    image
+  )
 
   try {
     const parsed = parseJsonResponse<{
@@ -289,43 +387,58 @@ function buildQaUserTurn(question: string, selectedText?: string): string {
 }
 
 /**
- * 终稿后问答（流式 + 多轮记忆）
+ * 正文问答（流式 + 多轮记忆）
+ *
+ * 与大纲问答同样带题目 + Task 1 图表：用户常在正文阶段就图中数据发问，
+ * 模型看不到题目和图就只能臆测。
  */
 export async function* streamWritingQuestion(
-  question: string,
+  promptText: string,
   essayContext: string,
+  question: string,
   history: ChatMessage[] = [],
   selectedText?: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  image?: WritingImageOptions
 ): AsyncGenerator<string> {
-  const systemPrompt = POST_FINAL_QA_PROMPT.replace('{essayContext}', essayContext)
+  const systemPrompt = POST_FINAL_QA_PROMPT
+    .replace('{prompt}', promptText)
+    .replace('{essayContext}', essayContext)
 
-  const messages: ChatMessage[] = [
-    { role: 'system', content: systemPrompt },
-    ...history,
-    { role: 'user', content: buildQaUserTurn(question, selectedText) },
-  ]
-
-  yield* streamAI(messages, { caller: 'writing_final_qa', temperature: 0.6, signal })
+  yield* streamAIWithImage(
+    systemPrompt,
+    history,
+    buildQaUserTurn(question, selectedText),
+    { caller: 'writing_final_qa', temperature: 0.6, signal },
+    image
+  )
 }
 
 /**
- * 编辑选中文本
+ * 编辑正文选中文本
  */
 export async function editWritingText(
+  promptText: string,
+  essayContext: string,
   selectedText: string,
   instruction: string,
-  essayContext: string
+  image?: WritingImageOptions
 ): Promise<string> {
   const systemPrompt = EDIT_TEXT_PROMPT
+    .replace('{prompt}', promptText)
     .replace('{essayContext}', essayContext)
     .replace('{selectedText}', selectedText)
     .replace('{instruction}', instruction)
 
-  const response = await callAI(systemPrompt, instruction, [], {
-    caller: 'writing_text_edit',
-    temperature: 0.3,
-  })
+  const response = await callAIWithImage(
+    systemPrompt,
+    instruction,
+    {
+      caller: 'writing_text_edit',
+      temperature: 0.3,
+    },
+    image
+  )
   return response.trim()
 }
 
@@ -338,19 +451,20 @@ export async function* streamOutlineQuestion(
   question: string,
   history: ChatMessage[] = [],
   selectedText?: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  image?: WritingImageOptions
 ): AsyncGenerator<string> {
   const systemPrompt = OUTLINE_QA_PROMPT
     .replace('{prompt}', promptText)
     .replace('{outline}', outline)
 
-  const messages: ChatMessage[] = [
-    { role: 'system', content: systemPrompt },
-    ...history,
-    { role: 'user', content: buildQaUserTurn(question, selectedText) },
-  ]
-
-  yield* streamAI(messages, { caller: 'writing_outline_qa', temperature: 0.6, signal })
+  yield* streamAIWithImage(
+    systemPrompt,
+    history,
+    buildQaUserTurn(question, selectedText),
+    { caller: 'writing_outline_qa', temperature: 0.6, signal },
+    image
+  )
 }
 
 /**
@@ -360,7 +474,8 @@ export async function editOutlineText(
   promptText: string,
   outline: string,
   selectedText: string,
-  instruction: string
+  instruction: string,
+  image?: WritingImageOptions
 ): Promise<{ reply: string; modified: string }> {
   const systemPrompt = EDIT_OUTLINE_TEXT_PROMPT
     .replace('{prompt}', promptText)
@@ -368,11 +483,16 @@ export async function editOutlineText(
     .replace('{selectedText}', selectedText)
     .replace('{instruction}', instruction)
 
-  const response = await callAI(systemPrompt, instruction, [], {
-    caller: 'writing_outline_edit',
-    temperature: 0.3,
-    jsonMode: true,
-  })
+  const response = await callAIWithImage(
+    systemPrompt,
+    instruction,
+    {
+      caller: 'writing_outline_edit',
+      temperature: 0.3,
+      jsonMode: true,
+    },
+    image
+  )
 
   try {
     return parseJsonResponse<{ reply: string; modified: string }>(response)

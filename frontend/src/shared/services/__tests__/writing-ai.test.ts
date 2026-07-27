@@ -1,12 +1,22 @@
 import { describe, it, expect, vi, beforeEach, type Mock } from 'vitest'
 
 // 隔离上游 LLM：只测解析/对齐/prompt 注入逻辑，不打真实网络。
-vi.mock('@/shared/services/ai', () => ({
+// 保留 buildUserContent 等纯函数的真实实现 —— writing-ai 依赖它们拼多模态消息。
+vi.mock('@/shared/services/ai', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/services/ai')>()),
   callAI: vi.fn(),
   streamAI: vi.fn(),
 }))
 
-import { callAI } from '@/shared/services/ai'
+// canvas 在 node 测试环境不可用，图片转换整体打桩。
+// ImageTooLargeError 保留真实实现 —— prepareImage 用 instanceof 区分降级提示文案。
+vi.mock('@/shared/utils/image', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/shared/utils/image')>()),
+  fetchImageAsDataUri: vi.fn(),
+}))
+
+import { callAI, AIError } from '@/shared/services/ai'
+import { fetchImageAsDataUri, ImageTooLargeError } from '@/shared/utils/image'
 import {
   getParagraphFeedback,
   getFinalScores,
@@ -14,6 +24,21 @@ import {
 } from '@/shared/services/writing-ai'
 
 const callAIMock = callAI as unknown as Mock
+const fetchImageMock = fetchImageAsDataUri as unknown as Mock
+
+const DATA_URI = 'data:image/jpeg;base64,ZmFrZQ=='
+
+/** 取最近一次 callAI 调用的 options（第四个参数） */
+function lastOptions(): Record<string, unknown> {
+  const calls = callAIMock.mock.calls
+  return calls[calls.length - 1][3] as Record<string, unknown>
+}
+
+/** 取最近一次 callAI 调用的 userMessage（第二个参数） */
+function lastUserMessage(): string {
+  const calls = callAIMock.mock.calls
+  return calls[calls.length - 1][1] as string
+}
 
 /** 取最近一次 callAI 调用的 systemPrompt（第一个参数） */
 function lastSystemPrompt(): string {
@@ -23,6 +48,8 @@ function lastSystemPrompt(): string {
 
 beforeEach(() => {
   callAIMock.mockReset()
+  fetchImageMock.mockReset()
+  fetchImageMock.mockResolvedValue(DATA_URI)
 })
 
 describe('ieltsRoundOverall — IELTS 官方分项→总分舍入', () => {
@@ -216,5 +243,135 @@ describe('getFinalScores — 评分与 prompt 注入', () => {
   it('解析失败抛出友好错误', async () => {
     callAIMock.mockResolvedValue('坏 JSON')
     await expect(getFinalScores('题目', 'a', 2)).rejects.toThrow('AI 评分格式错误')
+  })
+})
+
+describe('Task 1 题目图表传递', () => {
+  const oneParagraph = JSON.stringify([{ index: 1, improved: 'A+', changed: true }])
+  const validScores = JSON.stringify({
+    scores: {
+      taskAchievement: 6,
+      coherenceCohesion: 6,
+      lexicalResource: 6,
+      grammaticalRange: 6,
+    },
+    summary: '总评',
+  })
+
+  it('传了 imageUrl → 图片随请求发出，并在 user message 里点明用途', async () => {
+    callAIMock.mockResolvedValue(oneParagraph)
+
+    await getParagraphFeedback('题目', 'A.', 1, null, { imageUrl: 'https://x/chart.png' })
+
+    expect(fetchImageMock).toHaveBeenCalledWith('https://x/chart.png')
+    expect(lastOptions().imageDataUri).toBe(DATA_URI)
+    expect(lastUserMessage()).toContain('题目图表见随附图片')
+  })
+
+  it('未传 imageUrl → 不下载图片，请求里也没有 imageDataUri', async () => {
+    callAIMock.mockResolvedValue(oneParagraph)
+
+    await getParagraphFeedback('题目', 'A.', 2)
+
+    expect(fetchImageMock).not.toHaveBeenCalled()
+    expect(lastOptions().imageDataUri).toBeUndefined()
+    expect(lastUserMessage()).not.toContain('题目图表见随附图片')
+  })
+
+  it('终稿评分同样带图', async () => {
+    callAIMock.mockResolvedValue(validScores)
+
+    await getFinalScores('题目', 'a b c', 1, { imageUrl: 'https://x/chart.png' })
+
+    expect(lastOptions().imageDataUri).toBe(DATA_URI)
+  })
+
+  it('网关拒绝带图请求（400）→ 去图重试一次并回调通知，结果照常返回', async () => {
+    const onImageSkipped = vi.fn()
+    callAIMock
+      .mockRejectedValueOnce(new AIError('AI 调用失败: HTTP 400', 400))
+      .mockResolvedValueOnce(oneParagraph)
+
+    const result = await getParagraphFeedback('题目', 'A.', 1, null, {
+      imageUrl: 'https://x/chart.png',
+      onImageSkipped,
+    })
+
+    expect(callAIMock).toHaveBeenCalledTimes(2)
+    expect(lastOptions().imageDataUri).toBeUndefined() // 重试不带图
+    expect(onImageSkipped).toHaveBeenCalledWith(expect.stringContaining('未能读取图表'))
+    expect(result[0].improved).toBe('A+') // 批改流程未被打断
+  })
+
+  it('请求体过大（413）同样触发去图重试', async () => {
+    callAIMock
+      .mockRejectedValueOnce(new AIError('AI 调用失败: HTTP 413', 413))
+      .mockResolvedValueOnce(oneParagraph)
+
+    await getParagraphFeedback('题目', 'A.', 1, null, { imageUrl: 'https://x/chart.png' })
+
+    expect(callAIMock).toHaveBeenCalledTimes(2)
+    expect(lastOptions().imageDataUri).toBeUndefined()
+  })
+
+  // 收窄降级判定的核心：与图片无关的失败去图重发一样会挂，
+  // 白烧一轮 token 不说，"图表读取失败"的提示还会把真正的报错盖掉。
+  it.each([
+    ['未登录（没到网关，无 status）', new AIError('未登录，无法调用 AI')],
+    ['鉴权失败 401', new AIError('AI 调用失败: HTTP 401', 401)],
+    ['限流 429', new AIError('AI 调用失败: HTTP 429', 429)],
+    ['上游故障 500', new AIError('AI 调用失败: HTTP 500', 500)],
+    ['网络中断（非 AIError）', new TypeError('Failed to fetch')],
+  ])('%s → 立即抛出，不重试也不弹图表提示', async (_label, error) => {
+    const onImageSkipped = vi.fn()
+    callAIMock.mockRejectedValue(error)
+
+    await expect(
+      getParagraphFeedback('题目', 'A.', 1, null, {
+        imageUrl: 'https://x/chart.png',
+        onImageSkipped,
+      })
+    ).rejects.toThrow(error.message)
+
+    expect(callAIMock).toHaveBeenCalledTimes(1)
+    expect(onImageSkipped).not.toHaveBeenCalled()
+  })
+
+  it('图片下载失败 → 直接走纯文本，不做无谓的带图尝试', async () => {
+    const onImageSkipped = vi.fn()
+    fetchImageMock.mockRejectedValue(new Error('HTTP 404'))
+    callAIMock.mockResolvedValue(oneParagraph)
+
+    const result = await getParagraphFeedback('题目', 'A.', 1, null, {
+      imageUrl: 'https://x/gone.png',
+      onImageSkipped,
+    })
+
+    expect(callAIMock).toHaveBeenCalledTimes(1)
+    expect(lastOptions().imageDataUri).toBeUndefined()
+    expect(onImageSkipped).toHaveBeenCalledWith(expect.stringContaining('加载失败'))
+    expect(result[0].improved).toBe('A+')
+  })
+
+  it('图片压缩后仍超预算 → 提示"过大"而非"加载失败"，便于用户对症处理', async () => {
+    const onImageSkipped = vi.fn()
+    fetchImageMock.mockRejectedValue(new ImageTooLargeError(900 * 1024))
+    callAIMock.mockResolvedValue(oneParagraph)
+
+    await getParagraphFeedback('题目', 'A.', 1, null, {
+      imageUrl: 'https://x/huge.png',
+      onImageSkipped,
+    })
+
+    expect(onImageSkipped).toHaveBeenCalledWith(expect.stringContaining('过大'))
+  })
+
+  it('去图重试仍失败 → 抛出错误，不静默吞掉', async () => {
+    callAIMock.mockRejectedValue(new AIError('上游挂了', 400))
+
+    await expect(
+      getParagraphFeedback('题目', 'A.', 1, null, { imageUrl: 'https://x/chart.png' })
+    ).rejects.toThrow('上游挂了')
+    expect(callAIMock).toHaveBeenCalledTimes(2)
   })
 })

@@ -46,7 +46,7 @@ IELTS学习应用 - Vue3前端 + 最小化Flask后端，实现间隔重复记忆
 | 关系清空 | Frontend → Supabase | 按类型批量删除 |
 | 统计数据 | Frontend → Supabase Views | 直接查询视图 |
 | 口语模块 | Frontend → Supabase | 纯 CRUD + Storage |
-| 写作模块 | Frontend → Supabase + Flask `/api/ai/chat` | CRUD/Storage 直连；AI 反馈走后端代理 |
+| 写作模块 | Frontend → Supabase + Flask `/api/ai/chat` | CRUD/Storage 直连；AI 反馈走后端代理；Task 1 题目图表压缩后随请求发给模型 |
 | LLM 调用（口语/写作/词汇助手/课程聊天/翻译批改/释义回退） | Frontend → Flask `/api/ai/chat` | API key 收敛到 backend/.env，OpenAI 兼容协议，用户可按 caller 选 model |
 | 设置读写 | Frontend → Supabase | 简单读写 |
 | 设置复杂操作 | Frontend → Edge Functions | 级联删除、批量调整 |
@@ -83,6 +83,7 @@ app.py                        # Flask 入口（CORS/请求限制/健康检查）
 extensions.py                 # SQLAlchemy 引擎 + session 管理
 exceptions.py                 # 自定义异常类（AppError）
 middleware/user_context.py    # JWT 验证（JWKS P-256 + HS256 fallback）
+api/ai.py                     # 外部 AI 代理（chat 同步+流式 / STT / TTS），上游 4xx 透传、5xx 归一 502
 api/generation.py             # 关系生成/停止/进度 API（SSE 空闲超时 5min）
 api/tts_cache.py              # TTS 音频缓存保存/删除（文件系统，SHA256 命名）
 generators/                   # 5种关系生成器
@@ -97,6 +98,7 @@ generators/                   # 5种关系生成器
 services/generation_service.py  # 生成任务管理（线程安全 + 优雅关闭）
 models/word.py                # SQLAlchemy 模型
 utils/response.py             # 统一 API 响应格式（api_success/api_error）
+tests/                        # pytest（AI 代理状态码契约）
 ```
 
 ### 前端 `frontend/src/` (Feature-Sliced Design)
@@ -278,7 +280,8 @@ courses/                # 仅保留学习资料，不再作为页面源
 - 关系生成通过后端 API 触发，前端设置页面提供 UI 控件
 - 释义爬取通过 Edge Function (`fetch-definition`) 代理，前端加粗
 - TTS 音频缓存：非英语单词首次播放经 Flask `/api/ai/synthesize` 合成后缓存到阿里云服务器（`/tts-cache/{source}/{sha256}.mp3`），后续直接从 nginx 静态文件获取
-- 当前版本号 `v2.1.4`，定义在 `frontend/src/shared/constants/version.ts`，每次 commit 须更新
+- 当前版本号 `v2.1.52`，定义在 `frontend/src/shared/constants/version.ts`，每次 commit 须更新
+- 写作 AI 的 Task 1 图表走多模态消息（`shared/utils/image.ts` 压缩成 data URI）；模型不支持 vision 时后端透传 4xx，前端自动去图重试一次并 toast 提示
 - 课程页面复用主站的 Supabase 登录会话，用户需先在主站登录；未登录仍可浏览但练习无法同步到云端
 - 课时 JSON 的所有 `.uk-word` / `.term` 元素必须带 `data-def` 属性提供释义（单词点击气泡需要）
 - 新增课时同步更新 `frontend/src/features/courses/data/lessons.ts` 的索引数据

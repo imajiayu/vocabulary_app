@@ -67,6 +67,18 @@ export interface WritingContext {
     signal?: AbortSignal
   ) => AsyncGenerator<string>
   handleOutlineEdit: (selectedText: string, instruction: string) => Promise<{ reply: string; modified: string }>
+  handleEssayAsk: (
+    essayContext: string,
+    question: string,
+    history: AiChatMessage[],
+    selectedText?: string,
+    signal?: AbortSignal
+  ) => AsyncGenerator<string>
+  handleEssayEdit: (
+    essayContext: string,
+    selectedText: string,
+    instruction: string
+  ) => Promise<string>
 
   // 状态管理
   setPageState: (state: WritingPageState) => void
@@ -84,6 +96,8 @@ export interface WritingContext {
  */
 export interface CreateWritingContextOptions {
   onPromptSelected?: (prompt: WritingPrompt | null) => void
+  /** Task 1 题目图表未能送达模型时的提示回调，由页面层接到 toast */
+  onImageSkipped?: (reason: string) => void
 }
 
 const WRITING_CONTEXT_KEY: InjectionKey<WritingContext> = Symbol('writing-context')
@@ -93,7 +107,7 @@ const WRITING_CONTEXT_KEY: InjectionKey<WritingContext> = Symbol('writing-contex
  * 在 WritingSidebar 中调用
  */
 export function createWritingContext(options: CreateWritingContextOptions = {}) {
-  const data = useWritingData()
+  const data = useWritingData({ onImageSkipped: options.onImageSkipped })
 
   // 包装删除操作，添加确认
   async function handleDeleteFolder(id: number) {
@@ -214,6 +228,8 @@ export function createWritingContext(options: CreateWritingContextOptions = {}) 
     submitFinal: data.submitFinal,
     handleOutlineAsk: data.handleOutlineAsk,
     handleOutlineEdit: data.handleOutlineEdit,
+    handleEssayAsk: data.handleEssayAsk,
+    handleEssayEdit: data.handleEssayEdit,
 
     // 状态管理
     setPageState: data.setPageState,
