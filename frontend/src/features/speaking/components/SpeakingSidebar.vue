@@ -103,6 +103,9 @@
         </div>
       </header>
 
+      <!-- Search -->
+      <SpeakingSearchBar ref="searchBarRef" v-model="data.searchQuery.value" />
+
       <!-- Content area -->
       <div class="sidebar-body">
         <Loading v-if="data.loading.value || importHandler.isImporting.value" text="导入中..." />
@@ -114,15 +117,22 @@
             :style="{ '--part-index': index }"
           />
 
-          <!-- Empty state -->
-          <div v-if="data.partGroups.value.length === 0" class="empty-state">
+          <!-- Empty state：仅搜索无结果时出现（非搜索态两个 Part 恒显示，承载「添加主题」入口） -->
+          <div
+            v-if="data.isSearching.value && data.partGroups.value.length === 0"
+            class="empty-state"
+          >
             <div class="empty-visual">
               <svg viewBox="0 0 24 24" fill="none">
-                <path d="M12 2L15.09 8.26L22 9L17 14L18.18 21L12 17.77L5.82 21L7 14L2 9L8.91 8.26L12 2Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+                <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M20 20L16.65 16.65" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
               </svg>
             </div>
-            <p class="empty-text">暂无题目</p>
-            <p class="empty-hint">导入题目开始练习</p>
+            <p class="empty-text">未找到匹配的题目</p>
+            <p class="empty-hint">试试其他关键词</p>
+            <button class="empty-action" type="button" @click="data.searchQuery.value = ''">
+              清除搜索
+            </button>
           </div>
         </nav>
       </div>
@@ -145,6 +155,7 @@ import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import Loading from '@/shared/components/feedback/Loading.vue'
 import PartItem from './PartItem.vue'
+import SpeakingSearchBar from './SpeakingSearchBar.vue'
 import SpeakingImportMenu from './SpeakingImportMenu.vue'
 import type { Question } from '@/shared/types'
 import { createSpeakingContext } from '../composables/useSpeakingContext'
@@ -170,6 +181,7 @@ const importHandler = useSpeakingImport()
 // Local state
 const { isMobile } = useBreakpoint()
 const fileInputRef = ref<HTMLInputElement | null>(null)
+const searchBarRef = ref<InstanceType<typeof SpeakingSearchBar> | null>(null)
 
 // Sidebar toggle
 function toggleSidebar() {
@@ -255,6 +267,8 @@ watch(() => props.expanded, (newExpanded, oldExpanded) => {
     if (newExpanded) {
       data.loadTopics()
     } else {
+      // 面板靠 translateX(-100%) 移出视口但 DOM 仍在，避免焦点滞留在屏幕外
+      searchBarRef.value?.blur()
       setTimeout(() => data.clearData(), 10)
     }
   }
@@ -609,6 +623,27 @@ defineExpose({
   margin: 0;
   font-size: 13px;
   color: var(--primitive-ink-400);
+}
+
+.empty-action {
+  margin-top: 14px;
+  padding: 7px 16px;
+
+  font-family: var(--font-ui);
+  font-size: 12px;
+  color: var(--primitive-gold-400);
+
+  background: rgba(184, 134, 11, 0.12);
+  border: 1px solid rgba(184, 134, 11, 0.3);
+  border-radius: var(--radius-sm);
+
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.empty-action:hover {
+  background: rgba(184, 134, 11, 0.2);
+  color: var(--primitive-gold-300);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

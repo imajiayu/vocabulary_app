@@ -8,7 +8,7 @@
     <!-- Question Content -->
     <div v-show="!showEditInput" class="question-content">
       <span class="question-indicator">Q</span>
-      <p class="question-text">{{ question.question_text }}</p>
+      <p class="question-text" v-html="highlightedText"></p>
 
       <div class="question-actions">
         <button
@@ -60,6 +60,7 @@
 import { ref, nextTick, watch, computed } from 'vue'
 import AppIcon from '@/shared/components/controls/Icons.vue'
 import type { Question } from '@/shared/types'
+import { highlightKeyword } from '@/shared/utils/text'
 import { useSpeakingContext } from '../composables/useSpeakingContext'
 
 const props = defineProps<{
@@ -71,11 +72,17 @@ const {
   selectedQuestionId,
   selectQuestion,
   editQuestion,
-  deleteQuestion
+  deleteQuestion,
+  searchQuery
 } = useSpeakingContext()
 
 // Computed active state
 const isActive = computed(() => selectedQuestionId.value === props.question.id)
+
+// 关键词为空时 highlightKeyword 退化为纯 HTML 转义，无需分支
+const highlightedText = computed(() =>
+  highlightKeyword(props.question.question_text, searchQuery.value)
+)
 
 // Edit state
 const showEditInput = ref(false)
@@ -210,6 +217,21 @@ watch(() => props.question.question_text, (newText) => {
 .question-row.is-active .question-text {
   color: var(--primitive-paper-200);
   font-weight: 500;
+}
+
+/* 搜索命中高亮。v-html 产物无 scope 属性，必须 :deep()；
+   同时覆盖 UA 默认的荧光黄底黑字 */
+.question-text :deep(mark) {
+  padding: 0 1px;
+  border-radius: 3px;
+  background: rgba(184, 134, 11, 0.22);
+  color: var(--primitive-gold-200);
+  font-weight: 500;
+}
+
+/* 选中行本身是金色渐变底，高亮需加深才可辨 */
+.question-row.is-active .question-text :deep(mark) {
+  background: rgba(184, 134, 11, 0.35);
 }
 
 /* ── Question Actions ── */

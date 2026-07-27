@@ -59,6 +59,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import type { AiReviewQuestion } from '@/shared/api/aiReview'
+import { escapeHtml } from '@/shared/utils/text'
 
 interface Props {
   question: AiReviewQuestion
@@ -79,15 +80,6 @@ const highlightedPrompt = computed(() => {
   const escaped = escapeHtml(props.question.prompt)
   return escaped.replace(/\[\[([^\]]+)\]\]/g, '<mark class="q-target">$1</mark>')
 })
-
-function escapeHtml(s: string): string {
-  return s
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
 </script>
 
 <style scoped>

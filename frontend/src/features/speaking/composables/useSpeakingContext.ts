@@ -13,6 +13,14 @@ export interface SpeakingContext {
   expandedTopics: Ref<Set<number>>
   selectedQuestionId: ComputedRef<number | null>
 
+  // 搜索（子组件用于高亮、展开覆盖、「命中 / 全部」计数）
+  searchQuery: Ref<string>
+  isSearching: ComputedRef<boolean>
+  searchCollapsedParts: Ref<Set<number>>
+  searchCollapsedTopics: Ref<Set<number>>
+  partTopicTotals: ComputedRef<Record<number, number>>
+  topicQuestionTotals: ComputedRef<Record<number, number>>
+
   // Part 操作
   togglePart: (partNumber: number) => void
 
@@ -85,6 +93,14 @@ export function createSpeakingContext(options: CreateSpeakingContextOptions = {}
     expandedParts: data.expandedParts,
     expandedTopics: data.expandedTopics,
     selectedQuestionId,
+
+    // 搜索
+    searchQuery: data.searchQuery,
+    isSearching: data.isSearching,
+    searchCollapsedParts: data.searchCollapsedParts,
+    searchCollapsedTopics: data.searchCollapsedTopics,
+    partTopicTotals: data.partTopicTotals,
+    topicQuestionTotals: data.topicQuestionTotals,
 
     // Part 操作
     togglePart: data.togglePart,

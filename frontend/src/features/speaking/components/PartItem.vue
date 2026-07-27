@@ -12,7 +12,7 @@
 
       <div class="part-content">
         <h3 class="part-title">{{ part.number === 2 ? 'Part 2 & 3' : `Part ${part.number}` }}</h3>
-        <span class="part-count">{{ part.topics.length }} 个主题</span>
+        <span class="part-count">{{ countText }}</span>
       </div>
 
       <div class="part-controls">
@@ -57,7 +57,7 @@
           v-for="(topic, index) in part.topics"
           :key="`topic-${topic.id}`"
           :topic="topic"
-          :style="{ '--topic-index': index }"
+          :style="{ '--topic-index': isSearching ? 0 : index }"
         />
 
         <div v-if="part.topics.length === 0 && isExpanded" class="topics-empty">
@@ -81,10 +81,30 @@ const props = defineProps<{
 }>()
 
 // Context state and methods
-const { expandedParts, togglePart, addTopic } = useSpeakingContext()
+const {
+  expandedParts,
+  togglePart,
+  addTopic,
+  isSearching,
+  searchCollapsedParts,
+  partTopicTotals
+} = useSpeakingContext()
 
-// Computed expansion state
-const isExpanded = computed(() => expandedParts.value.has(props.part.number))
+// 搜索时默认全展开（除非搜索期内被手动折叠过），清空搜索后自动回落到用户原有展开态
+const isExpanded = computed(() =>
+  isSearching.value
+    ? !searchCollapsedParts.value.has(props.part.number)
+    : expandedParts.value.has(props.part.number)
+)
+
+// 搜索时显示「命中 / 全部」，避免过滤后的数字被误读成总数
+const countText = computed(() => {
+  const shown = props.part.topics.length
+  const total = partTopicTotals.value[props.part.number] ?? shown
+  return isSearching.value && shown !== total
+    ? `${shown} / ${total} 个主题`
+    : `${shown} 个主题`
+})
 
 const handleToggle = () => {
   togglePart(props.part.number)

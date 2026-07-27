@@ -9,7 +9,7 @@
           :class="{ 'is-rotated': isExpanded }"
         />
         <div class="topic-heading">
-          <span class="topic-title">{{ topic.title }}</span>
+          <span class="topic-title" v-html="highlightedTitle"></span>
           <span v-if="lastPracticedText" class="topic-practiced">
             <svg class="practiced-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
               <circle cx="12" cy="12" r="9" />
@@ -23,7 +23,7 @@
       <div class="topic-right">
         <!-- Default: badge -->
         <div class="topic-meta">
-          <span class="question-badge">{{ topic.questions.length }}</span>
+          <span class="question-badge">{{ badgeText }}</span>
         </div>
 
         <!-- Hover: action buttons -->
@@ -95,7 +95,7 @@
           v-for="(question, index) in topic.questions"
           :key="`question-${question.id}`"
           :question="question"
-          :style="{ '--question-index': index }"
+          :style="{ '--question-index': isSearching ? 0 : index }"
         />
 
         <div v-if="topic.questions.length === 0 && isExpanded" class="questions-empty">
@@ -112,6 +112,7 @@ import { ref, nextTick, watch, computed } from 'vue'
 import AppIcon from '@/shared/components/controls/Icons.vue'
 import QuestionItem from './QuestionItem.vue'
 import type { TopicGroup } from '@/shared/types'
+import { highlightKeyword } from '@/shared/utils/text'
 import { useSpeakingContext } from '../composables/useSpeakingContext'
 import { storeToRefs } from 'pinia'
 import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
@@ -147,11 +148,29 @@ const {
   toggleTopic,
   editTopic,
   deleteTopic,
-  addQuestion
+  addQuestion,
+  searchQuery,
+  isSearching,
+  searchCollapsedTopics,
+  topicQuestionTotals
 } = useSpeakingContext()
 
-// Computed expansion state
-const isExpanded = computed(() => expandedTopics.value.has(props.topic.id))
+// 搜索时默认全展开（除非搜索期内被手动折叠过），清空搜索后自动回落到用户原有展开态
+const isExpanded = computed(() =>
+  isSearching.value
+    ? !searchCollapsedTopics.value.has(props.topic.id)
+    : expandedTopics.value.has(props.topic.id)
+)
+
+// 关键词为空时 highlightKeyword 退化为纯 HTML 转义，无需分支
+const highlightedTitle = computed(() => highlightKeyword(props.topic.title, searchQuery.value))
+
+// 部分命中时显示「命中/全部」，用以区分「标题命中（整块保留）」与「问题命中（只列命中项）」
+const badgeText = computed(() => {
+  const shown = props.topic.questions.length
+  const total = topicQuestionTotals.value[props.topic.id] ?? shown
+  return isSearching.value && shown !== total ? `${shown}/${total}` : `${shown}`
+})
 
 const handleToggle = () => {
   toggleTopic(props.topic.id)
@@ -318,6 +337,16 @@ watch(() => props.topic.title, (newTitle) => {
 
 .topic-card.is-expanded .topic-title {
   color: var(--primitive-paper-200);
+}
+
+/* 搜索命中高亮。v-html 产物无 scope 属性，必须 :deep()；
+   同时覆盖 UA 默认的荧光黄底黑字，否则深色卡片上会炸眼 */
+.topic-title :deep(mark) {
+  padding: 0 2px;
+  border-radius: 3px;
+  background: rgba(184, 134, 11, 0.28);
+  color: var(--primitive-gold-200);
+  font-weight: 600;
 }
 
 /* 上次练习时间 — 常驻可见的次要信息 */

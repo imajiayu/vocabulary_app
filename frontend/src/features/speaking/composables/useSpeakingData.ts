@@ -1,6 +1,7 @@
-import { ref, computed } from 'vue'
+import { ref, computed, watch } from 'vue'
 import type { Question, TopicGroup, PartGroup } from '@/shared/types'
 import { api } from '@/shared/api'
+import { normalizeForSearch } from '@/shared/utils/text'
 import { speakingLogger } from '@/shared/utils/logger'
 import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
 
@@ -15,14 +16,80 @@ export function useSpeakingData() {
   const expandedParts = ref(new Set<number>())
   const expandedTopics = ref(new Set<number>())
 
+  // Search state
+  const searchQuery = ref('')
+  // 搜索期用户手动折叠的项。语义是「已折叠」（与 expandedParts/expandedTopics 的「已展开」相反），
+  // 与常规展开态完全隔离，清空搜索后自动回落到用户原有的展开态。
+  const searchCollapsedParts = ref(new Set<number>())
+  const searchCollapsedTopics = ref(new Set<number>())
+
+  const normalizedQuery = computed(() => normalizeForSearch(searchQuery.value))
+  const isSearching = computed(() => normalizedQuery.value.length > 0)
+
+  // query 恒来自 normalizedQuery（已 trim），故两侧统一走 normalizeForSearch 不改变匹配结果
+  function hit(text: string, query: string): boolean {
+    return normalizeForSearch(text).includes(query)
+  }
+
+  /**
+   * 搜索语义：
+   * - topic.title 命中 → 整块保留（含全部 questions）
+   * - title 不命中但有 question 命中 → 保留 topic，questions 只列命中的
+   * - 都不命中 → 丢弃
+   *
+   * 只做派生，绝不修改 topics —— CRUD 与 expandToQuestion 仍读写全量数据。
+   */
+  const filteredTopics = computed((): TopicGroup[] => {
+    const query = normalizedQuery.value
+    if (!query) return topics.value
+
+    const result: TopicGroup[] = []
+    for (const topic of topics.value) {
+      if (hit(topic.title, query)) {
+        result.push(topic)
+        continue
+      }
+      const hits = (topic.questions ?? []).filter(q => hit(q.question_text, query))
+      if (hits.length > 0) {
+        result.push({ ...topic, questions: hits })
+      }
+    }
+    return result
+  })
+
   // Computed
   const partGroups = computed((): PartGroup[] => {
-    return [1, 2].map(number => ({
+    const groups = [1, 2].map(number => ({
       number,
-      topics: topics.value
+      topics: filteredTopics.value
         .filter(t => t.part === number)
         .sort((a, b) => a.id - b.id)
     }))
+    // 搜索时隐藏无命中的 Part；非搜索时两个 Part 恒显示（承载「添加主题」按钮）
+    return isSearching.value ? groups.filter(g => g.topics.length > 0) : groups
+  })
+
+  // 未过滤的原始计数，供搜索时展示「命中 / 全部」
+  const partTopicTotals = computed((): Record<number, number> => {
+    const acc: Record<number, number> = { 1: 0, 2: 0 }
+    for (const topic of topics.value) {
+      acc[topic.part] = (acc[topic.part] ?? 0) + 1
+    }
+    return acc
+  })
+
+  const topicQuestionTotals = computed((): Record<number, number> => {
+    const acc: Record<number, number> = {}
+    for (const topic of topics.value) {
+      acc[topic.id] = topic.questions?.length ?? 0
+    }
+    return acc
+  })
+
+  // 关键词一变，搜索期折叠意图作废（新结果集不该继承上一次的折叠）
+  watch(normalizedQuery, () => {
+    searchCollapsedParts.value.clear()
+    searchCollapsedTopics.value.clear()
   })
 
   // Load topics from API (使用 Supabase 直接查询)
@@ -59,20 +126,21 @@ export function useSpeakingData() {
     expandedTopics.value.clear()
     selectedQuestion.value = null
     practiceTimes.clear()
+    searchQuery.value = ''
+    searchCollapsedParts.value.clear()
+    searchCollapsedTopics.value.clear()
   }
 
-  // Toggle part expansion
+  // Toggle part expansion（搜索期改道到 searchCollapsedParts，不污染用户手动展开态）
   function togglePart(partNumber: number) {
-    expandedParts.value.has(partNumber)
-      ? expandedParts.value.delete(partNumber)
-      : expandedParts.value.add(partNumber)
+    const set = isSearching.value ? searchCollapsedParts.value : expandedParts.value
+    set.has(partNumber) ? set.delete(partNumber) : set.add(partNumber)
   }
 
-  // Toggle topic expansion
+  // Toggle topic expansion（同上）
   function toggleTopic(topicId: number) {
-    expandedTopics.value.has(topicId)
-      ? expandedTopics.value.delete(topicId)
-      : expandedTopics.value.add(topicId)
+    const set = isSearching.value ? searchCollapsedTopics.value : expandedTopics.value
+    set.has(topicId) ? set.delete(topicId) : set.add(topicId)
   }
 
   // Select a question
@@ -257,6 +325,14 @@ export function useSpeakingData() {
     expandedParts,
     expandedTopics,
     partGroups,
+
+    // Search
+    searchQuery,
+    isSearching,
+    searchCollapsedParts,
+    searchCollapsedTopics,
+    partTopicTotals,
+    topicQuestionTotals,
 
     // Actions
     loadTopics,
