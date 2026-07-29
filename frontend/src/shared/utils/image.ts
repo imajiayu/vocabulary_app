@@ -1,13 +1,17 @@
 /**
- * 图片工具 — 把远程图片转成可直接塞进 LLM 多模态消息的 data URI
+ * 图片工具 — 两条互相独立的压缩链路
  *
- * 为什么必须压缩而不是直接 base64 原图：
- * - 原图 base64 后膨胀约 33%，一张 800KB 的手机截图就可能在网关层 413，请求根本到不了后端。
- *   生产 nginx 的 client_max_body_size 不在版本控制里、无法从代码确认，因此按保守的
- *   1MB 默认值设预算（见 MAX_DATA_URI_BYTES）。
- * - 1600px 长边对雅思图表的数字/图例识别绰绰有余（实测 420px 的柱状图模型已能读全数值）。
+ * 1. `fetchImageAsDataUri`：把远程图片转成可直接塞进 LLM 多模态消息的 data URI。
+ *    为什么必须压缩而不是直接 base64 原图：
+ *    - 原图 base64 后膨胀约 33%，一张 800KB 的手机截图就可能在网关层 413，请求根本到不了后端。
+ *      生产 nginx 的 client_max_body_size 不在版本控制里、无法从代码确认，因此按保守的
+ *      1MB 默认值设预算（见 MAX_DATA_URI_BYTES）。
+ *    - 1600px 长边对雅思图表的数字/图例识别绰绰有余（实测 420px 的柱状图模型已能读全数值）。
  *
- * 上传的原图不受影响，这里只处理"发给模型的副本"。
+ * 2. `compressImageFile`：上传前压缩题目图片本身。题目图表现在直接内联展示在题干下方
+ *    （见 PromptBar.vue），打开题目就必然下载一次，手机直拍的原图动辄 2-8MB。
+ *
+ * 两者参数不通用：给模型的那份为识别精度做了取舍且有严格字节预算，展示用的这份要保画质。
  */
 
 import { logger } from '@/shared/utils/logger'
@@ -142,4 +146,55 @@ export async function fetchImageAsDataUri(url: string): Promise<string> {
 export function clearImageCache(url?: string): void {
   if (url) cache.delete(url)
   else cache.clear()
+}
+
+/* ── 上传前压缩（展示用，与上面发给模型的那份互不相干） ── */
+
+/** 展示用长边。2000px 在 4K 屏放大查看图表细节仍然清晰，再大纯属浪费带宽 */
+const UPLOAD_MAX_EDGE = 2000
+const UPLOAD_QUALITY = 0.85
+/** 小于这个体积的原样上传：省下的字节抵不上重编码的画质损失 */
+const UPLOAD_SKIP_BYTES = 500 * 1024
+
+function canvasToBlob(canvas: HTMLCanvasElement, quality: number): Promise<Blob | null> {
+  return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
+}
+
+/** foo.png → foo.jpg（重编码成 JPEG 后扩展名必须跟着变，否则 Storage 的 contentType 对不上） */
+function toJpegName(name: string): string {
+  return name.replace(/\.[^.]+$/, '') + '.jpg'
+}
+
+/**
+ * 压缩待上传的题目图片：长边裁到 2000px、JPEG q0.85。
+ *
+ * 压不动或压不小就返回原文件 —— 上传是主线流程，不能因为压缩失败而失败。
+ */
+export async function compressImageFile(file: File): Promise<File> {
+  // GIF 走 canvas 会只剩第一帧，SVG 会被栅格化，都不碰
+  if (file.type === 'image/gif' || file.type === 'image/svg+xml') return file
+  if (file.size <= UPLOAD_SKIP_BYTES) return file
+
+  try {
+    const bitmap = await createImageBitmap(file)
+    try {
+      const canvas = drawScaled(bitmap, UPLOAD_MAX_EDGE)
+      const blob = await canvasToBlob(canvas, UPLOAD_QUALITY)
+      // 已经是高压缩率的 JPEG/WebP 时，重编码可能反而变大
+      if (!blob || blob.size >= file.size) {
+        log.log(`图片压缩无收益，按原图上传: ${Math.round(file.size / 1024)}KB`)
+        return file
+      }
+      log.log(
+        `上传图片已压缩: ${bitmap.width}×${bitmap.height} ${Math.round(file.size / 1024)}KB → ` +
+        `${canvas.width}×${canvas.height} ${Math.round(blob.size / 1024)}KB`
+      )
+      return new File([blob], toJpegName(file.name), { type: 'image/jpeg' })
+    } finally {
+      bitmap.close()
+    }
+  } catch (err) {
+    log.warn('图片压缩失败，改用原图上传:', err)
+    return file
+  }
 }

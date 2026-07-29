@@ -11,7 +11,7 @@ import { supabase } from '@/shared/config/supabase'
 import { countWords } from '@/shared/utils/text'
 import { getCurrentUserId } from '@/shared/composables/useAuth'
 import { logger } from '@/shared/utils/logger'
-import { clearImageCache } from '@/shared/utils/image'
+import { clearImageCache, compressImageFile } from '@/shared/utils/image'
 import { throwIfError } from './errors'
 import type {
   WritingFolder,
@@ -371,17 +371,24 @@ export class WritingApi {
 
   /**
    * 上传图片到 Supabase Storage
+   *
+   * 上传前先压缩：题目图表会内联展示在题干下方（PromptBar.vue），打开题目就必然下载一次，
+   * 手机直拍的原图动辄数 MB。
    */
   static async uploadImage(file: File): Promise<string> {
+    const compressed = await compressImageFile(file)
+
     const timestamp = Date.now()
-    const extension = file.name.split('.').pop() || 'png'
+    const extension = compressed.name.split('.').pop() || 'png'
     const userId = getCurrentUserId()
     const filename = `user_${userId}/image_${timestamp}.${extension}`
 
     const { error } = await supabase.storage
       .from(IMAGES_BUCKET)
-      .upload(filename, file, {
-        contentType: file.type || 'image/png',
+      .upload(filename, compressed, {
+        contentType: compressed.type || 'image/png',
+        // 题目图片上传后不会再变（换图走的是新文件名），默认的 3600s 太短
+        cacheControl: '86400',
         upsert: false
       })
 

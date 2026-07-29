@@ -188,7 +188,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import type { WritingPrompt } from '@/shared/types/writing'
 import { useWritingContext, useWritingTimer } from '../composables'
 import { TASK_TIME_LIMITS } from '@/shared/types/writing'
@@ -474,9 +474,21 @@ watch(isTimerActive, (active) => {
   }
 }, { immediate: true })
 
+// 图表弹窗：Esc 关闭（点背景/关闭按钮之外，键盘用户也要能退出）
+function handleModalKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape' && showImageModal.value) {
+    showImageModal.value = false
+  }
+}
+
 // Initialize from existing session
 onMounted(() => {
   restoreFromSession()
+  document.addEventListener('keydown', handleModalKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleModalKeydown)
 })
 
 // Watch for session changes
@@ -674,12 +686,14 @@ function restoreFromSession() {
 .start-session {
   flex: 1;
   display: flex;
-  align-items: center;
-  justify-content: center;
+  /* 矮视口下内容高于容器时仍要够得着「开始写作」：align-items/justify-content: center
+     会把溢出对称推到两端且滚不到顶部，改用 start-content 的 margin: auto 居中。 */
+  overflow-y: auto;
   padding: 40px;
 }
 
 .start-content {
+  margin: auto;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -957,6 +971,17 @@ function restoreFromSession() {
 
 .fb-improved {
   font-size: 15px;
+}
+
+/* ═══════════ 矮视口（仅桌面分支） ═══════════
+   宽度 >768px 走 100vh 固定高度布局（横屏手机 844×390 也在这一支）。
+   Task 1 带图时题目栏会吃掉大半高度，编辑区必须留出可用下限并允许整列滚动，
+   否则 overflow: hidden 会把提交按钮直接裁掉。 */
+
+@media (min-width: 769px) and (max-height: 640px) {
+  .editor-column {
+    overflow-y: auto;
+  }
 }
 
 /* ═══════════ Tablet (768px - 1024px) ═══════════ */

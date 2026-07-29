@@ -246,6 +246,21 @@ defineExpose({
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* ═══════════ 矮视口（仅桌面分支） ═══════════
+   宽度 >768px 时没有移动端那套 min-height 兜底，Task 1 带图的题目栏会把
+   flex: 1 的编辑区压到不足一行。给一个可用下限，超出的部分由 .editor-column 滚动消化。 */
+
+@media (min-width: 769px) and (max-height: 640px) {
+  .essay-editor {
+    flex: none;
+    min-height: 240px;
+  }
+
+  .editor-container {
+    min-height: 220px;
+  }
+}
+
 /* ═══════════ Mobile ═══════════ */
 
 @media (max-width: 768px) {

@@ -385,6 +385,26 @@ defineExpose({
   min-height: 0;
 }
 
+/* ── 矮视口（仅桌面分支） ──
+   同 EssayEditor：宽度 >768px 时无 min-height 兜底，Task 1 带图的题目栏会把大纲输入区压没。 */
+@media (min-width: 769px) and (max-height: 640px) {
+  .outline-column {
+    overflow-y: auto;
+  }
+
+  .outline-body {
+    flex: none;
+    min-height: 200px;
+  }
+
+  /* .outline-textarea 是 height: 100%，父容器只有 min-height 时百分比会退化成 auto
+     （textarea 塌回默认 2 行），这里显式给下限。 */
+  .outline-textarea,
+  .outline-preview {
+    min-height: 200px;
+  }
+}
+
 /* ── Mobile ── */
 @media (max-width: 768px) {
   .outline-editor {
