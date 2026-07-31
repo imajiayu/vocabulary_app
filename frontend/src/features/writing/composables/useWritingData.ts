@@ -11,7 +11,7 @@ import type {
   CreatePromptPayload,
   UpdateSessionPayload
 } from '@/shared/types/writing'
-import { TASK_TIME_LIMITS } from '@/shared/types/writing'
+import { TASK_TIME_LIMITS, promptHasFigure } from '@/shared/types/writing'
 import { WritingApi } from '@/shared/api/writing'
 import {
   getParagraphFeedback,
@@ -470,7 +470,7 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
    * 只有 Task 1 有图表题；Task 2 是纯文字题，传图纯属浪费 token。
    */
   function promptImage(prompt: WritingPrompt | null): WritingImageOptions | undefined {
-    if (!prompt || prompt.task_type !== 1 || !prompt.image_url) return undefined
+    if (!promptHasFigure(prompt)) return undefined
     return {
       imageUrl: prompt.image_url,
       onImageSkipped: (reason) => {

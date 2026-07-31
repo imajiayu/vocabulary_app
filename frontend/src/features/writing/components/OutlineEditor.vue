@@ -7,7 +7,6 @@
         v-if="prompt"
         :prompt="prompt"
         compact
-        @show-image="emit('showImage')"
       />
       <div class="outline-header">
         <h3 class="outline-title">写作大纲</h3>
@@ -57,18 +56,30 @@
       </div>
     </div>
 
-    <!-- Right: AI Chat Panel -->
+    <!-- Right: Task 1 图表（上）+ AI 聊天（下），与写作阶段右栏同构 -->
     <div class="chat-column">
-      <AiChatPanel
-        ref="chatRef"
-        title="AI 大纲助手"
-        placeholder="让 AI 帮你优化大纲..."
-        empty-hint="选中文本后可问答或修改；也可直接输入问题"
-        :ask-handler="handleAsk"
-        :edit-handler="handleEdit"
-        :support-edit="hasEditHandler"
-        @replace="handleReplace"
-      />
+      <div v-if="hasFigure" class="split-pane-top">
+        <RightPanelTabs v-model="figureTab" :tabs="figureTabs">
+          <template #figure>
+            <PromptFigure
+              :image-url="prompt?.image_url || ''"
+              @show-image="emit('showImage')"
+            />
+          </template>
+        </RightPanelTabs>
+      </div>
+      <div class="split-pane-bottom">
+        <AiChatPanel
+          ref="chatRef"
+          title="AI 大纲助手"
+          placeholder="让 AI 帮你优化大纲..."
+          empty-hint="选中文本后可问答或修改；也可直接输入问题"
+          :ask-handler="handleAsk"
+          :edit-handler="handleEdit"
+          :support-edit="hasEditHandler"
+          @replace="handleReplace"
+        />
+      </div>
     </div>
   </div>
 </template>
@@ -76,9 +87,12 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, nextTick } from 'vue'
 import type { WritingPrompt } from '@/shared/types/writing'
+import { promptHasFigure } from '@/shared/types/writing'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
 import PromptBar from './PromptBar.vue'
+import PromptFigure from './PromptFigure.vue'
+import RightPanelTabs, { type TabItem } from './RightPanelTabs.vue'
 import AiChatPanel from './AiChatPanel.vue'
 
 const props = defineProps<{
@@ -108,6 +122,11 @@ const selectedText = ref('')
 const selectionRange = ref<{ start: number; end: number } | null>(null)
 
 const hasEditHandler = computed(() => !!props.editHandler)
+
+/** Task 1 图表：占右栏上半区。用 RightPanelTabs（单 tab）保持与写作阶段右栏视觉一致 */
+const hasFigure = computed(() => promptHasFigure(props.prompt))
+const figureTabs: TabItem[] = [{ id: 'figure', label: '图表' }]
+const figureTab = ref('figure')
 
 const canSave = computed(() => {
   return outlineText.value.trim().length > 0
@@ -375,7 +394,7 @@ defineExpose({
   box-shadow: none;
 }
 
-/* ── Chat Column ── */
+/* ── Chat Column（Task 1 时上下分栏：图表 / 聊天） ── */
 .chat-column {
   flex: 4;
   min-width: 0;
@@ -385,8 +404,11 @@ defineExpose({
   min-height: 0;
 }
 
+/* 上下分栏骨架用全局 .split-pane-top / .split-pane-bottom（shared/styles/utilities.css），
+   与 WritingWorkspace 的右栏共用同一份定义 */
+
 /* ── 矮视口（仅桌面分支） ──
-   同 EssayEditor：宽度 >768px 时无 min-height 兜底，Task 1 带图的题目栏会把大纲输入区压没。 */
+   同 EssayEditor：宽度 >768px 时无 min-height 兜底，题目栏 + 确认按钮会把大纲输入区压没。 */
 @media (min-width: 769px) and (max-height: 640px) {
   .outline-column {
     overflow-y: auto;

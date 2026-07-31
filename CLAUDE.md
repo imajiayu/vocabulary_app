@@ -46,7 +46,7 @@ IELTS学习应用 - Vue3前端 + 最小化Flask后端，实现间隔重复记忆
 | 关系清空 | Frontend → Supabase | 按类型批量删除 |
 | 统计数据 | Frontend → Supabase Views | 直接查询视图 |
 | 口语模块 | Frontend → Supabase | 纯 CRUD + Storage |
-| 写作模块 | Frontend → Supabase + Flask `/api/ai/chat` | CRUD/Storage 直连；AI 反馈走后端代理；Task 1 题目图表内联展示在题干下方，上传前压缩，并压缩后随请求发给模型 |
+| 写作模块 | Frontend → Supabase + Flask `/api/ai/chat` | CRUD/Storage 直连；AI 反馈走后端代理；Task 1 题目图表常驻右侧面板的「图表」tab，上传前压缩，并压缩后随请求发给模型 |
 | LLM 调用（口语/写作/词汇助手/课程聊天/翻译批改/释义回退） | Frontend → Flask `/api/ai/chat` | API key 收敛到 backend/.env，OpenAI 兼容协议，用户可按 caller 选 model |
 | 设置读写 | Frontend → Supabase | 简单读写 |
 | 设置复杂操作 | Frontend → Edge Functions | 级联删除、批量调整 |
@@ -280,7 +280,7 @@ courses/                # 仅保留学习资料，不再作为页面源
 - 关系生成通过后端 API 触发，前端设置页面提供 UI 控件
 - 释义爬取通过 Edge Function (`fetch-definition`) 代理，前端加粗
 - TTS 音频缓存：非英语单词首次播放经 Flask `/api/ai/synthesize` 合成后缓存到阿里云服务器（`/tts-cache/{source}/{sha256}.mp3`），后续直接从 nginx 静态文件获取
-- 当前版本号 `v2.1.54`，定义在 `frontend/src/shared/constants/version.ts`，每次 commit 须更新
+- 当前版本号 `v2.1.55`，定义在 `frontend/src/shared/constants/version.ts`，每次 commit 须更新
 - 写作 AI 的 Task 1 图表走多模态消息（`shared/utils/image.ts` 压缩成 data URI）；模型不支持 vision 时后端透传 4xx，前端自动去图重试一次并 toast 提示
 - `shared/utils/image.ts` 有两条互不相干的压缩链路：`fetchImageAsDataUri`（发给模型的副本，1600px 起逐级降质，有 700KB 字节预算）与 `compressImageFile`（上传前压缩原图，2000px / JPEG q0.85，压不小就回退原文件）。参数不通用，改动时别互相套用
 - 课程页面复用主站的 Supabase 登录会话，用户需先在主站登录；未登录仍可浏览但练习无法同步到云端

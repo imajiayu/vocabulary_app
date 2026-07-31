@@ -372,8 +372,8 @@ export class WritingApi {
   /**
    * 上传图片到 Supabase Storage
    *
-   * 上传前先压缩：题目图表会内联展示在题干下方（PromptBar.vue），打开题目就必然下载一次，
-   * 手机直拍的原图动辄数 MB。
+   * 上传前先压缩：题目图表常驻在右侧面板的「图表」tab（PromptFigure.vue），
+   * 打开题目就必然下载一次，手机直拍的原图动辄数 MB。
    */
   static async uploadImage(file: File): Promise<string> {
     const compressed = await compressImageFile(file)

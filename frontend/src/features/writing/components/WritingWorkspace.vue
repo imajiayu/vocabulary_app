@@ -15,7 +15,6 @@
     <PromptBar
       v-if="pageState === 'prompt_selected'"
       :prompt="prompt"
-      @show-image="showImageModal = true"
     />
 
     <!-- 图片弹窗 -->
@@ -58,6 +57,14 @@
           <p class="start-desc">
             Task {{ prompt.task_type }} - {{ prompt.task_type === 1 ? '20' : '40' }} 分钟
           </p>
+          <!-- 这一阶段没有右侧面板，图表得就地展示：否则用户必须先点「开始写作」
+               （会真的 INSERT 一条 writing_sessions）才能第一次看到图表。 -->
+          <div v-if="hasFigure" class="start-figure">
+            <PromptFigure
+              :image-url="prompt.image_url || ''"
+              @show-image="showImageModal = true"
+            />
+          </div>
           <button class="start-btn" @click="handleStartSession">
             开始写作
           </button>
@@ -82,7 +89,6 @@
           <PromptBar
             :prompt="prompt"
             compact
-            @show-image="showImageModal = true"
           >
             <template #trailing>
               <TimerDisplay v-if="isTimerActive" :timer="timer" />
@@ -123,8 +129,14 @@
         <!-- 右侧：上下分栏 -->
         <div class="right-panel-column">
           <!-- 上半部分：大纲/笔记切换 -->
-          <div class="right-panel-top">
+          <div class="split-pane-top">
             <RightPanelTabs v-model="activeTab" :tabs="rightPanelTabs">
+              <template #figure>
+                <PromptFigure
+                  :image-url="prompt.image_url || ''"
+                  @show-image="showImageModal = true"
+                />
+              </template>
               <template #outline>
                 <div class="outline-tab">
                   <div
@@ -172,7 +184,7 @@
             </RightPanelTabs>
           </div>
           <!-- 下半部分：AI 聊天（始终可见） -->
-          <div class="right-panel-bottom">
+          <div class="split-pane-bottom">
             <AiChatPanel
               ref="chatRef"
               :ask-handler="handleAskQuestion"
@@ -191,12 +203,13 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import type { WritingPrompt } from '@/shared/types/writing'
 import { useWritingContext, useWritingTimer } from '../composables'
-import { TASK_TIME_LIMITS } from '@/shared/types/writing'
+import { TASK_TIME_LIMITS, promptHasFigure } from '@/shared/types/writing'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
 import { logger } from '@/shared/utils/logger'
 import { useToast } from '@/shared/composables/useToast'
 import PromptBar from './PromptBar.vue'
+import PromptFigure from './PromptFigure.vue'
 import TimerDisplay from './TimerDisplay.vue'
 import EssayEditor, { type TextSelection } from './EssayEditor.vue'
 import AnnotatedOriginal from './AnnotatedOriginal.vue'
@@ -225,17 +238,30 @@ const showImageModal = ref(false)
 const isSubmitting = ref(false)
 const isFeedbackLoading = ref(false)
 const isRevising = ref(false)
-const activeTab = ref('outline')
+
+/** Task 1 图表：占右侧面板上半区的一个 tab，不再内联在题干下方跟写作框抢垂直空间 */
+const hasFigure = computed(() => promptHasFigure(props.prompt))
+
+/** 带图表时默认停在图表 tab（对齐真机的图表常驻），否则回落到大纲 */
+function defaultTab(): string {
+  return hasFigure.value ? 'figure' : 'outline'
+}
+
+const activeTab = ref(defaultTab())
 const chatRef = ref<InstanceType<typeof AiChatPanel> | null>(null)
 const selectionContext = ref<TextSelection | null>(null)
 const scoreSummary = ref<string | null>(null)
 
 // 右侧面板 Tab 配置（AI 聊天始终展示在下方，不再作为 tab）
 const rightPanelTabs = computed<TabItem[]>(() => {
-  const tabs: TabItem[] = [
+  const tabs: TabItem[] = []
+  if (hasFigure.value) {
+    tabs.push({ id: 'figure', label: '图表' })
+  }
+  tabs.push(
     { id: 'outline', label: '大纲' },
     { id: 'notes', label: '笔记' }
-  ]
+  )
   if (currentSession.value?.feedback?.length) {
     tabs.push({ id: 'feedback', label: '反馈' })
   }
@@ -301,7 +327,7 @@ async function handleRestart() {
   wordCount.value = 0
   scoreSummary.value = null
   isRevising.value = false
-  activeTab.value = 'outline'
+  activeTab.value = defaultTab()
   timer.reset()
   await context.startSession()
 }
@@ -473,6 +499,19 @@ watch(isTimerActive, (active) => {
     timer.start()
   }
 }, { immediate: true })
+
+// 组件没有 :key，activeTab 会跨题目残留：换题（Task 1 → Task 2）或改题去掉图表后
+// 'figure' tab 已经不存在，右栏会渲染成空白。换题时重置到默认 tab，
+// 并对 tab 列表收缩（改题、重新练习清掉反馈/评分）做兜底回落。
+watch(() => props.prompt.id, () => {
+  activeTab.value = defaultTab()
+})
+
+watch(rightPanelTabs, (tabs) => {
+  if (!tabs.some(t => t.id === activeTab.value)) {
+    activeTab.value = defaultTab()
+  }
+})
 
 // 图表弹窗：Esc 关闭（点背景/关闭按钮之外，键盘用户也要能退出）
 function handleModalKeydown(e: KeyboardEvent) {
@@ -737,6 +776,16 @@ function restoreFromSession() {
   letter-spacing: 0.05em;
 }
 
+/* 卡片是 margin:auto 居中、高度自适应的，PromptFigure 默认的 height:100% 在这里
+   会退化成无约束，图表按原始像素撑爆布局 —— 用变量给它一份显式预算。 */
+.start-figure {
+  --figure-height: auto;
+  --figure-max-height: 30vh;
+  width: 100%;
+  max-width: 520px;
+  margin-bottom: 32px;
+}
+
 .start-btn {
   padding: 14px 36px;
   font-family: var(--font-ui);
@@ -790,24 +839,8 @@ function restoreFromSession() {
   min-height: 0;
 }
 
-/* ── 右侧上下分栏 ── */
-
-.right-panel-top {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.right-panel-bottom {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  overflow: hidden;
-}
+/* 右侧上下分栏骨架用全局 .split-pane-top / .split-pane-bottom（shared/styles/utilities.css），
+   与 OutlineEditor 的右栏共用同一份定义 */
 
 /* ═══════════ Submit / Revision Bars ═══════════ */
 
@@ -975,12 +1008,29 @@ function restoreFromSession() {
 
 /* ═══════════ 矮视口（仅桌面分支） ═══════════
    宽度 >768px 走 100vh 固定高度布局（横屏手机 844×390 也在这一支）。
-   Task 1 带图时题目栏会吃掉大半高度，编辑区必须留出可用下限并允许整列滚动，
+   题目栏 + 提交栏会吃掉大半高度，编辑区必须允许整列滚动，
    否则 overflow: hidden 会把提交按钮直接裁掉。 */
 
 @media (min-width: 769px) and (max-height: 640px) {
   .editor-column {
     overflow-y: auto;
+  }
+
+  /* 「准备好了吗？」卡片带图表时高度翻倍，横屏手机上会把「开始写作」顶出可视区。
+     .start-session 本身可滚动兜底，这里再收紧一轮，尽量让它一屏放得下。 */
+  .start-icon {
+    width: 48px;
+    height: 48px;
+    margin-bottom: 16px;
+  }
+
+  .start-desc {
+    margin-bottom: 20px;
+  }
+
+  .start-figure {
+    --figure-max-height: 24vh;
+    margin-bottom: 20px;
   }
 }
 
@@ -1033,16 +1083,6 @@ function restoreFromSession() {
     padding-bottom: 80px;
   }
 
-  .right-panel-top,
-  .right-panel-bottom {
-    flex: none;
-    overflow-y: visible;
-  }
-
-  .right-panel-top {
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  }
-
   .start-session {
     padding: 40px 20px;
   }
@@ -1058,6 +1098,12 @@ function restoreFromSession() {
 
   .start-desc {
     font-size: 12px;
+  }
+
+  /* 移动端页面整体可滚，图表可以给大些；但不取 PromptFigure 默认的 60vh，
+     那会把「开始写作」按钮挤出首屏。 */
+  .start-figure {
+    --figure-max-height: 40vh;
   }
 
   .image-modal {

@@ -1,5 +1,5 @@
 <template>
-  <div class="prompt-bar" :class="{ compact, 'has-figure': hasFigure }">
+  <div class="prompt-bar" :class="{ compact }">
     <div class="prompt-row">
       <span class="task-type" :class="{ 't1': prompt.task_type === 1, 't2': prompt.task_type === 2 }">
         Task {{ prompt.task_type }}
@@ -12,57 +12,20 @@
       </template>
     </div>
     <p class="prompt-text">{{ prompt.prompt_text }}</p>
-    <!-- Task 1 图表：直接展开在题目下方，点击/回车可放大 -->
-    <figure
-      v-if="hasFigure"
-      class="prompt-figure"
-      role="button"
-      tabindex="0"
-      aria-label="放大查看图表"
-      @click="emit('showImage')"
-      @keydown.enter="emit('showImage')"
-      @keydown.space.prevent="emit('showImage')"
-    >
-      <img
-        :src="imageUrl"
-        alt="Task 1 Chart"
-        @error="imageFailed = true"
-      />
-    </figure>
-    <!-- 图片挂了（文件被删 / 存储不可用）时给出明确提示，而不是留一个破图图标 -->
-    <p v-else-if="hasImage" class="prompt-figure-error">图表加载失败</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
 import type { WritingPrompt } from '@/shared/types/writing'
 
-const props = withDefaults(defineProps<{
+// Task 1 图表不在这里渲染：它占据右侧面板的上半区（PromptFigure.vue），
+// 这样图表和写作框不再抢同一份垂直空间。
+withDefaults(defineProps<{
   prompt: WritingPrompt
   compact?: boolean
-  showImage?: boolean
 }>(), {
-  compact: false,
-  showImage: true
+  compact: false
 })
-
-const imageFailed = ref(false)
-
-/** 题目声明了图表 */
-const hasImage = computed(() => props.showImage && !!props.prompt.image_url)
-/** 图表可以真正渲染出来（失败后转为错误提示，不再占据 has-figure 的布局预算） */
-const hasFigure = computed(() => hasImage.value && !imageFailed.value)
-const imageUrl = computed(() => props.prompt.image_url ?? '')
-
-// 切到另一道题目时重置失败标记，否则上一题的加载失败会污染新题目
-watch(imageUrl, () => {
-  imageFailed.value = false
-})
-
-const emit = defineEmits<{
-  (e: 'showImage'): void
-}>()
 </script>
 
 <style scoped>
@@ -115,55 +78,6 @@ const emit = defineEmits<{
   letter-spacing: 0.02em;
 }
 
-/* ── Task 1 图表（内联展开） ── */
-
-.prompt-figure {
-  margin: 10px 0 0;
-  padding: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: var(--radius-sm);
-  cursor: zoom-in;
-  transition: border-color 0.2s ease, background 0.2s ease;
-}
-
-.prompt-figure:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.14);
-}
-
-.prompt-figure:focus-visible {
-  outline: 2px solid var(--primitive-azure-500);
-  outline-offset: 2px;
-}
-
-.prompt-figure-error {
-  margin: 10px 0 0;
-  font-family: var(--font-ui);
-  font-size: 11px;
-  color: rgba(250, 247, 242, 0.35);
-  font-style: italic;
-}
-
-.prompt-figure img {
-  display: block;
-  max-width: 100%;
-  max-height: 26vh;
-  object-fit: contain;
-  border-radius: var(--radius-xs);
-}
-
-.compact .prompt-figure {
-  margin-top: 8px;
-}
-
-.compact .prompt-figure img {
-  max-height: 22vh;
-}
-
 .topbar-spacer {
   flex: 1;
 }
@@ -206,25 +120,12 @@ const emit = defineEmits<{
   border-radius: 3px;
 }
 
-/* 有图表时收紧题干高度，把空间让给图表和下方编辑区 */
-.compact.has-figure .prompt-text {
-  max-height: 4.5em;
-}
-
 /* ── 矮视口（仅桌面分支）──
    宽度 >768px 时页面走 100vh 固定高度布局，横屏手机（如 844×390）也落在这一支而非移动分支。
-   此时 22vh/26vh 的图表仍会把编辑区挤到不可用，需要进一步压缩图表并收紧题干。
+   此时 7.2em 的题干加上提交栏仍会把编辑区挤到不可用，需要收紧题干。
    宽度断点仍只有 769px 一个，这里加的是正交的高度维度。 */
 @media (min-width: 769px) and (max-height: 640px) {
-  .prompt-figure img {
-    max-height: 16vh;
-  }
-
-  .compact .prompt-figure img {
-    max-height: 14vh;
-  }
-
-  .compact.has-figure .prompt-text {
+  .compact .prompt-text {
     max-height: 3em;
   }
 }
@@ -252,16 +153,9 @@ const emit = defineEmits<{
     padding: 10px 16px;
   }
 
-  .compact .prompt-text,
-  .compact.has-figure .prompt-text {
+  .compact .prompt-text {
     font-size: 12px;
     max-height: none;
-  }
-
-  /* 移动端页面可滚动，图表可以给到更大的展示高度 */
-  .prompt-figure img,
-  .compact .prompt-figure img {
-    max-height: 42vh;
   }
 }
 </style>

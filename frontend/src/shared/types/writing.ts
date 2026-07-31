@@ -211,3 +211,23 @@ export const SCORE_DIMENSION_LABELS = {
   lexicalResource: '词汇资源',
   grammaticalRange: '语法范围与准确性'
 } as const
+
+// ============================================================================
+// 派生判定
+// ============================================================================
+
+/**
+ * 题目是否带图表 —— 只有 Task 1 是图表题，Task 2 是纯文字题。
+ *
+ * 三处消费点共用这一条判定：右栏是否出现「图表」tab（WritingWorkspace）、
+ * 大纲阶段右栏是否分上下栏（OutlineEditor）、AI 请求是否附带图片
+ * （useWritingData 的 promptImage）。这三处曾各写各的，旧版 PromptBar
+ * 就漏掉了 task_type 那一半，只测 image_url —— 别再拆开写。
+ *
+ * 返回类型谓词而非 boolean：收窄后 image_url 是 string，调用方不必再 `|| ''`。
+ */
+export function promptHasFigure(
+  prompt: WritingPrompt | null | undefined
+): prompt is WritingPrompt & { image_url: string } {
+  return prompt?.task_type === 1 && !!prompt?.image_url
+}
