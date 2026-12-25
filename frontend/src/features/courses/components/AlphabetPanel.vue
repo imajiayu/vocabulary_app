@@ -1,112 +1,71 @@
 <template>
-  <aside class="alphabet-root" aria-label="乌克兰语字母表">
-    <section v-if="open" id="alphabet-panel" class="alphabet-panel">
-      <header class="alphabet-head">
-        <span class="alphabet-title">字母表</span>
-        <button
-          type="button"
-          class="alphabet-close"
-          title="收起字母表"
-          aria-label="收起字母表"
-          @click="setOpen(false)"
-        >
-          ×
-        </button>
-      </header>
+  <aside class="alphabet-panel" aria-label="乌克兰语字母表">
+    <header class="alphabet-head">
+      <span class="alphabet-title">字母表</span>
+      <button
+        type="button"
+        class="alphabet-close"
+        title="收起字母表"
+        aria-label="收起字母表"
+        @click="emit('close')"
+      >
+        ×
+      </button>
+    </header>
 
-      <div class="alphabet-grid">
-        <button
-          v-for="letter in ukrainianAlphabet"
-          :key="letter.upper"
-          type="button"
-          class="alphabet-cell"
-          :class="{ 'is-active': active?.upper === letter.upper }"
-          :title="`${letter.word} · ${letter.meaning}`"
-          @click="select(letter)"
-        >
-          <span class="alphabet-letter" lang="uk">{{ letter.upper }}{{ letter.lower }}</span>
-          <span class="alphabet-ipa">[{{ letter.ipa }}]</span>
-          <span class="alphabet-word" lang="uk">{{ letter.word }}</span>
-        </button>
-      </div>
+    <div class="alphabet-grid">
+      <button
+        v-for="letter in ukrainianAlphabet"
+        :key="letter.upper"
+        type="button"
+        class="alphabet-cell"
+        :class="{ 'is-active': active?.upper === letter.upper }"
+        :title="`${letter.word} · ${letter.meaning}`"
+        @click="select(letter)"
+      >
+        <span class="alphabet-letter" lang="uk">{{ letter.upper }}{{ letter.lower }}</span>
+        <span class="alphabet-ipa">[{{ letter.ipa }}]</span>
+        <span class="alphabet-word" lang="uk">{{ letter.word }}</span>
+      </button>
+    </div>
 
-      <footer class="alphabet-detail" aria-live="polite">
-        <template v-if="active">
-          <span><strong lang="uk">{{ active.word }}</strong> {{ active.meaning }}</span>
-          <span v-if="active.note" class="alphabet-note">{{ active.note }}</span>
-        </template>
-        <span v-else class="alphabet-note">点字母听例词发音</span>
-      </footer>
-    </section>
-
-    <button
-      v-else
-      type="button"
-      class="alphabet-fab"
-      title="打开字母表"
-      aria-label="打开字母表"
-      @click="setOpen(true)"
-    >
-      <span lang="uk" aria-hidden="true">Аа</span>
-    </button>
+    <footer class="alphabet-detail" aria-live="polite">
+      <template v-if="active">
+        <span><strong lang="uk">{{ active.word }}</strong> {{ active.meaning }}</span>
+        <span v-if="active.note" class="alphabet-note">{{ active.note }}</span>
+      </template>
+      <span v-else class="alphabet-note">点字母听例词发音</span>
+    </footer>
   </aside>
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, ref } from 'vue'
+import { ref } from 'vue'
 import { useCourseTts } from '../composables/useCourseTts'
 import { ukrainianAlphabet, type AlphabetLetter } from '../data/ukrainianAlphabet'
 import type { CourseConfig } from '../types/course'
 
 const props = defineProps<{ config: CourseConfig }>()
+const emit = defineEmits<{ close: [] }>()
 const { speak } = useCourseTts(props.config)
 
-// 正文 780px 居中，视口达到 1360px 时左侧空白才放得下面板而不遮挡正文
-const wideQuery = window.matchMedia('(min-width: 1360px)')
-const STORAGE_KEY = 'course_alphabet_open'
-
-// 宽屏默认展开并记住用户的收起选择；窄屏面板会盖住正文，每次默认收起
-function initialOpen(): boolean {
-  return wideQuery.matches && localStorage.getItem(STORAGE_KEY) !== '0'
-}
-
-const open = ref(initialOpen())
 const active = ref<AlphabetLetter | null>(null)
-
-function setOpen(value: boolean) {
-  open.value = value
-  if (wideQuery.matches) localStorage.setItem(STORAGE_KEY, value ? '1' : '0')
-}
 
 function select(letter: AlphabetLetter) {
   active.value = letter
   speak(letter.word)
 }
-
-function handleWidthChange() {
-  open.value = initialOpen()
-}
-
-wideQuery.addEventListener('change', handleWidthChange)
-onBeforeUnmount(() => wideQuery.removeEventListener('change', handleWidthChange))
 </script>
 
 <style scoped>
-/* z-index 低于单词编辑弹窗和聊天窗口（--z-assistant） */
 .alphabet-panel {
-  position: fixed;
-  top: 84px;
-  left: 20px;
-  z-index: 900;
-  width: 244px;
-  max-height: calc(100vh - 108px);
-  max-height: calc(100dvh - 108px);
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  box-sizing: border-box;
   background: var(--color-surface-card);
   border: 1px solid var(--color-border-medium);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg);
   overflow: hidden;
 }
 
@@ -150,6 +109,7 @@ onBeforeUnmount(() => wideQuery.removeEventListener('change', handleWidthChange)
   overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(min-content, 1fr);
   gap: 2px;
   padding: 6px;
   scrollbar-width: thin;
@@ -159,6 +119,7 @@ onBeforeUnmount(() => wideQuery.removeEventListener('change', handleWidthChange)
   display: grid;
   grid-template-columns: auto auto;
   align-items: baseline;
+  align-content: center;
   justify-content: center;
   column-gap: 4px;
   padding: 5px 2px;
@@ -174,8 +135,7 @@ onBeforeUnmount(() => wideQuery.removeEventListener('change', handleWidthChange)
 .alphabet-cell.is-active { background: var(--course-accent-soft-strong); }
 
 .alphabet-cell:focus-visible,
-.alphabet-close:focus-visible,
-.alphabet-fab:focus-visible {
+.alphabet-close:focus-visible {
   outline: 2px solid var(--course-accent);
   outline-offset: -2px;
 }
@@ -220,56 +180,5 @@ onBeforeUnmount(() => wideQuery.removeEventListener('change', handleWidthChange)
 .alphabet-note {
   font-size: 12px;
   color: var(--color-text-secondary);
-}
-
-.alphabet-fab {
-  position: fixed;
-  left: 28px;
-  bottom: 28px;
-  z-index: 900;
-  width: 52px;
-  height: 52px;
-  border: 1px solid var(--color-border-medium);
-  border-radius: 50%;
-  background: var(--color-surface-card);
-  color: var(--course-accent);
-  box-shadow: var(--shadow-md);
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.alphabet-fab:hover { border-color: var(--course-accent); }
-
-/* 窄屏：从左下角弹出，浮在正文上方 */
-@media (max-width: 1359.98px) {
-  .alphabet-panel {
-    top: auto;
-    bottom: 28px;
-    left: 28px;
-    width: 280px;
-    max-height: min(640px, calc(100dvh - 140px));
-    box-shadow: var(--shadow-md);
-  }
-}
-
-@media (max-width: 768px) {
-  .alphabet-fab {
-    left: 16px;
-    bottom: 16px;
-    width: 48px;
-    height: 48px;
-  }
-
-  /* 右侧留出 AI 助手浮标的位置 */
-  .alphabet-panel {
-    left: 16px;
-    right: 80px;
-    bottom: 16px;
-    width: auto;
-    max-width: 320px;
-    max-height: 65dvh;
-  }
 }
 </style>

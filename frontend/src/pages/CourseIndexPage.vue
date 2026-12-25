@@ -2,7 +2,7 @@
   <div class="course-index-page" :class="{ embedded }" :data-course="config.theme">
     <CourseTopBar v-if="!embedded" :config="config" />
 
-    <main class="course-index-main">
+    <main class="course-index-main" :class="{ 'has-alphabet': alphabetOpen }">
       <!-- ══ 左侧 Rail: 章节索引 ══ -->
       <aside class="course-rail" aria-label="按周索引">
         <header class="rail-header">
@@ -79,6 +79,18 @@
           </div>
 
           <div class="masthead-stats">
+            <button
+              type="button"
+              class="alphabet-toggle"
+              aria-label="字母表"
+              :aria-expanded="alphabetOpen"
+              aria-controls="alphabet-panel"
+              @click="setAlphabetOpen(!alphabetOpen)"
+            >
+              <span class="alphabet-toggle-glyph" lang="uk" aria-hidden="true">Аа</span>
+              <span class="alphabet-toggle-label">字母表</span>
+            </button>
+
             <div class="masthead-meta">
               <span class="meta-item">
                 <strong class="stat-number">{{ totalLessons }}</strong>
@@ -201,15 +213,25 @@
           </div>
         </div>
       </section>
+
+      <!-- ══ 字母表: 宽屏占第三列，其余宽度浮在课时上方 ══ -->
+      <AlphabetPanel
+        v-if="alphabetOpen"
+        id="alphabet-panel"
+        class="course-alphabet"
+        :config="config"
+        @close="setAlphabetOpen(false)"
+      />
     </main>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, provide, ref } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, provide, ref } from 'vue'
 import { useCourseConfig } from '@/features/courses/composables/useCourseConfig'
 import { useCourseProgress } from '@/features/courses/composables/useCourseProgress'
 import { getLessonsByCourse, type LessonMeta, type FutureWeek } from '@/features/courses/data/lessons'
+import AlphabetPanel from '@/features/courses/components/AlphabetPanel.vue'
 import CourseTopBar from '@/features/courses/components/navigation/CourseTopBar.vue'
 
 import '@/features/courses/styles/course.css'
@@ -342,6 +364,23 @@ function pickDefaultWeek(): number {
   }
   return weeks[weeks.length - 1].num
 }
+
+// ── 字母表 ──
+// 与样式里的宽屏断点一致。宽屏默认展开并记住收起选择；窄屏会盖住课时，每次默认收起
+const wideQuery = window.matchMedia('(min-width: 1440px)')
+const ALPHABET_KEY = 'course_index_alphabet_open'
+
+const defaultAlphabetOpen = () => wideQuery.matches && localStorage.getItem(ALPHABET_KEY) !== '0'
+const alphabetOpen = ref(defaultAlphabetOpen())
+
+function setAlphabetOpen(open: boolean) {
+  alphabetOpen.value = open
+  if (wideQuery.matches) localStorage.setItem(ALPHABET_KEY, open ? '1' : '0')
+}
+
+const onWidthChange = () => { alphabetOpen.value = defaultAlphabetOpen() }
+wideQuery.addEventListener('change', onWidthChange)
+onBeforeUnmount(() => wideQuery.removeEventListener('change', onWidthChange))
 
 // ── 罗马数字 (装饰用) ──
 const ROMAN_NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV']
@@ -730,6 +769,7 @@ onMounted(async () => {
   flex-direction: column;
   min-height: 0;
   gap: 14px;
+  container-type: inline-size;
 }
 
 /* ── Masthead ── */
@@ -823,6 +863,43 @@ onMounted(async () => {
   flex-shrink: 0;
 }
 
+.alphabet-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: transparent;
+  border: 1px solid var(--color-border-medium);
+  border-radius: var(--radius-full);
+  color: var(--course-accent);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.alphabet-toggle:hover { border-color: var(--course-accent); }
+
+.alphabet-toggle[aria-expanded='true'] {
+  background: var(--course-accent-soft);
+  border-color: var(--course-accent-soft-strong);
+}
+
+.alphabet-toggle:focus-visible {
+  outline: 2px solid var(--course-accent);
+  outline-offset: 2px;
+}
+
+.alphabet-toggle-glyph {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.alphabet-toggle-label {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
 .masthead-meta {
   display: flex;
   flex-direction: column;
@@ -855,6 +932,14 @@ onMounted(async () => {
   height: 1px;
   background: var(--course-accent-soft-strong);
   margin: 2px 0;
+}
+
+/* 按内容列而不是视口判断：导航展开、字母表占第三列都会让这一列变窄 */
+@container (max-width: 640px) {
+  .masthead-stats { gap: 12px; }
+  .masthead-meta,
+  .alphabet-toggle-label { display: none; }
+  .alphabet-toggle { padding: 8px 12px; }
 }
 
 .masthead-ring {
@@ -1306,6 +1391,19 @@ onMounted(async () => {
 }
 
 /* ══════════════════════════════════════════════════════════════════
+   字母表 — 默认浮在课时上方，不挡住标题卡片里的开关
+   ══════════════════════════════════════════════════════════════════ */
+.course-alphabet {
+  position: absolute;
+  top: 152px;
+  right: 28px;
+  z-index: 1;
+  width: 280px;
+  max-height: calc(100dvh - 176px);
+  box-shadow: var(--shadow-md);
+}
+
+/* ══════════════════════════════════════════════════════════════════
    响应式 — 移动端保持单屏密集布局
    ══════════════════════════════════════════════════════════════════ */
 @media (max-width: 768px) {
@@ -1410,17 +1508,40 @@ onMounted(async () => {
   .lesson-topic { font-size: 11.5px; -webkit-line-clamp: 1; }
   .lesson-arrow { display: none; }
 
+  /* 手机上整页可滚动，固定在底部导航上方才不会跟着内容跑出屏幕 */
+  .course-alphabet {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: calc(var(--mobile-nav-height, 88px) + 8px);
+    width: auto;
+    max-height: 55dvh;
+  }
+
   .future-panel { padding: 18px; }
   .future-title { font-size: 18px; }
   .future-topic { font-size: 12.5px; }
 }
 
-/* 超宽屏留白 */
+/* 宽屏：加大留白，字母表常驻第三列（断点与脚本里的 wideQuery 一致） */
 @media (min-width: 1440px) {
   .course-index-main {
     max-width: 1320px;
     grid-template-columns: 320px 1fr;
     padding: 28px 32px 30px;
+  }
+
+  .course-index-main.has-alphabet {
+    max-width: 1600px;
+    grid-template-columns: 320px minmax(0, 1fr) 264px;
+  }
+
+  .course-alphabet {
+    position: static;
+    width: auto;
+    max-height: none;
+    box-shadow: none;
   }
 }
 </style>

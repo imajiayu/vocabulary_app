@@ -52,9 +52,6 @@
       <span v-else />
     </footer>
 
-    <!-- 字母表：常驻左侧，不依赖课时数据加载 -->
-    <AlphabetPanel v-if="config.lang === 'uk'" :config="config" />
-
     <!-- 交互组件 -->
     <WordEditorModal v-if="lesson" />
     <CourseChat v-if="lesson" />
@@ -78,7 +75,6 @@ import {
 import LessonRenderer from '@/features/courses/components/LessonRenderer.vue'
 import WordEditorModal from '@/features/vocabulary/editor/WordEditorModal.vue'
 import CourseChat from '@/features/courses/components/interactions/CourseChat.vue'
-import AlphabetPanel from '@/features/courses/components/AlphabetPanel.vue'
 import CourseTopBar from '@/features/courses/components/navigation/CourseTopBar.vue'
 import { useWordEditorStore } from '@/features/vocabulary/stores/wordEditor'
 
