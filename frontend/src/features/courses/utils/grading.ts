@@ -66,6 +66,16 @@ export interface GradeResult {
 
 // ── Rubric 批改 ──
 
+/**
+ * 按整词查找片段（两侧参数都须先 normalize）。
+ * 乌语变格常常只在词尾加字母，子串匹配会把 актора 当成命中 актор。
+ */
+function containsPhrase(text: string, phrase: string): boolean {
+  if (!phrase) return false
+  const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(?<![\\p{Script=Cyrillic}ʼ])${escaped}(?![\\p{Script=Cyrillic}ʼ])`, 'u').test(text)
+}
+
 export function gradeWithRubric(userText: string, rubric: RubricItem[]): GradeResult {
   const normUser = normalize(userText)
   const results: GradeItemResult[] = []
@@ -83,7 +93,7 @@ export function gradeWithRubric(userText: string, rubric: RubricItem[]): GradeRe
     // 检查常见错误
     if (item.wrong?.length) {
       for (const w of item.wrong) {
-        if (normUser.includes(normalize(w))) {
+        if (containsPhrase(normUser, normalize(w))) {
           entry.status = 'error'
           entry.errorText = w
           break
@@ -94,7 +104,7 @@ export function gradeWithRubric(userText: string, rubric: RubricItem[]): GradeRe
     // 检查理想翻译
     const ideals = item.ideal.split('/').map(s => normalize(s.trim())).filter(Boolean)
     for (const ideal of ideals) {
-      if (normUser.includes(ideal)) {
+      if (containsPhrase(normUser, ideal)) {
         entry.status = 'perfect'
         score += 1
         break
@@ -105,7 +115,7 @@ export function gradeWithRubric(userText: string, rubric: RubricItem[]): GradeRe
     if (entry.status !== 'perfect' && item.accept?.length) {
       for (const a of item.accept) {
         const acceptNorms = a.split('/').map(s => normalize(s.trim()))
-        if (acceptNorms.some(an => normUser.includes(an))) {
+        if (acceptNorms.some(an => containsPhrase(normUser, an))) {
           entry.status = 'acceptable'
           entry.acceptText = a
           score += 0.7
@@ -117,7 +127,7 @@ export function gradeWithRubric(userText: string, rubric: RubricItem[]): GradeRe
     // 英文原文作为部分分（仅 missing 适用；error 命中时原内层守卫必跳过，故整块对 error 无作用）
     if (entry.status === 'missing') {
       const enNorm = normalize(item.en)
-      if (enNorm.length > 3 && normUser.includes(enNorm)) {
+      if (enNorm.length > 3 && containsPhrase(normUser, enNorm)) {
         entry.status = 'acceptable'
         entry.acceptText = item.en + '（原文）'
         score += 0.3

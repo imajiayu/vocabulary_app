@@ -1,79 +1,586 @@
 {
-  "title": "第3周 第1天 — 本周词汇预载",
-  "objective": "本周开始学习乌克兰语的「格」（відмінок），主题是主格（Називний）与宾格（Знахідний）。先把本周用到的新单词添加到背单词 App，明天我们就开始解开「格」的神秘面纱。",
+  "title": "第3周 第1天 — 词汇预载与热身",
+  "objective": "认熟本周新词，记住 11 个动词的「我」形式。后面六天的每句话都要用到它们。",
   "sections": [
     {
       "type": "vocab-preload",
       "groups": [
         {
-          "heading": "新增阳性名词（无生命 — 食物 / 物品）",
+          "heading": "饮料",
           "words": [
-            { "word": "сік", "def": "果汁" },
-            { "word": "чай", "def": "茶" },
-            { "word": "суп", "def": "汤" },
-            { "word": "салат", "def": "沙拉" },
-            { "word": "торт", "def": "蛋糕" },
-            { "word": "сніданок", "def": "早餐" },
-            { "word": "обід", "def": "午餐" },
-            { "word": "фільм", "def": "电影" },
-            { "word": "журнал", "def": "杂志" },
-            { "word": "словник", "def": "字典" }
+            {
+              "word": "чай",
+              "def": "茶"
+            },
+            {
+              "word": "кава",
+              "def": "咖啡"
+            },
+            {
+              "word": "сік",
+              "def": "果汁"
+            },
+            {
+              "word": "пиво",
+              "def": "啤酒"
+            },
+            {
+              "word": "вино",
+              "def": "葡萄酒"
+            }
           ]
         },
         {
-          "heading": "新增阳性名词（有生命 — 人 / 动物）",
+          "heading": "吃的",
           "words": [
-            { "word": "син", "def": "儿子" },
-            { "word": "чоловік", "def": "男人/丈夫" },
-            { "word": "пес", "def": "狗（雄性）" },
-            { "word": "кінь", "def": "马" },
-            { "word": "ведмідь", "def": "熊" },
-            { "word": "лев", "def": "狮子" },
-            { "word": "кролик", "def": "兔子" },
-            { "word": "птах", "def": "鸟" }
+            {
+              "word": "суп",
+              "def": "汤"
+            },
+            {
+              "word": "борщ",
+              "def": "红菜汤"
+            },
+            {
+              "word": "салат",
+              "def": "沙拉"
+            },
+            {
+              "word": "піца",
+              "def": "披萨"
+            },
+            {
+              "word": "каша",
+              "def": "粥"
+            },
+            {
+              "word": "м'ясо",
+              "def": "肉"
+            },
+            {
+              "word": "риба",
+              "def": "鱼"
+            },
+            {
+              "word": "сир",
+              "def": "奶酪"
+            },
+            {
+              "word": "рис",
+              "def": "米；米饭"
+            },
+            {
+              "word": "ковбаса",
+              "def": "香肠"
+            },
+            {
+              "word": "торт",
+              "def": "蛋糕"
+            },
+            {
+              "word": "цукор",
+              "def": "糖"
+            }
           ]
         },
         {
-          "heading": "新增阴性名词",
+          "heading": "蔬菜与三餐",
           "words": [
-            { "word": "кава", "def": "咖啡" },
-            { "word": "піца", "def": "披萨" },
-            { "word": "каша", "def": "粥" },
-            { "word": "риба", "def": "鱼" },
-            { "word": "картопля", "def": "土豆" },
-            { "word": "морква", "def": "胡萝卜" },
-            { "word": "цибуля", "def": "洋葱" },
-            { "word": "капуста", "def": "白菜" },
-            { "word": "вечеря", "def": "晚餐" },
-            { "word": "погода", "def": "天气" },
-            { "word": "гора", "def": "山" },
-            { "word": "річка", "def": "河" },
-            { "word": "задача", "def": "题目/任务" }
+            {
+              "word": "картопля",
+              "def": "土豆"
+            },
+            {
+              "word": "морква",
+              "def": "胡萝卜"
+            },
+            {
+              "word": "цибуля",
+              "def": "洋葱"
+            },
+            {
+              "word": "капуста",
+              "def": "卷心菜"
+            },
+            {
+              "word": "сніданок",
+              "def": "早餐"
+            },
+            {
+              "word": "обід",
+              "def": "午餐"
+            },
+            {
+              "word": "вечеря",
+              "def": "晚餐"
+            }
           ]
         },
         {
-          "heading": "新增中性名词",
+          "heading": "阅读与爱好",
           "words": [
-            { "word": "вино", "def": "酒" },
-            { "word": "фото", "def": "照片（不变格外来词）" }
+            {
+              "word": "журнал",
+              "def": "杂志"
+            },
+            {
+              "word": "словник",
+              "def": "词典"
+            },
+            {
+              "word": "фільм",
+              "def": "电影"
+            },
+            {
+              "word": "музика",
+              "def": "音乐"
+            },
+            {
+              "word": "спорт",
+              "def": "运动"
+            },
+            {
+              "word": "футбол",
+              "def": "足球"
+            }
           ]
         },
         {
-          "heading": "前置动词（「我 + ...」固定形式）",
+          "heading": "动物",
           "words": [
-            { "word": "читаю", "def": "我读（читати 第一人称）" },
-            { "word": "пишу", "def": "我写（писати 第一人称）" },
-            { "word": "бачу", "def": "我看见（бачити 第一人称）" },
-            { "word": "купую", "def": "我买（купувати 第一人称）" },
-            { "word": "люблю", "def": "我喜欢/爱（любити 第一人称）" }
+            {
+              "word": "пес",
+              "def": "狗（公）"
+            },
+            {
+              "word": "кінь",
+              "def": "马"
+            },
+            {
+              "word": "корова",
+              "def": "奶牛"
+            },
+            {
+              "word": "ведмідь",
+              "def": "熊"
+            },
+            {
+              "word": "вовк",
+              "def": "狼"
+            },
+            {
+              "word": "лев",
+              "def": "狮子"
+            },
+            {
+              "word": "заєць",
+              "def": "野兔"
+            },
+            {
+              "word": "кролик",
+              "def": "兔子"
+            },
+            {
+              "word": "птах",
+              "def": "鸟"
+            },
+            {
+              "word": "миша",
+              "def": "老鼠"
+            },
+            {
+              "word": "слон",
+              "def": "大象"
+            }
+          ]
+        },
+        {
+          "heading": "其他",
+          "words": [
+            {
+              "word": "гора",
+              "def": "山"
+            },
+            {
+              "word": "задача",
+              "def": "（数学）题；任务"
+            },
+            {
+              "word": "проблема",
+              "def": "问题；麻烦"
+            },
+            {
+              "word": "білет",
+              "def": "票"
+            },
+            {
+              "word": "номер",
+              "def": "号码；房间"
+            },
+            {
+              "word": "адреса",
+              "def": "地址"
+            },
+            {
+              "word": "велосипед",
+              "def": "自行车"
+            },
+            {
+              "word": "шапка",
+              "def": "帽子"
+            }
+          ]
+        },
+        {
+          "heading": "动词（不定式）",
+          "words": [
+            {
+              "word": "бачити",
+              "def": "看见"
+            },
+            {
+              "word": "читати",
+              "def": "读"
+            },
+            {
+              "word": "писати",
+              "def": "写"
+            },
+            {
+              "word": "їсти",
+              "def": "吃"
+            },
+            {
+              "word": "пити",
+              "def": "喝"
+            },
+            {
+              "word": "мати",
+              "def": "有"
+            },
+            {
+              "word": "любити",
+              "def": "喜欢；爱"
+            },
+            {
+              "word": "знати",
+              "def": "知道；认识"
+            },
+            {
+              "word": "купувати",
+              "def": "买"
+            },
+            {
+              "word": "слухати",
+              "def": "听"
+            },
+            {
+              "word": "шукати",
+              "def": "找"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grammar",
+      "heading": "本周路线",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "前两周说的句子都是「这是……」「……在那儿」。这周动词进场，周末你能说：我读杂志、我在找手机、我爱爸爸、我有一只猫。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "第 3 周第 2 天：什么是「格」，主格用在哪里",
+            "第 3 周第 3、4 天：买东西、点菜时要用的宾格，先学不变的词，再学阴性名词",
+            "第 3 周第 5、6 天：「看见」「认识」后面跟人和动物时怎么变",
+            "第 3 周第 7 天：把主格和宾格混在一起练"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grammar",
+      "heading": "固定用法：11 个动词的「我」形式",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "词典里查到的是原形。说「我……」时动词要换词尾，规则到第 5 周再讲。现在只记「我」这一种，跟后面的搭配一起背。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "原形",
+            "「我」的形式",
+            "中文",
+            "常见搭配"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"看见（原形）\">бачити</span>",
+              "<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span>",
+              "我看见",
+              "<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"海\">море</span>（看见海）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"读；看（书报）（原形）\">читати</span>",
+              "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">читаю</span>",
+              "我读",
+              "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">читаю</span> <span class=\"uk-word\" data-def=\"杂志\">журнал</span>（看杂志）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"写（原形）\">писати</span>",
+              "<span class=\"uk-word\" data-def=\"（我）写\">пишу</span>",
+              "我写",
+              "<span class=\"uk-word\" data-def=\"（我）写\">пишу</span> <span class=\"uk-word\" data-def=\"信；叶子\">лист</span>（写信）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"吃（原形）\">їсти</span>",
+              "<span class=\"uk-word\" data-def=\"（我）吃\">їм</span>",
+              "我吃",
+              "<span class=\"uk-word\" data-def=\"（我）吃\">їм</span> <span class=\"uk-word\" data-def=\"红菜汤\">борщ</span>（喝红菜汤）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"喝（原形）\">пити</span>",
+              "<span class=\"uk-word\" data-def=\"（我）喝\">п'ю</span>",
+              "我喝",
+              "<span class=\"uk-word\" data-def=\"（我）喝\">п'ю</span> <span class=\"uk-word\" data-def=\"茶\">чай</span>（喝茶）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"有（原形）\">мати</span>",
+              "<span class=\"uk-word\" data-def=\"（我）有\">маю</span>",
+              "我有",
+              "<span class=\"uk-word\" data-def=\"（我）有\">маю</span> <span class=\"uk-word\" data-def=\"时间\">час</span>（有时间）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"喜欢；爱（原形）\">любити</span>",
+              "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span>",
+              "我喜欢；我爱",
+              "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> <span class=\"uk-word\" data-def=\"足球\">футбол</span>（喜欢足球）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"知道；认识（原形）\">знати</span>",
+              "<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span>",
+              "我知道；我认识",
+              "<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> <span class=\"uk-word\" data-def=\"单词\">слово</span>（认识这个单词）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"买（原形）\">купувати</span>",
+              "<span class=\"uk-word\" data-def=\"（我）买\">купую</span>",
+              "我买",
+              "<span class=\"uk-word\" data-def=\"（我）买\">купую</span> <span class=\"uk-word\" data-def=\"面包\">хліб</span>（买面包）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"听（原形）\">слухати</span>",
+              "<span class=\"uk-word\" data-def=\"（我）听\">слухаю</span>",
+              "我听",
+              "<span class=\"uk-word\" data-def=\"（我）听\">слухаю</span> <span class=\"uk-word\" data-def=\"雨\">дощ</span>（听雨声）"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"找（原形）\">шукати</span>",
+              "<span class=\"uk-word\" data-def=\"（我）找\">шукаю</span>",
+              "我找",
+              "<span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> <span class=\"uk-word\" data-def=\"钥匙\">ключ</span>（找钥匙）"
+            ]
+          ]
+        },
+        {
+          "type": "tip",
+          "html": "重音：<code>пишу́</code>、<code>люблю́</code> 落在最后；<code>купу́ю</code>、<code>шука́ю</code>、<code>чита́ю</code> 落在 <code>-ю</code> 前面那个元音；<code>ба́чу</code>、<code>слу́хаю</code>、<code>зна́ю</code>、<code>ма́ю</code> 在开头。"
+        },
+        {
+          "type": "note",
+          "html": "有三处和中文对不上：喝汤说 <span class=\"uk-word\" data-def=\"（我）吃\">їм</span>（吃），看书看报说 <span class=\"uk-word\" data-def=\"（我）读；看（书报）\">читаю</span>（读），「认识」和「知道」是同一个 <span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span>。"
+        }
+      ]
+    },
+    {
+      "type": "exercises",
+      "heading": "热身",
+      "groups": [
+        {
+          "style": "quiz",
+          "title": "一、选一选",
+          "instruction": "只考词义，不涉及语法。",
+          "questions": [
+            {
+              "prompt": "「洋葱」是哪个？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"胡萝卜\">морква</span>",
+                "<span class=\"uk-word\" data-def=\"卷心菜\">капуста</span>",
+                "<span class=\"uk-word\" data-def=\"洋葱\">цибуля</span>",
+                "<span class=\"uk-word\" data-def=\"土豆\">картопля</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"洋葱\">цибуля</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"胡萝卜\">морква</span> 是胡萝卜，<span class=\"uk-word\" data-def=\"卷心菜\">капуста</span> 是卷心菜，<span class=\"uk-word\" data-def=\"土豆\">картопля</span> 是土豆。"
+            },
+            {
+              "prompt": "树林里跑过一只<strong>野兔</strong>，是哪个词？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"野兔\">заєць</span>",
+                "<span class=\"uk-word\" data-def=\"兔子\">кролик</span>",
+                "<span class=\"uk-word\" data-def=\"老鼠\">миша</span>",
+                "<span class=\"uk-word\" data-def=\"狼\">вовк</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"野兔\">заєць</span>",
+              "explanation": "中文都叫兔子，乌语分两个词：野外的是 <span class=\"uk-word\" data-def=\"野兔\">заєць</span>，家里养的是 <span class=\"uk-word\" data-def=\"兔子\">кролик</span>。"
+            },
+            {
+              "prompt": "一天三餐，按时间先后排：",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"午餐\">обід</span> → <span class=\"uk-word\" data-def=\"早餐\">сніданок</span> → <span class=\"uk-word\" data-def=\"晚餐\">вечеря</span>",
+                "<span class=\"uk-word\" data-def=\"早餐\">сніданок</span> → <span class=\"uk-word\" data-def=\"午餐\">обід</span> → <span class=\"uk-word\" data-def=\"晚餐\">вечеря</span>",
+                "<span class=\"uk-word\" data-def=\"晚餐\">вечеря</span> → <span class=\"uk-word\" data-def=\"午餐\">обід</span> → <span class=\"uk-word\" data-def=\"早餐\">сніданок</span>",
+                "<span class=\"uk-word\" data-def=\"早餐\">сніданок</span> → <span class=\"uk-word\" data-def=\"晚餐\">вечеря</span> → <span class=\"uk-word\" data-def=\"午餐\">обід</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"早餐\">сніданок</span> → <span class=\"uk-word\" data-def=\"午餐\">обід</span> → <span class=\"uk-word\" data-def=\"晚餐\">вечеря</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"早餐\">сніданок</span> 早餐，<span class=\"uk-word\" data-def=\"午餐\">обід</span> 午餐，<span class=\"uk-word\" data-def=\"晚餐\">вечеря</span> 晚餐。<span class=\"uk-word\" data-def=\"晚餐\">вечеря</span> 和 <code>вечір</code>（晚上）是一家的。"
+            },
+            {
+              "prompt": "数学作业里的「一道题」是哪个？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"问题\">питання</span>",
+                "<span class=\"uk-word\" data-def=\"问题；麻烦\">проблема</span>",
+                "<span class=\"uk-word\" data-def=\"号码；房间\">номер</span>",
+                "<span class=\"uk-word\" data-def=\"（数学）题；任务\">задача</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（数学）题；任务\">задача</span>",
+              "explanation": "中文的「问题」对应三个词：开口问的是 <span class=\"uk-word\" data-def=\"问题\">питання</span>，遇到的麻烦是 <span class=\"uk-word\" data-def=\"问题；麻烦\">проблема</span>，要算的题是 <span class=\"uk-word\" data-def=\"（数学）题；任务\">задача</span>。",
+              "hints": [
+                "不是开口问的「问题」，也不是「麻烦」。"
+              ]
+            },
+            {
+              "prompt": "哪一组全是喝的？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"果汁\">сік</span>, <span class=\"uk-word\" data-def=\"米；米饭\">рис</span>, <span class=\"uk-word\" data-def=\"葡萄酒\">вино</span>",
+                "<span class=\"uk-word\" data-def=\"咖啡\">кава</span>, <span class=\"uk-word\" data-def=\"粥\">каша</span>, <span class=\"uk-word\" data-def=\"茶\">чай</span>",
+                "<span class=\"uk-word\" data-def=\"茶\">чай</span>, <span class=\"uk-word\" data-def=\"果汁\">сік</span>, <span class=\"uk-word\" data-def=\"啤酒\">пиво</span>",
+                "<span class=\"uk-word\" data-def=\"啤酒\">пиво</span>, <span class=\"uk-word\" data-def=\"奶酪\">сир</span>, <span class=\"uk-word\" data-def=\"咖啡\">кава</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"茶\">чай</span>, <span class=\"uk-word\" data-def=\"果汁\">сік</span>, <span class=\"uk-word\" data-def=\"啤酒\">пиво</span>",
+              "explanation": "混进去的分别是 <span class=\"uk-word\" data-def=\"米；米饭\">рис</span>（米饭）、<span class=\"uk-word\" data-def=\"粥\">каша</span>（粥）、<span class=\"uk-word\" data-def=\"奶酪\">сир</span>（奶酪）。<span class=\"uk-word\" data-def=\"果汁\">сік</span> 和 <span class=\"uk-word\" data-def=\"奶酪\">сир</span> 都是 <code>с</code> 开头的三个字母，中间的 <code>і</code> 和 <code>и</code> 也不同，别看混。"
+            },
+            {
+              "prompt": "钥匙不见了，你说「我在找」：",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（我）听\">слухаю</span>",
+                "<span class=\"uk-word\" data-def=\"（我）找\">шукаю</span>",
+                "<span class=\"uk-word\" data-def=\"（我）买\">купую</span>",
+                "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">читаю</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（我）找\">шукаю</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"（我）听\">слухаю</span> 是「我听」，和 <span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> 长得像，注意开头一个是 <code>с</code>，一个是 <code>ш</code>。"
+            },
+            {
+              "prompt": "「我喝汤」里的「喝」用哪个？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（我）喝\">п'ю</span>",
+                "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span>",
+                "<span class=\"uk-word\" data-def=\"（我）有\">маю</span>",
+                "<span class=\"uk-word\" data-def=\"（我）吃\">їм</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（我）吃\">їм</span>",
+              "explanation": "汤在乌语里是「吃」的，说 <span class=\"uk-word\" data-def=\"（我）吃\">їм</span> <span class=\"uk-word\" data-def=\"汤\">суп</span>。<span class=\"uk-word\" data-def=\"（我）喝\">п'ю</span> 用于茶、水、果汁。",
+              "hints": [
+                "想想乌克兰人把汤当饮料还是当饭。"
+              ]
+            },
+            {
+              "prompt": "「我在看杂志」里的「看」用哪个？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">читаю</span>",
+                "<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span>",
+                "<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span>",
+                "<span class=\"uk-word\" data-def=\"（我）写\">пишу</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">читаю</span>",
+              "explanation": "有字的东西用「读」。<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> 只表示「看见、看得到」。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "二、看义写词",
+          "instruction": "看中文写单词，注意拼写。",
+          "questions": [
+            {
+              "prompt": "Це ____. (肉，м 开头，4 个字母加一个撇号)",
+              "answer": "м'ясо",
+              "explanation": "撇号写在 <code>м</code> 后面，提醒这里要读开：先 <code>м</code>，再读完整的 <code>я</code>。",
+              "hints": [
+                "第二个位置是撇号。"
+              ]
+            },
+            {
+              "prompt": "Це ____. (词典，с 开头，7 个字母)",
+              "answer": "словник",
+              "explanation": "从 <span class=\"uk-word\" data-def=\"单词\">слово</span>（单词）来的：装单词的书。",
+              "hints": [
+                "前四个字母和「单词」一样。"
+              ]
+            },
+            {
+              "prompt": "Це ____. (熊，в 开头，7 个字母)",
+              "answer": "ведмідь",
+              "explanation": "两个元音，先 <code>е</code> 后 <code>і</code>，结尾有 <code>ь</code>。",
+              "hints": [
+                "词尾有软音符号。"
+              ]
+            },
+            {
+              "prompt": "Це моя ____. (地址，а 开头，6 个字母)",
+              "answer": "адреса",
+              "explanation": "只有一个 <code>д</code>、一个 <code>с</code>，和英语 address 的双写不同。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "三、动词的「我」形式",
+          "instruction": "括号里是原形，填「我」的形式。",
+          "questions": [
+            {
+              "prompt": "Я ____ лист. (писати, 写)",
+              "answer": "пишу",
+              "explanation": "原形里的 <code>с</code> 变成 <code>ш</code>：<span class=\"uk-word\" data-def=\"写（原形）\">писати</span> → <span class=\"uk-word\" data-def=\"（我）写\">пишу</span>。",
+              "hints": [
+                "词干里的 с 会变。"
+              ]
+            },
+            {
+              "prompt": "Я ____ хліб. (купувати, 买)",
+              "answer": "купую",
+              "explanation": "原形的 <code>-ува-</code> 缩成 <code>-у-</code>：<span class=\"uk-word\" data-def=\"买（原形）\">купувати</span> → <span class=\"uk-word\" data-def=\"（我）买\">купую</span>。"
+            },
+            {
+              "prompt": "Я ____ спорт. (любити, 喜欢)",
+              "answer": "люблю",
+              "explanation": "多出一个 <code>л</code>：<span class=\"uk-word\" data-def=\"喜欢；爱（原形）\">любити</span> → <span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span>。",
+              "hints": [
+                "б 后面要加一个字母。"
+              ]
+            },
+            {
+              "prompt": "Я ____ парк. (бачити, 看见)",
+              "answer": "бачу",
+              "explanation": "<span class=\"uk-word\" data-def=\"看见（原形）\">бачити</span> 的「我」形式以 <code>-у</code> 结尾，因为 <code>ч</code> 后面不写 <code>-ю</code>。"
+            }
           ]
         }
       ]
     },
     {
       "type": "summary",
-      "heading": "本周准备",
-      "html": "<p><strong>本周新增约 40 个单词。</strong>添加完毕后即可进入第2天的课程，正式认识乌克兰语的「格」（відмінок）系统。</p><p><strong>关于动词：</strong>第4周才会系统学动词变位，本周只是为了造句方便，先把 5 个常用动词的「我」形式当成固定短语记下来 —— 不用管为什么是这个词尾，下周自然就懂了。</p><p><strong>本周课程会用到的词汇范围：</strong>第1周 + 第2周 + 第3周新增词汇。点击任意单词可以听发音、查看释义。</p>"
+      "heading": "小结",
+      "points": [
+        "本周新词以吃喝、动物和动词为主，后面六天的例句都由它们组成。",
+        "11 个动词只记「我」的形式，记的时候带上宾语，比如 <span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> <span class=\"uk-word\" data-def=\"钥匙\">ключ</span>。",
+        "喝汤是 <span class=\"uk-word\" data-def=\"（我）吃\">їм</span> <span class=\"uk-word\" data-def=\"汤\">суп</span>，看杂志是 <span class=\"uk-word\" data-def=\"（我）读；看（书报）\">читаю</span> <span class=\"uk-word\" data-def=\"杂志\">журнал</span>，别按中文字面选动词。"
+      ],
+      "next": "第 3 周第 2 天讲乌语为什么要有「格」，并学会第一个格：主格。"
     }
   ]
 }

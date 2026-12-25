@@ -1,298 +1,520 @@
 {
-  "title": "第2周 第3天 — 阳性名词复数 (-и/-і)",
-  "objective": "<strong>学习目标：</strong>掌握阳性名词的复数变化规则，学会把单数名词变成复数形式。理解\u201c飘忽元音\u201d现象。",
+  "title": "第2周 第3天 — 阳性复数（一）：换词尾",
+  "objective": "会把 <span class=\"uk-word\" data-def=\"钥匙\">ключ</span>、<span class=\"uk-word\" data-def=\"大学生（男）\">студент</span>、<span class=\"uk-word\" data-def=\"酒店\">готель</span>、<span class=\"uk-word\" data-def=\"博物馆\">музей</span> 这类阳性词变成复数，说「我的钥匙」「我们的邻居」。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "1. 快速回顾",
+      "heading": "先回忆",
       "blocks": [
         {
           "type": "p",
-          "html": "昨天我们强化了性别判断。今天开始学<strong>复数</strong>（множина）！在乌克兰语中，名词从单数变复数时，<strong>词尾会改变</strong>。不同性别的名词有不同的复数规则。今天只学<strong>阳性名词</strong>的复数。"
+          "html": "阳性词大多以辅音结尾：<span class=\"uk-word\" data-def=\"钥匙\">ключ</span>、<span class=\"uk-word\" data-def=\"大学生（男）\">студент</span>、<span class=\"uk-word\" data-def=\"博物馆\">музей</span>。以 <code>-ь</code> 结尾的 <span class=\"uk-word\" data-def=\"酒店\">готель</span>、<span class=\"uk-word\" data-def=\"老师\">вчитель</span>、<span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span> 也是阳性。"
         },
         {
-          "type": "tip",
-          "html": "<strong>为什么先学阳性复数？</strong><br>因为阳性名词数量最多，而且复数规则相对统一：基本就是加 <strong>-и</strong> 或 <strong>-і</strong>。掌握了阳性，阴性和中性就更容易理解。"
+          "type": "p",
+          "html": "第 2 周第 2 天学过，复数不分性，前面用 <span class=\"uk-word\" data-def=\"这些\">ці</span>、<span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>、<span class=\"uk-word\" data-def=\"你的（配复数名词）\">твої</span>、<span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span>，代词用 <span class=\"uk-word\" data-def=\"他们；它们\">вони</span>。今天轮到名词自己变。"
         }
       ]
     },
     {
       "type": "grammar",
-      "heading": "2. 语法讲解",
+      "heading": "今天的规则",
       "blocks": [
         {
-          "type": "h3",
-          "text": "什么是复数？"
-        },
-        {
-          "type": "p",
-          "html": "跟中文不同，乌克兰语的名词要区分<strong>单数</strong>（однина）和<strong>复数</strong>（множина）。一个东西用单数，两个及以上用复数。复数形式通过改变词尾来实现。"
-        },
-        {
-          "type": "h3",
-          "text": "规则一：硬辅音结尾 → 加 -и"
-        },
-        {
           "type": "grammar-box",
-          "html": "<p>大多数以<strong>硬辅音</strong>（б, в, г, д, к, м, н, п, р, с, т, ф, х）结尾的阳性名词，复数加 <strong>-и</strong>：</p><table><thead><tr><th>单数</th><th>复数</th><th>中文</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"公园\">парк</span></td><td><span class=\"uk-word\">парки</span></td><td>公园 → 公园们</td></tr><tr><td><span class=\"uk-word\" data-def=\"公交车\">автобус</span></td><td><span class=\"uk-word\">автобуси</span></td><td>公交车 → 公交车们</td></tr><tr><td><span class=\"uk-word\" data-def=\"电话\">телефон</span></td><td><span class=\"uk-word\">телефони</span></td><td>电话 → 电话们</td></tr><tr><td><span class=\"uk-word\" data-def=\"课\">урок</span></td><td><span class=\"uk-word\">уроки</span></td><td>课 → 课们</td></tr><tr><td><span class=\"uk-word\" data-def=\"大学生\">студент</span></td><td><span class=\"uk-word\">студенти</span></td><td>学生 → 学生们</td></tr><tr><td><span class=\"uk-word\" data-def=\"兄弟\">брат</span></td><td><span class=\"uk-word\">брати</span></td><td>兄弟 → 兄弟们</td></tr></tbody></table>"
+          "html": "阳性词变复数，加 <code>-и</code> 或 <code>-і</code>。加哪个，看单数的<strong>最后一个字母</strong>。"
         },
         {
-          "type": "tip",
-          "html": "<strong>记忆法：</strong>硬辅音 + 硬元音 -и，像给名词穿上\u201c硬壳\u201d变成复数。"
-        },
-        {
-          "type": "h3",
-          "text": "规则二：嘶擦音 ж, ч, ш, щ 结尾 → 加 -і"
-        },
-        {
-          "type": "grammar-box",
-          "html": "<p>以嘶擦音 <strong>ж, ч, ш, щ</strong> 结尾的阳性名词，复数加 <strong>-і</strong>：</p><table><thead><tr><th>单数</th><th>复数</th><th>中文</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"刀\">ніж</span></td><td><span class=\"uk-word\">ножі</span></td><td>刀 → 刀们（注意 і→о！）</td></tr><tr><td><span class=\"uk-word\" data-def=\"球\">м'яч</span></td><td><span class=\"uk-word\">м'ячі</span></td><td>球 → 球们</td></tr><tr><td><span class=\"uk-word\" data-def=\"诗\">вірш</span></td><td><span class=\"uk-word\">вірші</span></td><td>诗 → 诗们</td></tr><tr><td><span class=\"uk-word\" data-def=\"钥匙\">ключ</span></td><td><span class=\"uk-word\">ключі</span></td><td>钥匙 → 钥匙们</td></tr></tbody></table>"
-        },
-        {
-          "type": "h3",
-          "text": "规则三：-ь 结尾 → 去掉 -ь，加 -і"
-        },
-        {
-          "type": "grammar-box",
-          "html": "<p>以 <strong>-ь</strong> 结尾的阳性名词，去掉 -ь，加 <strong>-і</strong>：</p><table><thead><tr><th>单数</th><th>复数</th><th>中文</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"老师\">вчитель</span></td><td><span class=\"uk-word\">вчителі</span></td><td>老师 → 老师们</td></tr><tr><td><span class=\"uk-word\" data-def=\"客人\">гість</span></td><td><span class=\"uk-word\">гості</span></td><td>客人 → 客人们</td></tr><tr><td><span class=\"uk-word\" data-def=\"月份\">місяць</span></td><td><span class=\"uk-word\">місяці</span></td><td>月 → 月们</td></tr><tr><td><span class=\"uk-word\" data-def=\"学生\">учень</span></td><td><span class=\"uk-word\">учні</span></td><td>学生 → 学生们</td></tr></tbody></table>"
-        },
-        {
-          "type": "note",
-          "html": "<strong>注意 <span class=\"uk-word\" data-def=\"学生\">учень</span> → <span class=\"uk-word\">учні</span>：</strong>去掉 -ь 后，е 也脱落了！这就是下面要讲的\u201c飘忽元音\u201d。"
-        },
-        {
-          "type": "h3",
-          "text": "规则四：飘忽元音 — 变复数时元音消失或变化"
-        },
-        {
-          "type": "grammar-box",
-          "html": "<p>这是阳性复数最大的难点！有些名词变复数时，词干中的元音会<strong>消失</strong>或<strong>变化</strong>：</p><h4>类型A：і → о（最常见）</h4><table><thead><tr><th>单数</th><th>复数</th><th>中文</th><th>变化</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"桌子\">стіл</span></td><td><span class=\"uk-word\">столи</span></td><td>桌子</td><td>ст<strong>і</strong>л → ст<strong>о</strong>ли</td></tr><tr><td><span class=\"uk-word\" data-def=\"家\">дім</span></td><td><span class=\"uk-word\">доми</span></td><td>家</td><td>д<strong>і</strong>м → д<strong>о</strong>ми</td></tr><tr><td><span class=\"uk-word\" data-def=\"年\">рік</span></td><td><span class=\"uk-word\">роки</span></td><td>年</td><td>р<strong>і</strong>к → р<strong>о</strong>ки</td></tr><tr><td><span class=\"uk-word\" data-def=\"刀\">ніж</span></td><td><span class=\"uk-word\">ножі</span></td><td>刀</td><td>н<strong>і</strong>ж → н<strong>о</strong>жі</td></tr></tbody></table><h4>类型B：元音脱落</h4><table><thead><tr><th>单数</th><th>复数</th><th>中文</th><th>变化</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"天\">день</span></td><td><span class=\"uk-word\">дні</span></td><td>天</td><td>д<strong>е</strong>нь → дн<strong>і</strong>（е 脱落）</td></tr><tr><td><span class=\"uk-word\" data-def=\"学生\">учень</span></td><td><span class=\"uk-word\">учні</span></td><td>学生</td><td>уч<strong>е</strong>нь → учн<strong>і</strong>（е 脱落）</td></tr></tbody></table><h4>类型C：-ок/-ець 的飘忽元音</h4><table><thead><tr><th>单数</th><th>复数</th><th>中文</th><th>变化</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"建筑\">будинок</span></td><td><span class=\"uk-word\">будинки</span></td><td>楼房</td><td>будин<strong>о</strong>к → будинки（о 脱落）</td></tr><tr><td><span class=\"uk-word\" data-def=\"礼物\">подарунок</span></td><td><span class=\"uk-word\">подарунки</span></td><td>礼物</td><td>подарун<strong>о</strong>к → подарунки（о 脱落）</td></tr><tr><td><span class=\"uk-word\" data-def=\"角落\">куток</span></td><td><span class=\"uk-word\">кутки</span></td><td>角落</td><td>кут<strong>о</strong>к → кутки（о 脱落）</td></tr><tr><td><span class=\"uk-word\" data-def=\"铅笔\">олівець</span></td><td><span class=\"uk-word\">олівці</span></td><td>铅笔</td><td>олів<strong>е</strong>ць → олівці（е 脱落）</td></tr></tbody></table>"
+          "type": "table",
+          "headers": [
+            "单数结尾",
+            "怎么变",
+            "例子"
+          ],
+          "rows": [
+            [
+              "一般辅音",
+              "加 <code>-и</code>",
+              "<span class=\"uk-word\" data-def=\"大学生（男）\">студент</span> → <span class=\"uk-word\" data-def=\"大学生（复数）\">студенти</span><br><span class=\"uk-word\" data-def=\"练习本\">зошит</span> → <span class=\"uk-word\" data-def=\"练习本（复数）\">зошити</span><br><span class=\"uk-word\" data-def=\"背包\">рюкзак</span> → <span class=\"uk-word\" data-def=\"背包（复数）\">рюкзаки</span><br><span class=\"uk-word\" data-def=\"男人；丈夫\">чоловік</span> → <span class=\"uk-word\" data-def=\"男人；丈夫（复数）\">чоловіки</span>"
+            ],
+            [
+              "<code>ж ч ш щ</code>",
+              "加 <code>-і</code>",
+              "<span class=\"uk-word\" data-def=\"钥匙\">ключ</span> → <span class=\"uk-word\" data-def=\"钥匙（复数）\">ключі</span><br><span class=\"uk-word\" data-def=\"诗\">вірш</span> → <span class=\"uk-word\" data-def=\"诗（复数）\">вірші</span><br><span class=\"uk-word\" data-def=\"雨\">дощ</span> → <span class=\"uk-word\" data-def=\"雨（复数）\">дощі</span>"
+            ],
+            [
+              "<code>-ь</code>",
+              "去掉 <code>-ь</code>，加 <code>-і</code>",
+              "<span class=\"uk-word\" data-def=\"酒店\">готель</span> → <span class=\"uk-word\" data-def=\"酒店（复数）\">готелі</span><br><span class=\"uk-word\" data-def=\"老师\">вчитель</span> → <span class=\"uk-word\" data-def=\"老师（复数）\">вчителі</span><br><span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span> → <span class=\"uk-word\" data-def=\"月份（复数）\">місяці</span>"
+            ],
+            [
+              "<code>-й</code>",
+              "<code>-й</code> 换成 <code>-ї</code>",
+              "<span class=\"uk-word\" data-def=\"博物馆\">музей</span> → <span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span>"
+            ]
+          ]
         },
         {
           "type": "error-warn",
-          "html": "<strong>中文母语者易错点：</strong><br>中文没有单复数变化，所以很容易忘记变形。记住：乌克兰语中说\u201c两张桌子\u201d不是\u201cдва стіл\u201d，而是\u201cдва <span class=\"uk-word\">столи</span>\u201d！名词必须变复数。"
+          "html": "中文说「这些练习本」，「练习本」三个字不动。乌语里前面变了，后面也要变：<s>ці зошит</s> → <span class=\"uk-word\" data-def=\"这些\">ці</span> <span class=\"uk-word\" data-def=\"练习本（复数）\">зошити</span>，<s>мої ключ</s> → <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"钥匙（复数）\">ключі</span>。"
         },
         {
-          "type": "h3",
-          "text": "规则五：辅音交替 г → з"
+          "type": "note",
+          "html": "<span class=\"uk-word\" data-def=\"医生\">лікар</span> 要单独记：它以 <code>-р</code> 结尾，复数却是 <span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span>。同样以 <code>-р</code> 结尾的 <span class=\"uk-word\" data-def=\"剧院\">театр</span>、<span class=\"uk-word\" data-def=\"电脑\">комп'ютер</span> 按一般规则走：<span class=\"uk-word\" data-def=\"剧院（复数）\">театри</span>、<span class=\"uk-word\" data-def=\"电脑（复数）\">комп'ютери</span>。"
         },
         {
-          "type": "grammar-box",
-          "html": "<p>少数以 -г 结尾的名词，变复数时 г 变成 з：</p><table><thead><tr><th>单数</th><th>复数</th><th>中文</th><th>变化</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"朋友\">друг</span></td><td><span class=\"uk-word\">друзі</span></td><td>朋友</td><td>дру<strong>г</strong> → дру<strong>зі</strong>（г→з）</td></tr></tbody></table><p>注意：这是特殊情况，大多数 -г 结尾直接加 -и，如 <span class=\"uk-word\" data-def=\"雪\">сніг</span> → <span class=\"uk-word\">сніги</span>。<span class=\"uk-word\" data-def=\"朋友\">друг</span> → <span class=\"uk-word\">друзі</span> 需要单独记忆。</p>"
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"父亲\">батько</span>、<span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span> 以 <code>-о</code> 结尾，变复数时把 <code>-о</code> 换成 <code>-и</code>：<span class=\"uk-word\" data-def=\"父母（复数）\">батьки</span>、<span class=\"uk-word\" data-def=\"叔叔；舅舅（复数）\">дядьки</span>。<span class=\"uk-word\" data-def=\"父母（复数）\">батьки</span> 最常见的意思是「父母」，<span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"父母（复数）\">батьки</span> 就是「我爸妈」。"
         },
         {
-          "type": "h3",
-          "text": "阳性复数规则总结"
+          "type": "table",
+          "headers": [
+            "人",
+            "物品",
+            "城里"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"邻居\">сусід</span> → <span class=\"uk-word\" data-def=\"邻居（复数）\">сусіди</span><br><span class=\"uk-word\" data-def=\"儿子\">син</span> → <span class=\"uk-word\" data-def=\"儿子（复数）\">сини</span><br><span class=\"uk-word\" data-def=\"兄弟\">брат</span> → <span class=\"uk-word\" data-def=\"兄弟（复数）\">брати</span><br><span class=\"uk-word\" data-def=\"小男孩\">хлопчик</span> → <span class=\"uk-word\" data-def=\"小男孩（复数）\">хлопчики</span>",
+              "<span class=\"uk-word\" data-def=\"信；叶子\">лист</span> → <span class=\"uk-word\" data-def=\"信；叶子（复数）\">листи</span><br><span class=\"uk-word\" data-def=\"电话；手机\">телефон</span> → <span class=\"uk-word\" data-def=\"手机（复数）\">телефони</span><br><span class=\"uk-word\" data-def=\"球\">м'яч</span> → <span class=\"uk-word\" data-def=\"球（复数）\">м'ячі</span><br><span class=\"uk-word\" data-def=\"蘑菇\">гриб</span> → <span class=\"uk-word\" data-def=\"蘑菇（复数）\">гриби</span><br><span class=\"uk-word\" data-def=\"（一节）课\">урок</span> → <span class=\"uk-word\" data-def=\"课（复数）\">уроки</span>",
+              "<span class=\"uk-word\" data-def=\"商店\">магазин</span> → <span class=\"uk-word\" data-def=\"商店（复数）\">магазини</span><br><span class=\"uk-word\" data-def=\"公园\">парк</span> → <span class=\"uk-word\" data-def=\"公园（复数）\">парки</span><br><span class=\"uk-word\" data-def=\"餐厅\">ресторан</span> → <span class=\"uk-word\" data-def=\"餐厅（复数）\">ресторани</span><br><span class=\"uk-word\" data-def=\"公交车\">автобус</span> → <span class=\"uk-word\" data-def=\"公交车（复数）\">автобуси</span><br><span class=\"uk-word\" data-def=\"火车\">потяг</span> → <span class=\"uk-word\" data-def=\"火车（复数）\">потяги</span>"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "heading": "例句",
+      "intro": "<code>й</code> 和 <code>і</code> 都是「和」：前一个词以元音结尾，多用 <code>й</code>；以辅音结尾，多用 <code>і</code>。",
+      "groups": [
+        {
+          "heading": "出门前",
+          "items": [
+            {
+              "text": "Де мої ключі? — Ось вони.",
+              "translation": "我的钥匙呢？——在这儿。"
+            },
+            {
+              "text": "Ці зошити твої? — Ні, це його зошити.",
+              "translation": "这些练习本是你的吗？——不，是他的练习本。"
+            },
+            {
+              "text": "Це наші рюкзаки, а там твої м'ячі.",
+              "translation": "这是我们的背包，你的球在那边。"
+            },
+            {
+              "text": "Ось твої листи.",
+              "translation": "这是你的信。"
+            }
+          ]
         },
         {
-          "type": "grammar-box",
-          "html": "<table><thead><tr><th>词尾</th><th>复数变化</th><th>例子</th></tr></thead><tbody><tr><td>硬辅音 (б,в,д,к,м,н,п,р,с,т...)</td><td>加 -и</td><td>парк → парки</td></tr><tr><td>嘶擦音 (ж,ч,ш,щ)</td><td>加 -і</td><td>ключ → ключі</td></tr><tr><td>-ь</td><td>去ь + -і</td><td>вчитель → вчителі</td></tr><tr><td>-ок</td><td>о脱落 + -ки</td><td>будинок → будинки</td></tr><tr><td>-ець</td><td>е脱落 + -ці</td><td>олівець → олівці</td></tr></tbody></table><p><strong>飘忽元音口诀：</strong>стіл→столи, дім→доми, рік→роки — \u201cі 变 о，别忘掉！\u201d</p>"
+          "heading": "说到人",
+          "items": [
+            {
+              "text": "Це мої сини.",
+              "translation": "这是我的几个儿子。"
+            },
+            {
+              "text": "Наші сусіди — студенти.",
+              "translation": "我们的邻居是大学生。"
+            },
+            {
+              "text": "Ці чоловіки — лікарі.",
+              "translation": "这些男人是医生。"
+            },
+            {
+              "text": "Мої батьки — вчителі.",
+              "translation": "我父母是老师。"
+            }
+          ]
+        },
+        {
+          "heading": "在外面",
+          "items": [
+            {
+              "text": "Де тут готелі?",
+              "translation": "这附近哪儿有酒店？"
+            },
+            {
+              "text": "Тут театр, а там музеї й парки.",
+              "translation": "这边是剧院，那边是博物馆和公园。"
+            },
+            {
+              "text": "Ось наші автобуси, а потяги там.",
+              "translation": "我们的公交车在这儿，火车在那边。"
+            },
+            {
+              "text": "Ці гриби твої? — Так, мої.",
+              "translation": "这些蘑菇是你的吗？——对，是我的。"
+            }
+          ]
         }
       ]
     },
     {
       "type": "exercises",
-      "heading": "3. 练习题",
-      "blocks": [
-        { "type": "p", "html": "共 <strong>28 道题</strong>，分为 5 组。" }
-      ],
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习A：选择正确的复数形式（8题）",
+          "title": "A 认一认",
+          "instruction": "选出正确的复数，或者按要求挑词。",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"电话\">телефон</span>（电话）",
-              "options": ["<span class=\"uk-word\">телефоні</span>", "<span class=\"uk-word\">телефони</span>", "<span class=\"uk-word\">телефона</span>"],
-              "answer": "телефони",
-              "explanation": "телефон + и = телефони（硬辅音 +и）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"球\">м'яч</span>（球）",
-              "options": ["<span class=\"uk-word\">м'ячи</span>", "<span class=\"uk-word\">м'ячі</span>", "<span class=\"uk-word\">м'яча</span>"],
+              "prompt": "<span class=\"uk-word\" data-def=\"球\">м'яч</span> 的复数是？",
+              "options": [
+                "м'ячи",
+                "м'яча",
+                "м'ячі"
+              ],
               "answer": "м'ячі",
-              "explanation": "м'яч + і = м'ячі（嘶擦音 ч + і）"
+              "explanation": "<code>ч</code> 后面加 <code>-і</code>，不加 <code>-и</code>。",
+              "hints": [
+                "最后一个字母是 ж ч ш щ 里的一个"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"客人\">гість</span>（客人）",
-              "options": ["<span class=\"uk-word\">гісті</span>", "<span class=\"uk-word\">гості</span>", "<span class=\"uk-word\">гостьі</span>"],
-              "answer": "гості",
-              "explanation": "гість → гості（去ь + і）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"笔记本\">зошит</span>（笔记本）",
-              "options": ["<span class=\"uk-word\">зошиті</span>", "<span class=\"uk-word\">зошити</span>", "<span class=\"uk-word\">зошита</span>"],
-              "answer": "зошити",
-              "explanation": "зошит + и = зошити（硬辅音 +и）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"背包\">рюкзак</span>（背包）",
-              "options": ["<span class=\"uk-word\">рюкзакі</span>", "<span class=\"uk-word\">рюкзаки</span>", "<span class=\"uk-word\">рюкзака</span>"],
-              "answer": "рюкзаки",
-              "explanation": "рюкзак + и = рюкзаки（硬辅音 +и）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"医生\">лікар</span>（医生）",
-              "options": ["<span class=\"uk-word\">лікари</span>", "<span class=\"uk-word\">лікарі</span>", "<span class=\"uk-word\">лікара</span>"],
-              "answer": "лікарі",
-              "explanation": "лікар + і = лікарі（р 后加 -і）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"坚果\">горіх</span>（坚果）",
-              "options": ["<span class=\"uk-word\">горіхі</span>", "<span class=\"uk-word\">горіхи</span>", "<span class=\"uk-word\">горохи</span>"],
-              "answer": "горіхи",
-              "explanation": "горіх + и = горіхи（硬辅音 х + и）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"诗\">вірш</span>（诗）",
-              "options": ["<span class=\"uk-word\">вірши</span>", "<span class=\"uk-word\">вірші</span>", "<span class=\"uk-word\">вірша</span>"],
-              "answer": "вірші",
-              "explanation": "вірш + і = вірші（嘶擦音 ш + і）"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习B：判断是单数还是复数（5题）",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\">столи</span>",
-              "options": ["单数", "复数"],
-              "answer": "复数",
-              "explanation": "столи 是 стіл 的复数形式（і→о，+и）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"钥匙\">ключ</span>",
-              "options": ["单数", "复数"],
-              "answer": "单数",
-              "explanation": "ключ 是单数形式，复数是 ключі"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">друзі</span>",
-              "options": ["单数", "复数"],
-              "answer": "复数",
-              "explanation": "друзі 是 друг 的复数形式（г→з+і）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">дні</span>",
-              "options": ["单数", "复数"],
-              "answer": "复数",
-              "explanation": "дні 是 день 的复数形式（е脱落）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"建筑\">будинок</span>",
-              "options": ["单数", "复数"],
-              "answer": "单数",
-              "explanation": "будинок 是单数形式，复数是 будинки"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习C：看到复数，选出单数原形（5题）",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\">ножі</span> 的单数是？",
-              "options": ["<span class=\"uk-word\">нож</span>", "<span class=\"uk-word\" data-def=\"刀\">ніж</span>", "<span class=\"uk-word\">ножь</span>"],
-              "answer": "ніж",
-              "explanation": "ножі → ніж（飘忽元音 о→і）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">доми</span> 的单数是？",
-              "options": ["<span class=\"uk-word\">дом</span>", "<span class=\"uk-word\" data-def=\"家\">дім</span>", "<span class=\"uk-word\">домь</span>"],
-              "answer": "дім",
-              "explanation": "доми → дім（飘忽元音 о→і）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">олівці</span> 的单数是？",
-              "options": ["<span class=\"uk-word\">олівць</span>", "<span class=\"uk-word\" data-def=\"铅笔\">олівець</span>", "<span class=\"uk-word\">олівц</span>"],
-              "answer": "олівець",
-              "explanation": "олівці → олівець（飘忽元音 е 恢复）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">друзі</span> 的单数是？",
-              "options": ["<span class=\"uk-word\">друз</span>", "<span class=\"uk-word\">друзь</span>", "<span class=\"uk-word\" data-def=\"朋友\">друг</span>"],
-              "answer": "друг",
-              "explanation": "друзі → друг（辅音交替 з→г）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">дні</span> 的单数是？",
-              "options": ["<span class=\"uk-word\">дін</span>", "<span class=\"uk-word\" data-def=\"天\">день</span>", "<span class=\"uk-word\">днь</span>"],
-              "answer": "день",
-              "explanation": "дні → день（飘忽元音 е 恢复 + ь）"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习D：飘忽元音专项训练（5题）",
-          "instruction": "这些词变复数时都有元音变化，选出正确的复数！",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"年\">рік</span>（年）的复数？",
-              "options": ["<span class=\"uk-word\">рікі</span>", "<span class=\"uk-word\">ріки</span>", "<span class=\"uk-word\">роки</span>"],
-              "answer": "роки",
-              "explanation": "рік → роки（飘忽元音 і→о）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"角落\">куток</span>（角落）的复数？",
-              "options": ["<span class=\"uk-word\">кутоки</span>", "<span class=\"uk-word\">кутки</span>", "<span class=\"uk-word\">кутокі</span>"],
-              "answer": "кутки",
-              "explanation": "куток → кутки（飘忽元音 о脱落）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"礼物\">подарунок</span>（礼物）的复数？",
-              "options": ["<span class=\"uk-word\">подаруноки</span>", "<span class=\"uk-word\">подарунки</span>", "<span class=\"uk-word\">подарункі</span>"],
-              "answer": "подарунки",
-              "explanation": "подарунок → подарунки（飘忽元音 о脱落）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"学生\">учень</span>（学生）的复数？",
-              "options": ["<span class=\"uk-word\">учені</span>", "<span class=\"uk-word\">учні</span>", "<span class=\"uk-word\">ученьі</span>"],
-              "answer": "учні",
-              "explanation": "учень → учні（飘忽元音 е脱落，去ь+і）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"桌子\">стіл</span>（桌子）的复数？",
-              "options": ["<span class=\"uk-word\">стілі</span>", "<span class=\"uk-word\">столи</span>", "<span class=\"uk-word\">стіли</span>"],
-              "answer": "столи",
-              "explanation": "стіл → столи（飘忽元音 і→о）"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习E：综合挑战（5题）",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"邻居\">сусід</span>（邻居）的复数？",
-              "options": ["<span class=\"uk-word\">сусіди</span>", "<span class=\"uk-word\">сусіді</span>", "<span class=\"uk-word\">сусіда</span>"],
-              "answer": "сусіди",
-              "explanation": "сусід + и = сусіди（规则加 -и）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"月份\">місяць</span>（月）的复数？",
-              "options": ["<span class=\"uk-word\">місяци</span>", "<span class=\"uk-word\">місяці</span>", "<span class=\"uk-word\">місяча</span>"],
-              "answer": "місяці",
-              "explanation": "місяць → місяці（去ь + і）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"男孩\">хлопчик</span>（小男孩）的复数？",
-              "options": ["<span class=\"uk-word\">хлопчикі</span>", "<span class=\"uk-word\">хлопчики</span>", "<span class=\"uk-word\">хлопчіки</span>"],
-              "answer": "хлопчики",
-              "explanation": "хлопчик + и = хлопчики（硬辅音 +и）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"蘑菇\">гриб</span>（蘑菇）的复数？",
-              "options": ["<span class=\"uk-word\">грибі</span>", "<span class=\"uk-word\">гриби</span>", "<span class=\"uk-word\">гріби</span>"],
+              "prompt": "<span class=\"uk-word\" data-def=\"蘑菇\">гриб</span> 的复数是？",
+              "options": [
+                "грибі",
+                "гриби",
+                "гриба"
+              ],
               "answer": "гриби",
-              "explanation": "гриб + и = гриби（硬辅音 +и）"
+              "explanation": "<code>б</code> 是一般辅音，加 <code>-и</code>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"老师\">вчитель</span>（老师）的复数？",
-              "options": ["<span class=\"uk-word\">вчителі</span>", "<span class=\"uk-word\">вчители</span>", "<span class=\"uk-word\">вчительі</span>"],
-              "answer": "вчителі",
-              "explanation": "вчитель → вчителі（去ь + і）"
+              "prompt": "<span class=\"uk-word\" data-def=\"博物馆\">музей</span> 的复数是？",
+              "options": [
+                "музейи",
+                "музеї",
+                "музеі"
+              ],
+              "answer": "музеї",
+              "explanation": "<code>-й</code> 换成 <code>-ї</code>。<code>-ї</code> 本身就带着 <code>й</code> 的音，所以 <code>й</code> 不再写。"
+            },
+            {
+              "prompt": "哪个词的复数加 <code>-и</code>，不加 <code>-і</code>？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span>",
+                "<span class=\"uk-word\" data-def=\"诗\">вірш</span>",
+                "<span class=\"uk-word\" data-def=\"医生\">лікар</span>",
+                "<span class=\"uk-word\" data-def=\"邻居\">сусід</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"邻居\">сусід</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"邻居\">сусід</span> → <span class=\"uk-word\" data-def=\"邻居（复数）\">сусіди</span>。<span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span> 以 <code>-ь</code> 结尾，<span class=\"uk-word\" data-def=\"诗\">вірш</span> 以 <code>ш</code> 结尾，<span class=\"uk-word\" data-def=\"医生\">лікар</span> 要单独记，这三个的复数都是 <code>-і</code>。"
+            },
+            {
+              "prompt": "哪一组三个词的复数词尾都一样？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"兄弟\">брат</span>, <span class=\"uk-word\" data-def=\"练习本\">зошит</span>, <span class=\"uk-word\" data-def=\"公园\">парк</span>",
+                "<span class=\"uk-word\" data-def=\"钥匙\">ключ</span>, <span class=\"uk-word\" data-def=\"信；叶子\">лист</span>, <span class=\"uk-word\" data-def=\"诗\">вірш</span>",
+                "<span class=\"uk-word\" data-def=\"酒店\">готель</span>, <span class=\"uk-word\" data-def=\"博物馆\">музей</span>, <span class=\"uk-word\" data-def=\"剧院\">театр</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"兄弟\">брат</span>, <span class=\"uk-word\" data-def=\"练习本\">зошит</span>, <span class=\"uk-word\" data-def=\"公园\">парк</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"兄弟（复数）\">брати</span>、<span class=\"uk-word\" data-def=\"练习本（复数）\">зошити</span>、<span class=\"uk-word\" data-def=\"公园（复数）\">парки</span> 都加 <code>-и</code>。第二组里 <span class=\"uk-word\" data-def=\"信；叶子\">лист</span> 是 <span class=\"uk-word\" data-def=\"信；叶子（复数）\">листи</span>，另两个是 <code>-і</code>；第三组是 <span class=\"uk-word\" data-def=\"酒店（复数）\">готелі</span>、<span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span>、<span class=\"uk-word\" data-def=\"剧院（复数）\">театри</span>，三种都有。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"老师（复数）\">вчителі</span> 的单数是？",
+              "options": [
+                "вчител",
+                "вчителя",
+                "вчитель"
+              ],
+              "answer": "вчитель",
+              "explanation": "反过来推：复数 <code>-лі</code>，单数是 <code>-ль</code>，去掉的是 <code>-ь</code>。"
+            },
+            {
+              "prompt": "哪一对都写对了？（剧院，医生）",
+              "options": [
+                "театри, лікарі",
+                "театрі, лікарі",
+                "театри, лікари"
+              ],
+              "answer": "театри, лікарі",
+              "explanation": "都以 <code>-р</code> 结尾，<span class=\"uk-word\" data-def=\"剧院\">театр</span> 按一般规则加 <code>-и</code>，只有 <span class=\"uk-word\" data-def=\"医生\">лікар</span> 加 <code>-і</code>。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "B 变一变",
+          "instruction": "把括号里的词变成复数填进去。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> ____ <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span>. (<span class=\"uk-word\" data-def=\"背包\">рюкзак</span>, 背包)",
+              "answer": "рюкзаки",
+              "explanation": "<code>к</code> 是一般辅音，加 <code>-и</code>，不写 <code>-кі</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"公园\">парк</span> і ____. (<span class=\"uk-word\" data-def=\"酒店\">готель</span>, 酒店)",
+              "answer": "готелі",
+              "explanation": "去掉 <code>-ь</code>，加 <code>-і</code>。",
+              "hints": [
+                "先去掉最后的软音符号"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"她的\">її</span> ____. (<span class=\"uk-word\" data-def=\"儿子\">син</span>, 儿子)",
+              "answer": "сини",
+              "explanation": "<code>н</code> 是一般辅音，加 <code>-и</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> ____ й <span class=\"uk-word\" data-def=\"餐厅\">ресторан</span>. (<span class=\"uk-word\" data-def=\"商店\">магазин</span>, 商店)",
+              "answer": "магазини",
+              "explanation": "和 <span class=\"uk-word\" data-def=\"儿子\">син</span> → <span class=\"uk-word\" data-def=\"儿子（复数）\">сини</span> 一样，<code>н</code> 后面加 <code>-и</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"秋天\">Осінь</span> — <span class=\"uk-word\" data-def=\"这；这是\">це</span> ____. (<span class=\"uk-word\" data-def=\"雨\">дощ</span>, 雨)",
+              "answer": "дощі",
+              "explanation": "<code>щ</code> 后面加 <code>-і</code>。",
+              "hints": [
+                "щ 属于哪一组？"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> ____ — <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span> <span class=\"uk-word\" data-def=\"邻居（复数）\">сусіди</span>. (<span class=\"uk-word\" data-def=\"男人；丈夫\">чоловік</span>, 男人)",
+              "answer": "чоловіки",
+              "explanation": "<code>к</code> 是一般辅音，加 <code>-и</code>。中间的 <code>і</code> 不用动。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"你的（配复数名词）\">твої</span> ____? (<span class=\"uk-word\" data-def=\"诗\">вірш</span>, 诗)",
+              "answer": "вірші",
+              "explanation": "<code>ш</code> 后面加 <code>-і</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> ____ <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>. (<span class=\"uk-word\" data-def=\"电脑\">комп'ютер</span>, 电脑)",
+              "answer": "комп'ютери",
+              "explanation": "<code>-р</code> 结尾的东西按一般规则加 <code>-и</code>，别照着 <span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span> 类推。",
+              "hints": [
+                "不要照着「医生」那个词变"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span> ____. (<span class=\"uk-word\" data-def=\"（一节）课\">урок</span>, 课)",
+              "answer": "уроки",
+              "explanation": "和 <span class=\"uk-word\" data-def=\"公园\">парк</span> → <span class=\"uk-word\" data-def=\"公园（复数）\">парки</span> 一样，<code>к</code> 后面加 <code>-и</code>。"
+            }
+          ]
+        },
+        {
+          "style": "quiz",
+          "title": "C 辨一辨",
+          "instruction": "先看清楚说的是一个还是几个。",
+          "questions": [
+            {
+              "prompt": "「这些是我的练习本。」怎么说？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"练习本（复数）\">зошити</span>.",
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"练习本（复数）\">зошити</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"练习本\">зошит</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"练习本（复数）\">зошити</span>.",
+              "explanation": "「这些是…」和「这是…」一样，都用不变的 <span class=\"uk-word\" data-def=\"这；这是\">Це</span>。后面 <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> 和 <span class=\"uk-word\" data-def=\"练习本（复数）\">зошити</span> 都用复数。"
+            },
+            {
+              "prompt": "哪一句说错了？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"小男孩\">хлопчик</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>.",
+                "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span> <span class=\"uk-word\" data-def=\"公园（复数）\">парки</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"你的（配复数名词）\">твої</span> <span class=\"uk-word\" data-def=\"叔叔；舅舅（复数）\">дядьки</span>?",
+                "<span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"他的；它的\">його</span> <span class=\"uk-word\" data-def=\"兄弟（复数）\">брати</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"小男孩\">хлопчик</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"这些\">ці</span> 是复数，名词也要变：<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"小男孩（复数）\">хлопчики</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"我的（配复数名词）\">Мої</span> <span class=\"uk-word\" data-def=\"父母（复数）\">батьки</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>. 是什么意思？",
+              "options": [
+                "我的几个叔叔在这儿。",
+                "我爸爸在这儿。",
+                "我爸妈在这儿。"
+              ],
+              "answer": "我爸妈在这儿。",
+              "explanation": "<span class=\"uk-word\" data-def=\"父母（复数）\">батьки</span> 是 <span class=\"uk-word\" data-def=\"父亲\">батько</span> 的复数，平时就指「父母」。叔叔们是 <span class=\"uk-word\" data-def=\"叔叔；舅舅（复数）\">дядьки</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span> <span class=\"uk-word\" data-def=\"公交车（复数）\">автобуси</span>? — ____ <span class=\"uk-word\" data-def=\"那里\">там</span>.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span>",
+                "<span class=\"uk-word\" data-def=\"他们；它们\">Вони</span>",
+                "<span class=\"uk-word\" data-def=\"它（指中性名词）\">Воно</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"他们；它们\">Вони</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"公交车（复数）\">автобуси</span> 是复数，代词用 <span class=\"uk-word\" data-def=\"他们；它们\">вони</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"她的\">Її</span> <span class=\"uk-word\" data-def=\"儿子（复数）\">сини</span> — ____. (她的几个儿子是医生)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"医生\">лікар</span>",
+                "<span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span>",
+                "<span class=\"uk-word\" data-def=\"医院\">лікарня</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"儿子（复数）\">сини</span> 是几个人，后面说明身份的词也用复数：<span class=\"uk-word\" data-def=\"医生\">лікар</span> → <span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span>。<span class=\"uk-word\" data-def=\"医院\">лікарня</span> 是医院。"
+            }
+          ]
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "这些手机是我们的。",
+              "reference": "Ці телефони наші.",
+              "rubric": [
+                {
+                  "en": "这些手机",
+                  "ideal": "ці телефони",
+                  "wrong": [
+                    "це телефони",
+                    "ці телефоні",
+                    "ці телефон"
+                  ],
+                  "note": "ці 后面的名词要变复数"
+                },
+                {
+                  "en": "我们的",
+                  "ideal": "телефони наші",
+                  "wrong": [
+                    "наші телефони"
+                  ],
+                  "note": "「是我们的」放在最后"
+                }
+              ]
+            },
+            {
+              "source": "我的兄弟是老师。（兄弟不止一个）",
+              "reference": "Мої брати — вчителі.",
+              "rubric": [
+                {
+                  "en": "我的兄弟",
+                  "ideal": "мої брати",
+                  "wrong": [
+                    "мій брат",
+                    "мої браті",
+                    "мої брат"
+                  ],
+                  "note": "т 是一般辅音，加 -и"
+                },
+                {
+                  "en": "老师",
+                  "ideal": "вчителі",
+                  "wrong": [
+                    "вчитель",
+                    "вчители"
+                  ],
+                  "note": "兄弟是几个人，「老师」也用复数"
+                }
+              ]
+            },
+            {
+              "source": "这儿有几家博物馆，那边有几座公园。",
+              "reference": "Тут музеї, а там парки.",
+              "rubric": [
+                {
+                  "en": "这儿有几家博物馆",
+                  "ideal": "тут музеї",
+                  "wrong": [
+                    "тут музей",
+                    "тут музеи",
+                    "тут музеі"
+                  ],
+                  "note": "-й 换成 -ї"
+                },
+                {
+                  "en": "那边有几座公园",
+                  "ideal": "там парки",
+                  "wrong": [
+                    "там паркі",
+                    "там парк"
+                  ],
+                  "note": "к 后面加 -и"
+                }
+              ]
+            },
+            {
+              "source": "你的信呢？——在这儿。（不止一封）",
+              "reference": "Де твої листи? — Ось вони.",
+              "rubric": [
+                {
+                  "en": "你的信在哪儿",
+                  "ideal": "де твої листи",
+                  "wrong": [
+                    "твій лист",
+                    "твої листі"
+                  ],
+                  "note": "т 后面加 -и"
+                },
+                {
+                  "en": "在这儿",
+                  "ideal": "ось вони",
+                  "wrong": [
+                    "ось він",
+                    "ось вона"
+                  ],
+                  "note": "复数用 вони",
+                  "accept": [
+                    "вони тут",
+                    "тут вони",
+                    "ось тут"
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": "quiz",
+          "title": "E 回炉",
+          "instruction": "前几课的内容。",
+          "questions": [
+            {
+              "prompt": "____ <span class=\"uk-word\" data-def=\"苹果\">яблуко</span> <span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>. (这个苹果)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这个（配阳性名词）\">Цей</span>",
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span>",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span>",
+                "<span class=\"uk-word\" data-def=\"这个（配阴性名词）\">Ця</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"苹果\">яблуко</span> 是中性，用 <span class=\"uk-word\" data-def=\"这；这是\">це</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"玛丽亚（女名）\">Марія</span>, а <span class=\"uk-word\" data-def=\"这；这是\">це</span> ____ <span class=\"uk-word\" data-def=\"兄弟\">брат</span>. (她的)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"她的\">її</span>",
+                "<span class=\"uk-word\" data-def=\"他的；它的\">його</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"她的\">її</span>",
+              "explanation": "是玛丽亚的兄弟，用 <span class=\"uk-word\" data-def=\"她的\">її</span>。<span class=\"uk-word\" data-def=\"兄弟\">брат</span> 是阳性，但这不影响 <span class=\"uk-word\" data-def=\"她的\">її</span>。"
+            },
+            {
+              "prompt": "____ <span class=\"uk-word\" data-def=\"回答\">відповідь</span> (你的回答)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"回答\">відповідь</span> 以 <code>-ь</code> 结尾，是阴性：<span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span> <span class=\"uk-word\" data-def=\"回答\">відповідь</span>。",
+              "hints": [
+                "跟「夜晚」是同一个性"
+              ]
+            },
+            {
+              "prompt": "「这些钱是他的。」怎么说？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"钱\">гроші</span> <span class=\"uk-word\" data-def=\"他的；它的\">його</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"钱\">гроші</span> <span class=\"uk-word\" data-def=\"他的；它的\">його</span>.",
+                "<span class=\"uk-word\" data-def=\"这个（配阴性名词）\">Ця</span> <span class=\"uk-word\" data-def=\"钱\">гроші</span> <span class=\"uk-word\" data-def=\"他的；它的\">його</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"钱\">гроші</span> <span class=\"uk-word\" data-def=\"他的；它的\">його</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"钱\">гроші</span> 只有复数，「这些钱」是 <span class=\"uk-word\" data-def=\"这些\">ці</span> <span class=\"uk-word\" data-def=\"钱\">гроші</span>。<span class=\"uk-word\" data-def=\"他的；它的\">його</span> 不变。"
             }
           ]
         }
@@ -300,8 +522,14 @@
     },
     {
       "type": "summary",
-      "heading": "4. 今日小结",
-      "html": "<h3>今天的收获</h3><ol><li><strong>阳性复数基本规则：</strong>硬辅音 +и，嘶擦音(ж/ч/ш/щ) +і，-ь 去掉加 -і</li><li><strong>飘忽元音：</strong><span class=\"uk-word\" data-def=\"桌子\">стіл</span>→<span class=\"uk-word\">столи</span>、<span class=\"uk-word\" data-def=\"家\">дім</span>→<span class=\"uk-word\">доми</span>、<span class=\"uk-word\" data-def=\"年\">рік</span>→<span class=\"uk-word\">роки</span>（і→о）；<span class=\"uk-word\" data-def=\"天\">день</span>→<span class=\"uk-word\">дні</span>（е脱落）</li><li><strong>-ок/-ець 飘忽元音：</strong><span class=\"uk-word\" data-def=\"建筑\">будинок</span>→<span class=\"uk-word\">будинки</span>、<span class=\"uk-word\" data-def=\"铅笔\">олівець</span>→<span class=\"uk-word\">олівці</span>（元音脱落）</li><li><strong>辅音交替：</strong><span class=\"uk-word\" data-def=\"朋友\">друг</span>→<span class=\"uk-word\">друзі</span>（г→з，特殊记忆）</li><li>学了 <strong>18 个新阳性名词</strong>及其复数形式</li></ol><p><strong>明天预告：</strong>学习<strong>阴性名词的复数</strong>！阴性名词变复数也是改词尾，规则和阳性类似但有差异。</p>"
+      "heading": "小结",
+      "points": [
+        "一般辅音加 <code>-и</code>：<span class=\"uk-word\" data-def=\"大学生（复数）\">студенти</span>, <span class=\"uk-word\" data-def=\"背包（复数）\">рюкзаки</span>.",
+        "<code>ж ч ш щ</code> 后面加 <code>-і</code>：<span class=\"uk-word\" data-def=\"钥匙（复数）\">ключі</span>, <span class=\"uk-word\" data-def=\"雨（复数）\">дощі</span>；<code>-ь</code> 换成 <code>-і</code>：<span class=\"uk-word\" data-def=\"酒店（复数）\">готелі</span>；<code>-й</code> 换成 <code>-ї</code>：<span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span>.",
+        "单独记：<span class=\"uk-word\" data-def=\"医生\">лікар</span> → <span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span>。<span class=\"uk-word\" data-def=\"父母（复数）\">батьки</span> 是「父母」。",
+        "前面用了 <span class=\"uk-word\" data-def=\"这些\">ці</span>、<span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>，后面的名词也要变复数。"
+      ],
+      "next": "第 2 周第 4 天，有些阳性词变复数时，中间的元音也会变，比如「桌子」「朋友」「一天」。都是常用词，单独用一课来学。"
     }
   ]
 }

@@ -19,7 +19,7 @@
         </template>
         <template v-else-if="r.status === 'acceptable'">
           ⚠️ <code>{{ r.en }}</code> → 你译为「{{ r.acceptText }}」
-          <br />&nbsp;&nbsp;&nbsp;&nbsp;✅ 更规范的法律表达：<em>{{ r.ideal }}</em>
+          <br />&nbsp;&nbsp;&nbsp;&nbsp;✅ 更地道的表达：<em>{{ r.ideal }}</em>
           <template v-if="r.note"><br />&nbsp;&nbsp;&nbsp;&nbsp;💡 {{ r.note }}</template>
         </template>
         <template v-else-if="r.status === 'error'">

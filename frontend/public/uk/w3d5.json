@@ -1,427 +1,594 @@
 {
-  "title": "第3周 第5天 — 宾格：阴性名词",
-  "objective": "掌握阴性名词的宾格变化 —— 也是整个第3周最规则、最简单的一类：-а → -у，-я → -ю，-ь 结尾不变。重要特点是 阴性宾格不区分有生命无生命。",
+  "title": "第3周 第5天 — 宾格（三）：人和动物",
+  "objective": "学完能说「我有一个哥哥」「我在找医生」「我看见一头大象」：阳性名词指人或动物时，做宾语要加 -а 或 -я。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "1. 语法讲解",
+      "heading": "先回忆",
       "blocks": [
-        { "type": "h3", "text": "回顾：前两天的宾格" },
-        { "type": "p", "html": "前两天我们学了阳性名词的宾格：" },
-        { "type": "ul", "items": [
-          "<strong>无生命阳性</strong> → 不变化（Я бачу <span class=\"uk-word\" data-def=\"桌子\">стіл</span>.）",
-          "<strong>有生命阳性</strong> → 加 -а / -я（Я бачу <span class=\"uk-word\" data-def=\"兄弟（宾格）\">брата</span>.，Я бачу <span class=\"uk-word\" data-def=\"猫（宾格）\">кота</span>.）"
-        ] },
-        { "type": "p", "html": "阳性名词把「有生命」和「无生命」分得很清楚 —— 这两类的宾格形式完全不同。<strong>但今天要学的阴性名词不一样</strong> —— 它根本不在乎这个区分。" },
-
-        { "type": "h3", "text": "阴性宾格的最大特点：不区分有生命无生命" },
-        { "type": "grammar-box", "html": "<p><strong>阴性名词的宾格规则适用于所有阴性词，无论是「妈妈」「姐姐」还是「书」「水」</strong>，全部按下面的规则变化：</p><ul><li><span class=\"uk-word\" data-def=\"-а 结尾\">-а</span> 结尾 → 换成 <strong>-у</strong>（мама → маму, книга → книгу）</li><li><span class=\"uk-word\" data-def=\"-я 结尾\">-я</span> 结尾 → 换成 <strong>-ю</strong>（пісня → пісню, земля → землю）</li><li><span class=\"uk-word\" data-def=\"-ь 结尾\">-ь</span> 结尾的阴性 → <strong>不变</strong>（ніч → ніч）</li></ul>" },
-        { "type": "tip", "html": "<strong>这是好消息：</strong>阴性宾格是<strong>整个宾格学习中最规则、最简单的</strong>。两条变化规则 + 一条「不变」规则，10 分钟就能掌握。" },
-
-        { "type": "h3", "text": "规则一：-а 结尾 → -у" },
-        { "type": "p", "html": "把字典原形最后的 -а 换成 -у。这个规则适用于<strong>所有 -а 结尾的阴性名词</strong>，不管它指的是物品、动物还是人。" },
         {
-          "type": "table",
-          "headers": ["主格", "中文", "宾格", "类别"],
-          "firstColWord": true,
-          "rows": [
-            ["мама", "妈妈", "<span class=\"uk-word\" data-def=\"妈妈（宾格）\">маму</span>", "人（有生命）"],
-            ["сестра", "姐妹", "<span class=\"uk-word\" data-def=\"姐妹（宾格）\">сестру</span>", "人（有生命）"],
-            ["книга", "书", "<span class=\"uk-word\" data-def=\"书（宾格）\">книгу</span>", "物品（无生命）"],
-            ["вода", "水", "<span class=\"uk-word\" data-def=\"水（宾格）\">воду</span>", "物质（无生命）"],
-            ["кава", "咖啡", "<span class=\"uk-word\" data-def=\"咖啡（宾格）\">каву</span>", "物质（无生命）"],
-            ["машина", "汽车", "<span class=\"uk-word\" data-def=\"汽车（宾格）\">машину</span>", "物品（无生命）"],
-            ["квітка", "花", "<span class=\"uk-word\" data-def=\"花（宾格）\">квітку</span>", "植物（无生命）"],
-            ["риба", "鱼", "<span class=\"uk-word\" data-def=\"鱼（宾格）\">рибу</span>", "动物（仍按 -а→-у）"]
-          ]
+          "type": "p",
+          "html": "目前学过的宾语里，阳性和中性的东西不变：Я <span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"公园\">парк</span>；阴性看词尾，不管是人是物：Я <span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"女人（宾格）\">жінку</span>。"
         },
-        { "type": "note", "html": "<strong>注意 риба（鱼）：</strong>鱼是动物 —— 也就是有生命的，但因为它是阴性，所以仍然按 -а → -у 的规则变化。<strong>「阴性 + 有生命」和「阴性 + 无生命」用完全相同的形式</strong>。这是阴性最爽的一点。" },
-
-        { "type": "h3", "text": "规则二：-я 结尾 → -ю" },
-        { "type": "p", "html": "原理一样 —— 把 -я 换成 -ю。" },
         {
-          "type": "table",
-          "headers": ["主格", "中文", "宾格"],
-          "firstColWord": true,
-          "rows": [
-            ["земля", "土地", "<span class=\"uk-word\" data-def=\"土地（宾格）\">землю</span>"],
-            ["сім'я", "家庭", "<span class=\"uk-word\" data-def=\"家庭（宾格）\">сім'ю</span>"],
-            ["пісня", "歌", "<span class=\"uk-word\" data-def=\"歌（宾格）\">пісню</span>"],
-            ["кухня", "厨房", "<span class=\"uk-word\" data-def=\"厨房（宾格）\">кухню</span>"],
-            ["вулиця", "街道", "<span class=\"uk-word\" data-def=\"街道（宾格）\">вулицю</span>"],
-            ["сукня", "裙子", "<span class=\"uk-word\" data-def=\"裙子（宾格）\">сукню</span>"],
-            ["мрія", "梦想", "<span class=\"uk-word\" data-def=\"梦想（宾格）\">мрію</span>"]
-          ]
-        },
-        { "type": "tip", "html": "<strong>记忆窍门：</strong>把 -а / -я 想象成「字典戴的帽子」 —— 当名词变成「被作用的对象」时，把帽子换成 -у / -ю。形式上「软的换成软的」（я→ю），「硬的换成硬的」（а→у）。" },
-
-        { "type": "h3", "text": "规则三：-ь 结尾的阴性 → 不变" },
-        { "type": "p", "html": "记得第1周第5天学过的「软音符号 -ь 结尾」名词吗？这一类阴性名词的宾格<strong>和主格完全相同</strong>。" },
-        {
-          "type": "table",
-          "headers": ["主格", "中文", "宾格", "变化"],
-          "firstColWord": true,
-          "rows": [
-            ["ніч", "夜晚", "<span class=\"uk-word\" data-def=\"夜晚（宾格）\">ніч</span>", "不变"],
-            ["сіль", "盐", "<span class=\"uk-word\" data-def=\"盐（宾格）\">сіль</span>", "不变"],
-            ["осінь", "秋天", "<span class=\"uk-word\" data-def=\"秋天（宾格）\">осінь</span>", "不变"],
-            ["любов", "爱", "<span class=\"uk-word\" data-def=\"爱（宾格）\">любов</span>", "不变"],
-            ["радість", "喜悦", "<span class=\"uk-word\" data-def=\"喜悦（宾格）\">радість</span>", "不变"],
-            ["відповідь", "回答", "<span class=\"uk-word\" data-def=\"回答（宾格）\">відповідь</span>", "不变"]
-          ]
-        },
-        { "type": "note", "html": "<strong>提示：</strong>-ість 结尾的抽象名词（радість, можливість, новість 等）都是 -ь 结尾的阴性，宾格全部不变。这是阴性宾格中最容易的一类。" },
-
-        { "type": "h3", "text": "三条规则汇总" },
-        { "type": "grammar-box", "html": "<p><strong>阴性宾格速查表：</strong></p><table><thead><tr><th>主格词尾</th><th>宾格词尾</th><th>例</th></tr></thead><tbody><tr><td>-а</td><td><strong>-у</strong></td><td>мама → маму</td></tr><tr><td>-я</td><td><strong>-ю</strong></td><td>пісня → пісню</td></tr><tr><td>-ь</td><td><strong>不变</strong></td><td>ніч → ніч</td></tr></tbody></table><p><strong>记忆口诀：</strong>「а 变 у，я 变 ю，ь 不变」—— 三步走，搞定阴性宾格。</p>" },
-
-        { "type": "h3", "text": "实际造句的力量" },
-        { "type": "p", "html": "今天学完阴性宾格后，你的造句能力会有一个大跃升 —— 因为乌克兰语日常对话中很多核心名词都是阴性 -а 结尾的：" },
-        {
-          "type": "ul",
-          "items": [
-            "饮品：<span class=\"uk-word\" data-def=\"咖啡\">кава</span>, <span class=\"uk-word\" data-def=\"水\">вода</span>",
-            "食物：<span class=\"uk-word\" data-def=\"披萨\">піца</span>, <span class=\"uk-word\" data-def=\"粥\">каша</span>, <span class=\"uk-word\" data-def=\"鱼\">риба</span>, <span class=\"uk-word\" data-def=\"土豆\">картопля</span>",
-            "家人：<span class=\"uk-word\" data-def=\"妈妈\">мама</span>, <span class=\"uk-word\" data-def=\"姐妹\">сестра</span>, <span class=\"uk-word\" data-def=\"奶奶\">бабуся</span>, <span class=\"uk-word\" data-def=\"女儿\">донька</span>",
-            "环境：<span class=\"uk-word\" data-def=\"汽车\">машина</span>, <span class=\"uk-word\" data-def=\"街道\">вулиця</span>, <span class=\"uk-word\" data-def=\"山\">гора</span>, <span class=\"uk-word\" data-def=\"河\">річка</span>",
-            "阅读物：<span class=\"uk-word\" data-def=\"书\">книга</span>, <span class=\"uk-word\" data-def=\"报纸\">газета</span>"
-          ]
-        },
-
-        { "type": "h3", "text": "中文母语者常见误区" },
-        { "type": "error-warn", "html": "<ol><li><strong>不要因为「妈妈是人」就给阴性加 -а / -я。</strong>「我爱妈妈」是 <span class=\"uk-text\">Я люблю <strong>маму</strong>.</span>，<strong>不</strong>是 «Я люблю мама»，更<strong>不</strong>是 «Я люблю маму».... 等等，对，是 маму。但<strong>千万不要</strong>错误地写成 «мамa» 或 «мамі»。把 -а 换成 -у，就是这么简单。</li><li><strong>不要把阴性宾格规则混淆成属格。</strong>属格也用类似的词尾，但<strong>第6周才学</strong>。今天只记一件事：阴性宾格 = а→у / я→ю / ь→不变。</li><li><strong>不要漏掉 -я → -ю。</strong>「我喝什么」类的句子里，-я 结尾的也得变。「我爱土地」是 <span class=\"uk-text\">Я люблю <strong>землю</strong>.</span> —— 不是 «землі» 也不是 «земля»。</li></ol>" }
+          "type": "p",
+          "html": "还差一块：阳性的人和动物。第 3 周第 2 天说过，人和动物都问 хто，今天这个分类要派上用场。"
+        }
       ]
     },
-
+    {
+      "type": "grammar",
+      "heading": "今天的规则",
+      "blocks": [
+        {
+          "type": "grammar-box",
+          "html": "<strong>阳性的人和动物做宾语，要加词尾：</strong><br>辅音结尾：加 <code>-а</code><br><code>-ь</code> 或 <code>-й</code> 结尾：换成 <code>-я</code>"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "词尾",
+            "主格",
+            "宾格",
+            "放进句子"
+          ],
+          "rows": [
+            [
+              "辅音 <code>+ а</code>",
+              "<span class=\"uk-word\" data-def=\"兄弟\">брат</span>",
+              "<span class=\"uk-word\" data-def=\"兄弟（宾格）\">брата</span>",
+              "Я <span class=\"uk-word\" data-def=\"（我）有\">маю</span> <span class=\"uk-word\" data-def=\"兄弟（宾格）\">брата</span>."
+            ],
+            [
+              "辅音 <code>+ а</code>",
+              "<span class=\"uk-word\" data-def=\"大象\">слон</span>",
+              "<span class=\"uk-word\" data-def=\"大象（宾格）\">слона</span>",
+              "Я <span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"大象（宾格）\">слона</span>."
+            ],
+            [
+              "<code>-ь → -я</code>",
+              "<span class=\"uk-word\" data-def=\"老师\">вчитель</span>",
+              "<span class=\"uk-word\" data-def=\"老师（宾格）\">вчителя</span>",
+              "Я <span class=\"uk-word\" data-def=\"（我）听\">слухаю</span> <span class=\"uk-word\" data-def=\"老师（宾格）\">вчителя</span>."
+            ],
+            [
+              "<code>-й → -я</code>",
+              "<span class=\"uk-word\" data-def=\"安德里（男名）\">Андрій</span>",
+              "<span class=\"uk-word\" data-def=\"安德里（男名，宾格）\">Андрія</span>",
+              "Я <span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> <span class=\"uk-word\" data-def=\"安德里（男名，宾格）\">Андрія</span>."
+            ],
+            [
+              "<code>лікар</code> 单独记",
+              "<span class=\"uk-word\" data-def=\"医生\">лікар</span>",
+              "<span class=\"uk-word\" data-def=\"医生（宾格）\">лікаря</span>",
+              "Я <span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> <span class=\"uk-word\" data-def=\"医生（宾格）\">лікаря</span>."
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"医生\">лікар</span> 看着是辅音结尾，却用 <code>-я</code>，和它的复数 <span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span> 一致。别的 <code>-р</code> 词不能照搬，比如第 4 周的「演员」就是普通的 <code>актор → актора</code>。"
+        },
+        {
+          "type": "h3",
+          "text": "кого 还是 що"
+        },
+        {
+          "type": "p",
+          "html": "宾语是人或动物，问 <span class=\"uk-word\" data-def=\"谁（宾格／属格）\">кого</span>；是东西，问 <span class=\"uk-word\" data-def=\"什么\">що</span>。先问自己一句，就知道加不加词尾："
+        },
+        {
+          "type": "table",
+          "headers": [
+            "动词",
+            "що? 东西：不变",
+            "кого? 人和动物：加词尾"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span>",
+              "<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"博物馆\">музей</span>",
+              "<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"狼（宾格）\">вовка</span>"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span>",
+              "<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> <span class=\"uk-word\" data-def=\"号码；房间\">номер</span>",
+              "<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> <span class=\"uk-word\" data-def=\"邻居（宾格）\">сусіда</span>"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span>",
+              "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> <span class=\"uk-word\" data-def=\"运动\">спорт</span>",
+              "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> <span class=\"uk-word\" data-def=\"儿子（宾格）\">сина</span>"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"（我）找\">шукаю</span>",
+              "<span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> <span class=\"uk-word\" data-def=\"酒店\">готель</span>",
+              "<span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> <span class=\"uk-word\" data-def=\"朋友（男，宾格）\">друга</span>"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "植物和蘑菇算东西：Я <span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"蘑菇\">гриб</span>。"
+        },
+        {
+          "type": "note",
+          "html": "阳性的人和动物前面的 мій、цей 做宾语时也要变，第 8 周再学，这周先不带。його（他的）、її（她的）不变，可以放心用：Я <span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> його <span class=\"uk-word\" data-def=\"兄弟（宾格）\">брата</span>。<br>今天只说单数。「我看见几只猫」这种复数的人和动物另有规则，第 7 周再学。"
+        },
+        {
+          "type": "error-warn",
+          "html": "「看见公园」和「看见邻居」在中文里一个样，所以容易把人也写成不变的：<s>Я бачу сусід</s>。对的是 Я <span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> <span class=\"uk-word\" data-def=\"邻居（宾格）\">сусіда</span>。反过来也别给东西加词尾：<s>Я бачу парка</s>。"
+        },
+        {
+          "type": "tip",
+          "html": "加词尾后，多数词重音不动：<code>бра́та</code>、<code>сусі́да</code>、<code>лі́каря</code>。也有落到词尾的，比如 <code>слона́</code>。"
+        }
+      ]
+    },
     {
       "type": "examples",
-      "heading": "2. 例句",
+      "heading": "例句",
       "groups": [
         {
-          "heading": "「我喝 / 我吃」 + 阴性食物饮品",
+          "heading": "动物园",
           "items": [
-            { "text": "Я п'ю каву.", "translation": "我喝咖啡。" },
-            { "text": "Я п'ю воду.", "translation": "我喝水。" },
-            { "text": "Я їм піцу.", "translation": "我吃披萨。" },
-            { "text": "Я їм кашу.", "translation": "我吃粥。" },
-            { "text": "Я їм рибу.", "translation": "我吃鱼。" },
-            { "text": "Я їм картоплю.", "translation": "我吃土豆。" },
-            { "text": "Я їм моркву.", "translation": "我吃胡萝卜。" }
+            {
+              "text": "Я бачу слона й лева.",
+              "translation": "我看见大象和狮子。"
+            },
+            {
+              "text": "Ось дерево, а там птах. Я бачу птаха!",
+              "translation": "这儿有棵树，那边有只鸟。我看见鸟了！"
+            },
+            {
+              "text": "Кого я бачу? Вовка!",
+              "translation": "我看见什么了？一只狼！"
+            }
           ]
         },
         {
-          "heading": "「我读 / 我写 / 我知道」 + 阅读物",
+          "heading": "家人和朋友",
           "items": [
-            { "text": "Я читаю книгу.", "translation": "我读书。" },
-            { "text": "Я читаю газету.", "translation": "我读报纸。" },
-            { "text": "Я пишу пісню.", "translation": "我写歌。" },
-            { "text": "Я знаю мову.", "translation": "我懂这门语言。" }
+            {
+              "text": "Я маю брата й сестру.",
+              "translation": "我有一个哥哥和一个姐姐。"
+            },
+            {
+              "text": "Я шукаю сина.",
+              "translation": "我在找我儿子。"
+            },
+            {
+              "text": "Це Андрій. Я знаю Андрія.",
+              "translation": "这是安德里，我认识他。"
+            },
+            {
+              "text": "Я маю кролика.",
+              "translation": "我养了一只兔子。"
+            }
           ]
         },
         {
-          "heading": "「我看见」 + 环境中的事物",
+          "heading": "学校和医院",
           "items": [
-            { "text": "Я бачу машину.", "translation": "我看见汽车。" },
-            { "text": "Я бачу гору.", "translation": "我看见山。" },
-            { "text": "Я бачу річку.", "translation": "我看见河。" },
-            { "text": "Я бачу квітку.", "translation": "我看见花。" },
-            { "text": "Я бачу школу.", "translation": "我看见学校。" }
+            {
+              "text": "Я знаю вчителя. Його ім'я — Тарас.",
+              "translation": "我认识那位老师，他叫塔拉斯。"
+            },
+            {
+              "text": "Я знаю студента. Він наш сусід.",
+              "translation": "我认识那个大学生，他是我们的邻居。"
+            },
+            {
+              "text": "Тут лікарня. Я шукаю лікаря.",
+              "translation": "这儿是医院，我在找医生。"
+            }
           ]
         },
         {
-          "heading": "「我爱 / 我看见」 + 阴性的人",
+          "heading": "街上",
           "items": [
-            { "text": "Я люблю маму.", "translation": "我爱妈妈。" },
-            { "text": "Я люблю сестру.", "translation": "我爱姐姐。" },
-            { "text": "Я люблю сім'ю.", "translation": "我爱家人。" },
-            { "text": "Я бачу подругу.", "translation": "我看见女性朋友。" },
-            { "text": "Я бачу доньку.", "translation": "我看见女儿。" }
+            {
+              "text": "Я бачу хлопчика й автобус.",
+              "translation": "我看见一个小男孩和一辆公交车。"
+            },
+            {
+              "text": "Я шукаю друга. Ось його телефон.",
+              "translation": "我在找我朋友，这是他的手机。"
+            },
+            {
+              "text": "Я бачу чоловіка й жінку.",
+              "translation": "我看见一个男人和一个女人。"
+            }
           ]
         }
       ]
     },
-
     {
       "type": "exercises",
-      "heading": "3. 练习题",
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习 A：选出正确的阴性宾格（10题）",
-          "instruction": "下面每题给出一个阴性名词的主格，从选项中选出正确的宾格形式。",
+          "title": "A 认一认",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"妈妈\">мама</span> 的宾格是？",
-              "options": ["мама", "маму", "мамi", "мамою"],
-              "answer": "маму",
-              "explanation": "-а → -у。"
+              "prompt": "哪个词做宾语时要加词尾？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"电影\">фільм</span>",
+                "<span class=\"uk-word\" data-def=\"运动\">спорт</span>",
+                "<span class=\"uk-word\" data-def=\"狼\">вовк</span>",
+                "<span class=\"uk-word\" data-def=\"汤\">суп</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"狼\">вовк</span>",
+              "explanation": "四个都是阳性辅音结尾，只有 <span class=\"uk-word\" data-def=\"狼\">вовк</span> 是动物，变成 <span class=\"uk-word\" data-def=\"狼（宾格）\">вовка</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"书\">книга</span> 的宾格是？",
-              "options": ["книга", "книгу", "книгi", "книги"],
-              "answer": "книгу",
-              "explanation": "-а → -у。"
+              "prompt": "Я <span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> <span class=\"uk-word\" data-def=\"朋友（男，宾格）\">друга</span>. 对 <span class=\"uk-word\" data-def=\"朋友（男，宾格）\">друга</span> 提问，用哪个词？",
+              "options": [
+                "хто?",
+                "що?",
+                "де?",
+                "кого?"
+              ],
+              "answer": "кого?",
+              "explanation": "宾语是人，问 кого。хто 问的是主语。",
+              "hints": [
+                "它是人，而且是宾语。"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"咖啡\">кава</span> 的宾格是？",
-              "options": ["кава", "каві", "каву", "кавою"],
-              "answer": "каву",
-              "explanation": "-а → -у。"
+              "prompt": "Я <span class=\"uk-word\" data-def=\"（我）找\">шукаю</span> ____. (вчитель)",
+              "options": [
+                "вчителя",
+                "вчитель",
+                "вчитела"
+              ],
+              "answer": "вчителя",
+              "explanation": "<code>-ь</code> 去掉，换成 <code>-я</code>。写成 <code>-а</code> 的话，前面的 <code>л</code> 就读硬了。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"歌\">пісня</span> 的宾格是？",
-              "options": ["пісня", "пісню", "пісні", "пісен"],
-              "answer": "пісню",
-              "explanation": "-я → -ю。"
+              "prompt": "Я знаю ____. (Андрій)",
+              "options": [
+                "Андрійа",
+                "Андрія",
+                "Андрійя"
+              ],
+              "answer": "Андрія",
+              "explanation": "<code>-й</code> 是被换掉的，不是在它后面再加。<code>й + а</code> 合起来就写成 <code>я</code>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"家庭\">сім'я</span> 的宾格是？",
-              "options": ["сім'я", "сім'ї", "сім'ю", "сім'єю"],
-              "answer": "сім'ю",
-              "explanation": "-я → -ю。",
-              "hints": ["软词尾换成软词尾"]
+              "prompt": "Я бачу ____. 填哪个词时可以照搬词典形式？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"大学生（男）\">студент</span>",
+                "<span class=\"uk-word\" data-def=\"大学生（女）\">студентка</span>",
+                "<span class=\"uk-word\" data-def=\"兔子\">кролик</span>",
+                "<span class=\"uk-word\" data-def=\"公交车\">автобус</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"公交车\">автобус</span>",
+              "explanation": "公交车是阳性的东西，不变。另外三个：<span class=\"uk-word\" data-def=\"大学生（男，宾格）\">студента</span>, <span class=\"uk-word\" data-def=\"大学生（女，宾格）\">студентку</span>, <span class=\"uk-word\" data-def=\"兔子（宾格）\">кролика</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 的宾格是？",
-              "options": ["ніч", "ночу", "ночі", "ніччю"],
-              "answer": "ніч",
-              "explanation": "-ь 结尾的阴性宾格 = 主格，不变。",
-              "hints": ["这一类宾格不变"]
+              "prompt": "哪一组的宾格全都用 <code>-я</code>？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"兄弟\">брат</span>, <span class=\"uk-word\" data-def=\"老师\">вчитель</span>, <span class=\"uk-word\" data-def=\"儿子\">син</span>",
+                "<span class=\"uk-word\" data-def=\"老师\">вчитель</span>, <span class=\"uk-word\" data-def=\"医生\">лікар</span>, <span class=\"uk-word\" data-def=\"安德里（男名）\">Андрій</span>",
+                "<span class=\"uk-word\" data-def=\"医生\">лікар</span>, <span class=\"uk-word\" data-def=\"大象\">слон</span>, <span class=\"uk-word\" data-def=\"鸟\">птах</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"老师\">вчитель</span>, <span class=\"uk-word\" data-def=\"医生\">лікар</span>, <span class=\"uk-word\" data-def=\"安德里（男名）\">Андрій</span>",
+              "explanation": "<code>-ь</code> 和 <code>-й</code> 结尾的换成 <code>-я</code>，<span class=\"uk-word\" data-def=\"医生\">лікар</span> 单独记，也用 <code>-я</code>。其余辅音结尾的加 <code>-а</code>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"水\">вода</span> 的宾格是？",
-              "options": ["вода", "воду", "воді", "водою"],
-              "answer": "воду",
-              "explanation": "-а → -у。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"鱼\">риба</span> 的宾格是？",
-              "options": ["риба", "рибу", "риби", "рибою"],
-              "answer": "рибу",
-              "explanation": "-а → -у。<strong>注意：鱼是动物（有生命），但因为是阴性，仍按规则变 -у，不像阳性那样要加 -а。</strong>",
-              "hints": ["阴性宾格不区分有生命/无生命"]
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"喜悦\">радість</span> 的宾格是？",
-              "options": ["радість", "радості", "радосту", "радістю"],
-              "answer": "радість",
-              "explanation": "-ість 结尾的阴性，宾格不变。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"土地\">земля</span> 的宾格是？",
-              "options": ["земля", "землю", "землі", "земеля"],
-              "answer": "землю",
-              "explanation": "-я → -ю。"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 B：宾格还是主格？（8题）",
-          "instruction": "判断下面句子中加粗的阴性名词处于哪个格。",
-          "questions": [
-            {
-              "prompt": "Це <strong><span class=\"uk-word\" data-def=\"咖啡\">кава</span></strong>.",
-              "options": ["主格", "宾格"],
-              "answer": "主格",
-              "explanation": "Це 后面是主格 → кава。"
-            },
-            {
-              "prompt": "Я п'ю <strong><span class=\"uk-word\" data-def=\"咖啡（宾格）\">каву</span></strong>.",
-              "options": ["主格", "宾格"],
-              "answer": "宾格",
-              "explanation": "каву 是 кава 的宾格（-а → -у）。"
-            },
-            {
-              "prompt": "<strong><span class=\"uk-word\" data-def=\"妈妈\">Мама</span></strong> тут.",
-              "options": ["主格", "宾格"],
-              "answer": "主格",
-              "explanation": "мама 是主语 → 主格。"
-            },
-            {
-              "prompt": "Я люблю <strong><span class=\"uk-word\" data-def=\"妈妈（宾格）\">маму</span></strong>.",
-              "options": ["主格", "宾格"],
-              "answer": "宾格",
-              "explanation": "маму 是宾语 → 宾格。"
-            },
-            {
-              "prompt": "Це <strong><span class=\"uk-word\" data-def=\"书\">книга</span></strong>.",
-              "options": ["主格", "宾格"],
-              "answer": "主格",
-              "explanation": "Це 后面是主格 → книга。"
-            },
-            {
-              "prompt": "Я читаю <strong><span class=\"uk-word\" data-def=\"书（宾格）\">книгу</span></strong>.",
-              "options": ["主格", "宾格"],
-              "answer": "宾格",
-              "explanation": "книгу 是宾语 → 宾格。"
-            },
-            {
-              "prompt": "<strong><span class=\"uk-word\" data-def=\"歌\">Пісня</span></strong> тут.",
-              "options": ["主格", "宾格"],
-              "answer": "主格",
-              "explanation": "пісня 是主语 → 主格。"
-            },
-            {
-              "prompt": "Я пишу <strong><span class=\"uk-word\" data-def=\"歌（宾格）\">пісню</span></strong>.",
-              "options": ["主格", "宾格"],
-              "answer": "宾格",
-              "explanation": "пісню 是宾语 → 宾格（-я → -ю）。"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 C：阴性宾格规则巩固（5题）",
-          "instruction": "概念巩固。",
-          "questions": [
-            {
-              "prompt": "阴性 -а 结尾名词的宾格词尾是？",
-              "options": ["-а（不变）", "-у", "-я", "-i"],
-              "answer": "-у",
-              "explanation": "阴性 -а → -у。这是最常用的规则。"
-            },
-            {
-              "prompt": "阴性 -я 结尾名词的宾格词尾是？",
-              "options": ["-я（不变）", "-у", "-ю", "-i"],
-              "answer": "-ю",
-              "explanation": "阴性 -я → -ю。「软的换软的」。"
-            },
-            {
-              "prompt": "阴性 -ь 结尾名词的宾格是？",
-              "options": ["不变", "去 -ь 加 -а", "去 -ь 加 -у", "加 -ом"],
-              "answer": "不变",
-              "explanation": "-ь 结尾的阴性，宾格 = 主格 = 不变。"
-            },
-            {
-              "prompt": "下面哪一句是错的？",
-              "options": ["Я бачу маму.", "Я люблю книгу.", "Я бачу мама.", "Я п'ю воду."],
-              "answer": "Я бачу мама.",
-              "explanation": "「我看见妈妈」中 мама 是宾语，必须用宾格 маму。其他三句正确。",
-              "hints": ["宾语必须用宾格", "妈妈是 -а 结尾的阴性，宾格变什么？"]
-            },
-            {
-              "prompt": "阴性宾格规则区分有生命/无生命吗？",
-              "options": ["区分", "不区分", "只区分动物", "只区分人"],
-              "answer": "不区分",
-              "explanation": "这是阴性宾格的最大特点。无论 рибу（鱼）还是 каву（咖啡），都是 -а→-у。"
+              "prompt": "Я бачу <strong><span class=\"uk-word\" data-def=\"小男孩（宾格）\">хлопчика</span></strong>. 不认识这个词，该查词典里的哪个形式？",
+              "options": [
+                "хлопчика",
+                "хлопчик",
+                "хлопчико"
+              ],
+              "answer": "хлопчик",
+              "explanation": "词尾 <code>-а</code> 是宾格加上去的，去掉才是词典形式。看到 <code>-а</code> 别急着当阴性。"
             }
           ]
         },
         {
           "style": "fill-blank",
-          "title": "练习 D：写出宾格形式（10题）",
-          "instruction": "把括号里的阴性名词改成正确的宾格形式填入。",
+          "title": "B 变一变",
+          "instruction": "把括号里的词变成宾格。先想 кого 还是 що。",
           "questions": [
             {
-              "prompt": "Я п'ю ____. (кава)",
-              "answer": "каву",
-              "accept": ["каву", "Каву"],
-              "explanation": "-а → -у → каву。"
+              "prompt": "Я люблю ____. (син, 儿子)",
+              "answer": "сина",
+              "explanation": "指人的阳性词，结尾 <code>н</code> 是硬辅音，加 <code>-а</code>。<span class=\"uk-word\" data-def=\"女儿\">донька</span>（女儿）是阴性，走另一条：<span class=\"uk-word\" data-def=\"女儿（宾格）\">доньку</span>。"
             },
             {
-              "prompt": "Я п'ю ____. (вода)",
-              "answer": "воду",
-              "accept": ["воду", "Воду"],
-              "explanation": "-а → -у → воду。"
+              "prompt": "Я бачу ____. (лев, 狮子)",
+              "answer": "лева",
+              "explanation": "动物和人一样处理：<span class=\"uk-word\" data-def=\"狮子（宾格）\">лева</span>。"
             },
             {
-              "prompt": "Я люблю ____. (мама)",
-              "answer": "маму",
-              "accept": ["маму", "Маму"],
-              "explanation": "-а → -у → маму。"
+              "prompt": "Я знаю ____. (сусід, 邻居)",
+              "answer": "сусіда",
+              "explanation": "「认识」的是人，加 <code>-а</code>。<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> <span class=\"uk-word\" data-def=\"号码；房间\">номер</span>（知道号码）就不加。"
             },
             {
-              "prompt": "Я читаю ____. (книга)",
-              "answer": "книгу",
-              "accept": ["книгу", "Книгу"],
-              "explanation": "-а → -у → книгу。"
+              "prompt": "Я шукаю ____. (готель, 酒店)",
+              "answer": "готель",
+              "explanation": "酒店是东西，虽然以 <code>-ь</code> 结尾也不变。先分人和东西，再看词尾。",
+              "hints": [
+                "问 кого 还是 що？"
+              ]
             },
             {
-              "prompt": "Я їм ____. (риба)",
-              "answer": "рибу",
-              "accept": ["рибу", "Рибу"],
-              "explanation": "-а → -у → рибу。<strong>鱼是动物，但阴性宾格不区分。</strong>",
-              "hints": ["不要因为鱼是动物就加 -а，那是阳性的规则"]
+              "prompt": "Я слухаю ____. (птах, 鸟)",
+              "answer": "птаха",
+              "explanation": "鸟是动物，问 кого，加 <code>-а</code>：<span class=\"uk-word\" data-def=\"鸟（宾格）\">птаха</span>。"
             },
             {
-              "prompt": "Я їм ____. (піца)",
-              "answer": "піцу",
-              "accept": ["піцу", "Піцу"],
-              "explanation": "-а → -у → піцу。"
+              "prompt": "Я шукаю ____. (Тарас, 塔拉斯)",
+              "answer": "Тараса",
+              "explanation": "人名和普通名词变法一样：<span class=\"uk-word\" data-def=\"塔拉斯（男名）\">Тарас</span> → <span class=\"uk-word\" data-def=\"塔拉斯（人名，宾格）\">Тараса</span>。"
             },
             {
-              "prompt": "Я бачу ____. (машина)",
-              "answer": "машину",
-              "accept": ["машину", "Машину"],
-              "explanation": "-а → -у → машину。"
+              "prompt": "Я пишу ____. (вірш, 诗)",
+              "answer": "вірш",
+              "accept": [
+                "вірша"
+              ],
+              "explanation": "诗是东西，问 що，不变。<span class=\"uk-word\" data-def=\"诗（宾格的另一种形式）\">вірша</span> 也有人说，和 <span class=\"uk-word\" data-def=\"信；叶子\">лист</span> 的情况一样。"
             },
             {
-              "prompt": "Я пишу ____. (пісня)",
-              "answer": "пісню",
-              "accept": ["пісню", "Пісню"],
-              "explanation": "-я → -ю → пісню。",
-              "hints": ["软词尾 -я 换成软词尾 -ю"]
+              "prompt": "Я знаю ____. (студентка, 女大学生)",
+              "answer": "студентку",
+              "explanation": "阴性走第 3 周第 4 天那条：<code>-а</code> → <code>-у</code>。",
+              "hints": [
+                "先看性别。"
+              ]
             },
             {
-              "prompt": "Я люблю ____. (сім'я)",
-              "answer": "сім'ю",
-              "accept": ["сім'ю", "Сім'ю"],
-              "explanation": "-я → -ю → сім'ю。"
+              "prompt": "Я маю ____. (друг, 朋友)",
+              "answer": "друга",
+              "explanation": "复数 <span class=\"uk-word\" data-def=\"朋友（复数）\">друзі</span> 里的 <code>з</code> 是复数专有的，宾格还是 <code>г</code>。"
             },
             {
-              "prompt": "Я бачу ____. (ніч)",
-              "answer": "ніч",
-              "accept": ["ніч", "Ніч"],
-              "explanation": "-ь 结尾的阴性，宾格不变 → ніч。",
-              "hints": ["这是 -ь 结尾的阴性", "宾格不变"]
+              "prompt": "Я люблю ____. (чоловік, 丈夫)",
+              "answer": "чоловіка",
+              "explanation": "和 <span class=\"uk-word\" data-def=\"儿子\">син</span> → <span class=\"uk-word\" data-def=\"儿子（宾格）\">сина</span> 一样：<span class=\"uk-word\" data-def=\"男人；丈夫（宾格）\">чоловіка</span>。加了词尾，重音不动：<code>чолові́ка</code>。"
+            }
+          ]
+        },
+        {
+          "style": "quiz",
+          "title": "C 辨一辨",
+          "questions": [
+            {
+              "prompt": "医院走廊里，你说「我在找医生」：",
+              "options": [
+                "Я шукаю лікаря.",
+                "Я шукаю лікар.",
+                "Я шукаю лікара.",
+                "Я шукаю лікарню."
+              ],
+              "answer": "Я шукаю лікаря.",
+              "explanation": "<span class=\"uk-word\" data-def=\"医生\">лікар</span> 加的是 <code>-я</code>。最后一句是「我在找医院」，<span class=\"uk-word\" data-def=\"医院\">лікарня</span> 是另一个词。"
+            },
+            {
+              "prompt": "哪句<strong>说错了</strong>？",
+              "options": [
+                "Я бачу музей.",
+                "Я бачу річку.",
+                "Я бачу слон.",
+                "Я бачу сина."
+              ],
+              "answer": "Я бачу слон.",
+              "explanation": "<span class=\"uk-word\" data-def=\"大象\">слон</span> 是动物，要说 <span class=\"uk-word\" data-def=\"大象（宾格）\">слона</span>。<span class=\"uk-word\" data-def=\"博物馆\">музей</span> 是东西，不变；<span class=\"uk-word\" data-def=\"河（宾格）\">річку</span> 和 <span class=\"uk-word\" data-def=\"儿子（宾格）\">сина</span> 的词尾都对。"
+            },
+            {
+              "prompt": "哪句<strong>多加了词尾</strong>？",
+              "options": [
+                "Я маю брата.",
+                "Я люблю футбола.",
+                "Я шукаю вчителя.",
+                "Я бачу птаха."
+              ],
+              "answer": "Я люблю <code>футбола</code>.",
+              "explanation": "足球运动不是人也不是动物，说 Я <span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> <span class=\"uk-word\" data-def=\"足球\">футбол</span>。"
+            },
+            {
+              "prompt": "Я бачу ____. (музей, Андрій)，两个词都以 <code>-й</code> 结尾，怎么填？",
+              "options": [
+                "музея і Андрія",
+                "музей і Андрій",
+                "музей і Андрія"
+              ],
+              "answer": "музей і Андрія",
+              "explanation": "词尾一样，类别不同：博物馆是东西，不变；安德里是人，<code>-й</code> 换成 <code>-я</code>。"
+            },
+            {
+              "prompt": "「我看见学校和小男孩」是哪句？",
+              "options": [
+                "Я бачу школу й хлопчика.",
+                "Я бачу школа й хлопчика.",
+                "Я бачу школу й хлопчик."
+              ],
+              "answer": "Я бачу школу й хлопчика.",
+              "explanation": "两个都是宾语：<span class=\"uk-word\" data-def=\"学校\">школа</span> 是阴性，变 <span class=\"uk-word\" data-def=\"学校（宾格）\">школу</span>；<span class=\"uk-word\" data-def=\"小男孩\">хлопчик</span> 指人，变 <span class=\"uk-word\" data-def=\"小男孩（宾格）\">хлопчика</span>。"
+            }
+          ],
+          "instruction": "看清楚题目要你找对的还是错的。"
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "我爱儿子和女儿。（女儿用 донька）",
+              "reference": "Я люблю сина й доньку.",
+              "rubric": [
+                {
+                  "en": "我爱",
+                  "ideal": "люблю",
+                  "accept": [],
+                  "wrong": [
+                    "любити"
+                  ],
+                  "note": "любити 的「我」形式"
+                },
+                {
+                  "en": "儿子",
+                  "ideal": "сина",
+                  "accept": [],
+                  "wrong": [
+                    "люблю син і",
+                    "люблю син та"
+                  ],
+                  "note": "阳性指人，加 -а"
+                },
+                {
+                  "en": "女儿",
+                  "ideal": "доньку",
+                  "accept": [],
+                  "wrong": [
+                    "донька",
+                    "доньки"
+                  ],
+                  "note": "阴性 -а → -у"
+                }
+              ]
+            },
+            {
+              "source": "我看见一头狼。",
+              "reference": "Я бачу вовка.",
+              "rubric": [
+                {
+                  "en": "我看见",
+                  "ideal": "бачу",
+                  "accept": [],
+                  "wrong": [
+                    "бачити"
+                  ],
+                  "note": "бачити 的「我」形式"
+                },
+                {
+                  "en": "狼",
+                  "ideal": "вовка",
+                  "accept": [],
+                  "wrong": [],
+                  "note": "阳性动物，加 -а"
+                }
+              ]
+            },
+            {
+              "source": "我认识安德里和他妹妹。",
+              "reference": "Я знаю Андрія і його сестру.",
+              "rubric": [
+                {
+                  "en": "我认识",
+                  "ideal": "знаю",
+                  "accept": [],
+                  "wrong": [
+                    "знати"
+                  ],
+                  "note": "знати 的「我」形式"
+                },
+                {
+                  "en": "安德里",
+                  "ideal": "андрія",
+                  "accept": [],
+                  "wrong": [
+                    "андрій",
+                    "андрійя"
+                  ],
+                  "note": "-й → -я"
+                },
+                {
+                  "en": "他妹妹",
+                  "ideal": "його сестру",
+                  "accept": [],
+                  "wrong": [
+                    "його сестра"
+                  ],
+                  "note": "його 不变，сестра 要变"
+                }
+              ]
+            },
+            {
+              "source": "我看见一辆公交车和一个大学生（男）。",
+              "reference": "Я бачу автобус і студента.",
+              "rubric": [
+                {
+                  "en": "我看见",
+                  "ideal": "бачу",
+                  "accept": [],
+                  "wrong": [
+                    "бачити"
+                  ],
+                  "note": "бачити 的「我」形式"
+                },
+                {
+                  "en": "公交车",
+                  "ideal": "автобус",
+                  "accept": [],
+                  "wrong": [],
+                  "note": "东西，不变"
+                },
+                {
+                  "en": "大学生",
+                  "ideal": "студента",
+                  "accept": [],
+                  "wrong": [
+                    "студентку"
+                  ],
+                  "note": "指人，加 -а"
+                }
+              ]
             }
           ]
         },
         {
           "style": "fill-blank",
-          "title": "练习 E：补全完整句子（5题）",
-          "instruction": "把括号里的中文翻译成阴性宾格形式填入。",
+          "title": "E 回炉",
           "questions": [
             {
-              "prompt": "Я люблю ____. (姐姐)",
-              "answer": "сестру",
-              "accept": ["сестру", "Сестру"],
-              "explanation": "姐姐 = сестра → сестру（宾格）。"
+              "prompt": "Я <span class=\"uk-word\" data-def=\"（我）有\">маю</span> ____. (можливість, 机会)",
+              "answer": "можливість",
+              "explanation": "<code>-ь</code> 结尾的阴性，宾格不变。它是阴性，和今天的 <code>-ь → -я</code> 没关系。",
+              "hints": [
+                "先看性别。"
+              ]
             },
             {
-              "prompt": "Я їм ____. (粥)",
-              "answer": "кашу",
-              "accept": ["кашу", "Кашу"],
-              "explanation": "粥 = каша → кашу（宾格）。"
+              "prompt": "Я купую ____. (картопля, 土豆)",
+              "answer": "картоплю",
+              "explanation": "阴性 <code>-я</code> → <code>-ю</code>。别把今天的 <code>-я</code> 词尾和它搞混：<span class=\"uk-word\" data-def=\"土豆\">картопля</span> 的 <code>-я</code> 是词典里就有的。"
             },
             {
-              "prompt": "Я бачу ____. (山)",
-              "answer": "гору",
-              "accept": ["гору", "Гору"],
-              "explanation": "山 = гора → гору（宾格）。"
+              "prompt": "Я їм ____. (м'ясо, 肉)",
+              "answer": "м'ясо",
+              "explanation": "中性做宾语不变。"
             },
             {
-              "prompt": "Я бачу ____. (花)",
-              "answer": "квітку",
-              "accept": ["квітку", "Квітку"],
-              "explanation": "花 = квітка → квітку（宾格）。植物是无生命，但阴性反正不区分。"
-            },
-            {
-              "prompt": "Я знаю ____. (语言)",
-              "answer": "мову",
-              "accept": ["мову", "Мову"],
-              "explanation": "语言 = мова → мову（宾格）。"
+              "prompt": "Там два ____. (ніж, 刀)",
+              "answer": "ножі",
+              "explanation": "两件事：闭音节的 <code>і</code> 变 <code>о</code>，<code>ж</code> 后面写 <code>-і</code>：<span class=\"uk-word\" data-def=\"刀（复数）\">ножі</span>。",
+              "hints": [
+                "这个词的复数词干会变。"
+              ]
             }
-          ]
+          ],
+          "instruction": "前面几课的内容。"
         }
       ]
     },
-
     {
       "type": "summary",
-      "heading": "4. 今日小结",
-      "html": "<p><strong>今天的核心收获：</strong></p><ol><li><strong>阴性宾格三大规则</strong>：① -а → <strong>-у</strong>（мама → маму）；② -я → <strong>-ю</strong>（пісня → пісню）；③ -ь → <strong>不变</strong>（ніч → ніч）。</li><li><strong>阴性宾格的最大特点：不区分有生命无生命</strong>。无论是 рибу（鱼）还是 каву（咖啡），无论是 маму（妈妈）还是 книгу（书），全部按同一套规则。这让阴性成为整个宾格中最简单的一类。</li><li><strong>记忆口诀</strong>：「а 变 у，я 变 ю，ь 不变」 —— 三步搞定。</li><li>能造的句子大爆发：Я п'ю каву / воду，Я їм рибу / піцу，Я люблю маму / сестру，Я читаю книгу / газету，Я бачу машину / гору / квітку……</li></ol><p><strong>下节预告：</strong>明天是宾格的最后一类 —— <strong>中性名词</strong>。又有好消息：和无生命阳性一样，<strong>中性宾格 = 主格</strong>，全部不变化！明天还会做<strong>三种性别的综合对比</strong>，把第3周到目前为止学的所有规则放在一起练。</p>"
+      "heading": "小结",
+      "points": [
+        "阳性的人和动物做宾语：辅音结尾加 <code>-а</code>（<span class=\"uk-word\" data-def=\"兄弟（宾格）\">брата</span>, <span class=\"uk-word\" data-def=\"狼（宾格）\">вовка</span>），<code>-ь / -й</code> 换 <code>-я</code>（<span class=\"uk-word\" data-def=\"老师（宾格）\">вчителя</span>, <span class=\"uk-word\" data-def=\"安德里（男名，宾格）\">Андрія</span>）。",
+        "<span class=\"uk-word\" data-def=\"医生\">лікар</span> 单独记：<span class=\"uk-word\" data-def=\"医生（宾格）\">лікаря</span>。",
+        "拿不准就想一想，该问 кого 还是 що。只有问 кого 的阳性词才加词尾。",
+        "阴性不看这个，<span class=\"uk-word\" data-def=\"大学生（女，宾格）\">студентку</span> 和 <span class=\"uk-word\" data-def=\"盐\">сіль</span> 仍按第 3 周第 4 天的规则。"
+      ],
+      "next": "第 3 周第 6 天处理会变样的词：「猫」「狗」「马」的词干要动，「爸爸」「同事」各有各的走法。"
     }
   ]
 }

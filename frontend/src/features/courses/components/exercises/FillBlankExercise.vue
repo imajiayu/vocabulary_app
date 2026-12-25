@@ -34,7 +34,7 @@
           <strong>✅ 正确！</strong>
         </template>
         <template v-else>
-          <strong>{{ results[qi] === 'close' ? '🔸 接近，注意词尾' : '❌ 错误' }}</strong>
+          <strong>{{ results[qi] === 'close' ? '🔸 接近，注意词形' : '❌ 错误' }}</strong>
           <span v-if="inputs[qi]">（你填了 {{ inputs[qi] }}）</span>
           。正确答案：<strong v-html="wrap(q.answer)" />
         </template>

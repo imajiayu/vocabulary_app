@@ -1,79 +1,531 @@
 {
-  "title": "第4周 第1天 — 本周词汇预载",
-  "objective": "本周不引入新语法，而是把前三周的核心内容（性别 + 复数 + 主格 + 宾格）串成一张完整的网。本页列出本周新增的少量词汇 —— 都是日常高频词，刚好够用来设计更丰富的混合练习。请先一键添加到背单词 App，再进入第2天的语法巩固课程。",
+  "title": "第4周 第1天 — 词汇预载与热身",
+  "objective": "认识这周的词：职业、家人、交通、衣服、吃喝；学会用 хочу 说「我想要」。",
   "sections": [
     {
       "type": "vocab-preload",
       "groups": [
         {
-          "heading": "新增阳性名词（辅音结尾，无生命）",
+          "heading": "职业",
           "words": [
-            { "word": "аеропорт", "def": "机场" },
-            { "word": "банк", "def": "银行" },
-            { "word": "басейн", "def": "游泳池" },
-            { "word": "борщ", "def": "红菜汤" },
-            { "word": "бутерброд", "def": "三明治" },
-            { "word": "велосипед", "def": "自行车" },
-            { "word": "вечір", "def": "傍晚" }
+            {
+              "word": "продавець",
+              "def": "售货员"
+            },
+            {
+              "word": "перекладач",
+              "def": "翻译"
+            },
+            {
+              "word": "журналіст",
+              "def": "记者（男）"
+            },
+            {
+              "word": "журналістка",
+              "def": "记者（女）"
+            },
+            {
+              "word": "актор",
+              "def": "演员（男）"
+            },
+            {
+              "word": "актриса",
+              "def": "演员（女）"
+            },
+            {
+              "word": "письменник",
+              "def": "作家（男）"
+            },
+            {
+              "word": "інженер",
+              "def": "工程师"
+            },
+            {
+              "word": "програміст",
+              "def": "程序员"
+            },
+            {
+              "word": "водій",
+              "def": "司机"
+            },
+            {
+              "word": "офіціант",
+              "def": "服务员（男）"
+            },
+            {
+              "word": "медсестра",
+              "def": "护士"
+            },
+            {
+              "word": "турист",
+              "def": "游客"
+            }
           ]
         },
         {
-          "heading": "新增阳性名词（辅音结尾，有生命）",
+          "heading": "家人",
           "words": [
-            { "word": "актор", "def": "男演员" },
-            { "word": "викладач", "def": "讲师" }
+            {
+              "word": "дідусь",
+              "def": "爷爷；外公"
+            },
+            {
+              "word": "онук",
+              "def": "孙子；外孙"
+            },
+            {
+              "word": "онука",
+              "def": "孙女；外孙女"
+            },
+            {
+              "word": "дружина",
+              "def": "妻子"
+            },
+            {
+              "word": "тітка",
+              "def": "阿姨；姑姑"
+            }
           ]
         },
         {
-          "heading": "新增阳性名词（ь / -ець / -ень 结尾，含飘忽元音）",
+          "heading": "城市与交通",
           "words": [
-            { "word": "дідусь", "def": "爷爷" },
-            { "word": "корабель", "def": "船" },
-            { "word": "учитель", "def": "教师（вчитель 的另一种写法）" },
-            { "word": "заєць", "def": "兔子（飘忽元音：宾格 зайця）" },
-            { "word": "стілець", "def": "椅子（飘忽元音：宾格 стільця）" },
-            { "word": "палець", "def": "手指（飘忽元音：复数 пальці）" },
-            { "word": "хлопець", "def": "男孩（飘忽元音：宾格 хлопця）" },
-            { "word": "продавець", "def": "售货员（飘忽元音：宾格 продавця）" }
+            {
+              "word": "вокзал",
+              "def": "火车站"
+            },
+            {
+              "word": "аеропорт",
+              "def": "机场"
+            },
+            {
+              "word": "банк",
+              "def": "银行"
+            },
+            {
+              "word": "пошта",
+              "def": "邮局"
+            },
+            {
+              "word": "університет",
+              "def": "大学"
+            },
+            {
+              "word": "стадіон",
+              "def": "体育场"
+            },
+            {
+              "word": "офіс",
+              "def": "办公室"
+            },
+            {
+              "word": "літак",
+              "def": "飞机"
+            },
+            {
+              "word": "корабель",
+              "def": "船"
+            },
+            {
+              "word": "трамвай",
+              "def": "有轨电车"
+            }
           ]
         },
         {
-          "heading": "新增阴性名词（-а/-я 结尾）",
+          "heading": "衣服",
           "words": [
-            { "word": "адреса", "def": "地址" },
-            { "word": "актриса", "def": "女演员" },
-            { "word": "дівчина", "def": "女孩" },
-            { "word": "жінка", "def": "女人/妻子" },
-            { "word": "дружина", "def": "妻子" },
-            { "word": "медсестра", "def": "护士" },
-            { "word": "корова", "def": "奶牛" },
-            { "word": "курка", "def": "母鸡" },
-            { "word": "куртка", "def": "夹克" },
-            { "word": "музика", "def": "音乐" },
-            { "word": "неділя", "def": "星期日" }
+            {
+              "word": "сукня",
+              "def": "连衣裙"
+            },
+            {
+              "word": "сорочка",
+              "def": "衬衫"
+            },
+            {
+              "word": "куртка",
+              "def": "夹克"
+            },
+            {
+              "word": "спідниця",
+              "def": "半身裙"
+            },
+            {
+              "word": "костюм",
+              "def": "西装"
+            },
+            {
+              "word": "светр",
+              "def": "毛衣"
+            },
+            {
+              "word": "футболка",
+              "def": "T 恤"
+            },
+            {
+              "word": "туфлі",
+              "def": "皮鞋"
+            },
+            {
+              "word": "шорти",
+              "def": "短裤"
+            }
           ]
         },
         {
-          "heading": "新增中性名词（-о 结尾）",
+          "heading": "吃喝与购物",
           "words": [
-            { "word": "горло", "def": "喉咙" },
-            { "word": "літо", "def": "夏天" },
-            { "word": "сало", "def": "猪油" }
+            {
+              "word": "овочі",
+              "def": "蔬菜"
+            },
+            {
+              "word": "фрукти",
+              "def": "水果"
+            },
+            {
+              "word": "вареники",
+              "def": "乌克兰饺子"
+            },
+            {
+              "word": "макарони",
+              "def": "意面"
+            },
+            {
+              "word": "десерт",
+              "def": "甜点"
+            },
+            {
+              "word": "бутерброд",
+              "def": "三明治"
+            },
+            {
+              "word": "рахунок",
+              "def": "账单；账户"
+            },
+            {
+              "word": "ціна",
+              "def": "价格"
+            }
           ]
         },
         {
-          "heading": "新增中性名词（不变外来词）",
+          "heading": "其他",
           "words": [
-            { "word": "піаніно", "def": "钢琴" },
-            { "word": "банджо", "def": "班卓琴" }
+            {
+              "word": "тварина",
+              "def": "动物"
+            },
+            {
+              "word": "зустріч",
+              "def": "会面"
+            },
+            {
+              "word": "хобі",
+              "def": "爱好"
+            },
+            {
+              "word": "література",
+              "def": "文学"
+            },
+            {
+              "word": "хотіти",
+              "def": "想要"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grammar",
+      "heading": "本周路线",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "这周没有新规则。前三周学的性、复数、主格、宾格，放进四个生活场景里用，每课换一个场景。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "哪一课",
+            "场景",
+            "学完能说"
+          ],
+          "rows": [
+            [
+              "第 4 周第 2 天",
+              "我的家",
+              "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"夹克\">куртка</span>, а <span class=\"uk-word\" data-def=\"那里\">там</span> <span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span> <span class=\"uk-word\" data-def=\"毛衣\">светр</span>. 喏，这是我的夹克，你的毛衣在那边。"
+            ],
+            [
+              "第 4 周第 3 天",
+              "在城里",
+              "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"银行（复数）\">банки</span> й <span class=\"uk-word\" data-def=\"三\">три</span> <span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span>. 这里有两家银行和三座博物馆。"
+            ],
+            [
+              "第 4 周第 4 天",
+              "人和职业",
+              "<span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">Чи</span> <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span> <span class=\"uk-word\" data-def=\"演员（女）\">актриса</span>? — <span class=\"uk-word\" data-def=\"不；不是\">Ні</span>, <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span> <span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>. 她是演员吗？——不，她是记者。"
+            ],
+            [
+              "第 4 周第 5 天",
+              "吃喝与购物",
+              "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"咖啡（宾格）\">каву</span> й <span class=\"uk-word\" data-def=\"三明治\">бутерброд</span>. 我想要咖啡和三明治。"
+            ],
+            [
+              "第 4 周第 6 天",
+              "家人和动物",
+              "Я <span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> <span class=\"uk-word\" data-def=\"爷爷；外公（宾格）\">дідуся</span> і <span class=\"uk-word\" data-def=\"他的；它的\">його</span> <span class=\"uk-word\" data-def=\"狗（公，宾格）\">пса</span>. 我爱爷爷，也爱他的狗。"
+            ],
+            [
+              "第 4 周第 7 天",
+              "综合测验",
+              "读一段十句左右的短文，回答问题"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grammar",
+      "heading": "固定用法",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "这几个说法这周天天用。у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є 和 <code>й</code> 前几周见过，其余先当整块记。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "说法",
+            "意思",
+            "例子"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"（我）想要\">хочу</span> + 东西",
+              "我想要……",
+              "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"茶\">чай</span>. 我想要茶。<br><span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"披萨（宾格）\">піцу</span>. 我想要披萨。"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"（我）想要\">хочу</span> + 动词原形",
+              "我想（做）……",
+              "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"吃\">їсти</span>. 我饿了，想吃东西。<br><span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"读\">читати</span>. 我想看书。"
+            ],
+            [
+              "у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є / у <span class=\"uk-word\" data-def=\"你（用于 у тебе є，你有）\">тебе</span> є",
+              "我有 / 你有",
+              "У <span class=\"uk-word\" data-def=\"你（用于 у тебе є，你有）\">тебе</span> є <span class=\"uk-word\" data-def=\"爱好\">хобі</span>? 你有爱好吗？<br><span class=\"uk-word\" data-def=\"是的；对\">Так</span>, у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"爱好\">хобі</span>. 有，我有爱好。"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"什么样的；多少（配阴性名词）\">Яка</span> <span class=\"uk-word\" data-def=\"价格\">ціна</span>?",
+              "什么价钱？",
+              "买东西时问"
+            ],
+            [
+              "<code>й</code>",
+              "就是 <code>і</code>（和）。第 2 周第 3 天讲过，前一个词以元音结尾时多用它",
+              "<span class=\"uk-word\" data-def=\"水\">вода</span> й <span class=\"uk-word\" data-def=\"果汁\">сік</span> 水和果汁"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"（我）想要\">хочу</span> 是 <span class=\"uk-word\" data-def=\"想要\">хотіти</span> 的「我」形式，中间的 <code>т</code> 变成了 <code>ч</code>。它后面的东西用宾格，和 <span class=\"uk-word\" data-def=\"（我）买\">купую</span>、<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> 一样：<span class=\"uk-word\" data-def=\"披萨\">піца</span> → <span class=\"uk-word\" data-def=\"披萨（宾格）\">піцу</span>。"
+        },
+        {
+          "type": "p",
+          "html": "这周的句子常常不写 <span class=\"uk-word\" data-def=\"我\">я</span>。<span class=\"uk-word\" data-def=\"（我）想要\">хочу</span>、<span class=\"uk-word\" data-def=\"（我）买\">купую</span> 的词尾已经说明是「我」，说 <span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"面包\">хліб</span> 和 Я <span class=\"uk-word\" data-def=\"（我）买\">купую</span> <span class=\"uk-word\" data-def=\"面包\">хліб</span> 一样，写哪种都对。"
+        },
+        {
+          "type": "error-warn",
+          "html": "想说「我想吃东西」，不要把两个「我」形式叠在一起：<s>Хочу їм</s>。<span class=\"uk-word\" data-def=\"（我）吃\">їм</span> 本身就是「我吃」。<span class=\"uk-word\" data-def=\"（我）想要\">хочу</span> 后面的动词用原形：<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"吃\">їсти</span>."
+        }
+      ]
+    },
+    {
+      "type": "exercises",
+      "heading": "热身",
+      "groups": [
+        {
+          "style": "quiz",
+          "title": "一、选词",
+          "questions": [
+            {
+              "prompt": "「妻子」是哪个词？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"朋友（女）\">подруга</span>",
+                "<span class=\"uk-word\" data-def=\"妻子\">дружина</span>",
+                "<span class=\"uk-word\" data-def=\"女儿\">донька</span>",
+                "<span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"妻子\">дружина</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"妻子\">дружина</span> 是妻子。它和 <span class=\"uk-word\" data-def=\"朋友（男）\">друг</span>（朋友）长得像，但女性朋友是 <span class=\"uk-word\" data-def=\"朋友（女）\">подруга</span>。<span class=\"uk-word\" data-def=\"女儿\">донька</span> 是女儿，<span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span> 是阿姨。"
+            },
+            {
+              "prompt": "「记者（女）」是哪个词？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"杂志\">журнал</span>",
+                "<span class=\"uk-word\" data-def=\"记者（男）\">журналіст</span>",
+                "<span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"记者（男）\">журналіст</span> 是男记者，加上 <code>-ка</code> 就是女记者。<span class=\"uk-word\" data-def=\"杂志\">журнал</span> 是杂志。"
+            },
+            {
+              "prompt": "吃完饭，服务员拿来 <span class=\"uk-word\" data-def=\"账单；账户\">рахунок</span>。他拿来的是……",
+              "options": [
+                "菜单",
+                "甜点",
+                "账单",
+                "价格"
+              ],
+              "answer": "账单",
+              "explanation": "<span class=\"uk-word\" data-def=\"账单；账户\">рахунок</span> 是账单，也指银行账户。菜单是 <span class=\"uk-word\" data-def=\"菜单\">меню</span>，甜点是 <span class=\"uk-word\" data-def=\"甜点\">десерт</span>，价格是 <span class=\"uk-word\" data-def=\"价格\">ціна</span>。"
+            },
+            {
+              "prompt": "哪一个会飞？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"船\">корабель</span>",
+                "<span class=\"uk-word\" data-def=\"有轨电车\">трамвай</span>",
+                "<span class=\"uk-word\" data-def=\"火车站\">вокзал</span>",
+                "<span class=\"uk-word\" data-def=\"飞机\">літак</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"飞机\">літак</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"飞机\">літак</span> 是飞机。<span class=\"uk-word\" data-def=\"船\">корабель</span> 是船，<span class=\"uk-word\" data-def=\"有轨电车\">трамвай</span> 是有轨电车，<span class=\"uk-word\" data-def=\"火车站\">вокзал</span> 是火车站。"
+            },
+            {
+              "prompt": "哪个词<strong>不是</strong>衣服？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"页\">сторінка</span>",
+                "<span class=\"uk-word\" data-def=\"连衣裙\">сукня</span>",
+                "<span class=\"uk-word\" data-def=\"半身裙\">спідниця</span>",
+                "<span class=\"uk-word\" data-def=\"衬衫\">сорочка</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"页\">сторінка</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"页\">сторінка</span> 是书的一页，和 <span class=\"uk-word\" data-def=\"衬衫\">сорочка</span>（衬衫）长得像。<span class=\"uk-word\" data-def=\"连衣裙\">сукня</span> 是连衣裙，<span class=\"uk-word\" data-def=\"半身裙\">спідниця</span> 是半身裙。"
+            },
+            {
+              "prompt": "哪一组全是吃的？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"乌克兰饺子\">вареники</span>, <span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span>, <span class=\"uk-word\" data-def=\"甜点\">десерт</span>",
+                "<span class=\"uk-word\" data-def=\"水果\">фрукти</span>, <span class=\"uk-word\" data-def=\"意面\">макарони</span>, <span class=\"uk-word\" data-def=\"蔬菜\">овочі</span>",
+                "<span class=\"uk-word\" data-def=\"三明治\">бутерброд</span>, <span class=\"uk-word\" data-def=\"红菜汤\">борщ</span>, <span class=\"uk-word\" data-def=\"毛衣\">светр</span>",
+                "<span class=\"uk-word\" data-def=\"短裤\">шорти</span>, <span class=\"uk-word\" data-def=\"粥\">каша</span>, <span class=\"uk-word\" data-def=\"米；米饭\">рис</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"水果\">фрукти</span>, <span class=\"uk-word\" data-def=\"意面\">макарони</span>, <span class=\"uk-word\" data-def=\"蔬菜\">овочі</span>",
+              "explanation": "另外三组里各混进了一件穿的：<span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span>（皮鞋）、<span class=\"uk-word\" data-def=\"毛衣\">светр</span>（毛衣）、<span class=\"uk-word\" data-def=\"短裤\">шорти</span>（短裤）。"
+            },
+            {
+              "prompt": "「司机」是哪个词？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"服务员（男）\">офіціант</span>",
+                "<span class=\"uk-word\" data-def=\"工程师\">інженер</span>",
+                "<span class=\"uk-word\" data-def=\"司机\">водій</span>",
+                "<span class=\"uk-word\" data-def=\"翻译\">перекладач</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"司机\">водій</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"司机\">водій</span> 是司机，开头像 <span class=\"uk-word\" data-def=\"水\">вода</span>（水），意思没有关系。<span class=\"uk-word\" data-def=\"服务员（男）\">офіціант</span> 是服务员，<span class=\"uk-word\" data-def=\"工程师\">інженер</span> 是工程师，<span class=\"uk-word\" data-def=\"翻译\">перекладач</span> 是翻译。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span> 是谁？",
+              "options": [
+                "孙女",
+                "孙子",
+                "外婆",
+                "阿姨"
+              ],
+              "answer": "孙女",
+              "explanation": "<span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span> 是孙子，<span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span> 是孙女。外婆是 <span class=\"uk-word\" data-def=\"奶奶；外婆\">бабуся</span>，阿姨是 <span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span>。"
+            },
+            {
+              "prompt": "你饿了，该说哪一句？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"（我）吃\">їм</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"喝\">пити</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"吃\">їсти</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"吃\">їсти</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"（我）想要\">хочу</span> 后面的动词用原形。<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"喝\">пити</span> 是口渴；<span class=\"uk-word\" data-def=\"（我）吃\">їм</span> 已经是「我吃」，不能再跟在 <span class=\"uk-word\" data-def=\"（我）想要\">хочу</span> 后面。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "二、看义写词",
+          "instruction": "写出整个单词，括号里是开头字母和字母数。",
+          "questions": [
+            {
+              "prompt": "动物（统称）：____（<code>т</code> 开头，7 个字母）",
+              "answer": "тварина",
+              "explanation": "<span class=\"uk-word\" data-def=\"动物\">тварина</span> 是总称，<span class=\"uk-word\" data-def=\"猫\">кіт</span>、<span class=\"uk-word\" data-def=\"马\">кінь</span>、<span class=\"uk-word\" data-def=\"熊\">ведмідь</span> 都算。",
+              "hints": [
+                "第二个字母是 в",
+                "后半截和「人」「孩子」那两个词一样"
+              ]
+            },
+            {
+              "prompt": "文学：____（<code>л</code> 开头，10 个字母）",
+              "answer": "література",
+              "explanation": "和英语 literature 同源：<span class=\"uk-word\" data-def=\"文学\">література</span>。前面写 <code>і</code>，不写 <code>и</code>。",
+              "hints": [
+                "和英语 literature 同源",
+                "第二个字母是 і，不是 и"
+              ]
+            },
+            {
+              "prompt": "T 恤：____（<code>ф</code> 开头，8 个字母）",
+              "answer": "футболка",
+              "explanation": "<span class=\"uk-word\" data-def=\"足球\">футбол</span>（足球）加 <code>-ка</code>，就是 <span class=\"uk-word\" data-def=\"T 恤\">футболка</span>。",
+              "hints": [
+                "从「足球」这个词变来"
+              ]
+            },
+            {
+              "prompt": "护士：____（<code>м</code> 开头，9 个字母）",
+              "answer": "медсестра",
+              "explanation": "<code>мед-</code>（医疗）加 <span class=\"uk-word\" data-def=\"姐妹\">сестра</span>（姐妹），就是 <span class=\"uk-word\" data-def=\"护士\">медсестра</span>。",
+              "hints": [
+                "后半截是「姐妹」"
+              ]
+            },
+            {
+              "prompt": "机场：____（<code>а</code> 开头，8 个字母）",
+              "answer": "аеропорт",
+              "explanation": "<code>аеро-</code>（航空）加 <code>порт</code>（港口），合成 <span class=\"uk-word\" data-def=\"机场\">аеропорт</span>。",
+              "hints": [
+                "开头两个元音挨着写",
+                "后半截和英语 port 一样"
+              ]
+            },
+            {
+              "prompt": "作家（男）：____（<code>п</code> 开头，10 个字母）",
+              "answer": "письменник",
+              "explanation": "<span class=\"uk-word\" data-def=\"作家（男）\">письменник</span> 和 <span class=\"uk-word\" data-def=\"写\">писати</span>（写）同根，中间有两个 <code>н</code>。",
+              "hints": [
+                "和「写」这个动词同根",
+                "中间有两个 н"
+              ]
+            },
+            {
+              "prompt": "____ <span class=\"uk-word\" data-def=\"咖啡（宾格）\">каву</span>. (<span class=\"uk-word\" data-def=\"想要\">хотіти</span>, 想要，「我」的形式)",
+              "answer": "Хочу",
+              "explanation": "<span class=\"uk-word\" data-def=\"想要\">хотіти</span> 的「我」形式是 <span class=\"uk-word\" data-def=\"（我）想要\">хочу</span>，<code>т</code> 变 <code>ч</code>。"
+            }
           ]
         }
       ]
     },
     {
       "type": "summary",
-      "heading": "本周准备",
-      "html": "<p><strong>本周新增约 33 个单词。</strong>添加完毕后即可进入第2天，开始第4周的综合巩固课程。</p><p><strong>本周课程会用到的词汇范围：</strong>第1周 + 第2周 + 第3周 + 第4周新增词汇。</p><p><strong>本周节奏：</strong></p><ul><li>第2天 — 三性综合判断强化（混合所有难点）</li><li>第3天 — 复数综合（含 ь 结尾的特殊变化）</li><li>第4天 — 主格综合 + 句型扩展</li><li>第5天 — 宾格综合（无生命）</li><li>第6天 — 宾格难点（有生命阳性 + 飘忽元音 8 兄弟）</li><li>第7天 — 性 / 数 / 格 三合一总测验</li></ul><p>点击任意单词可以听发音、查看释义。</p>"
+      "heading": "小结",
+      "points": [
+        "职业和家人里有成对的词：<span class=\"uk-word\" data-def=\"记者（男）\">журналіст</span> / <span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>，<span class=\"uk-word\" data-def=\"演员（男）\">актор</span> / <span class=\"uk-word\" data-def=\"演员（女）\">актриса</span>，<span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span> / <span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span>。",
+        "容易认错的两个：<span class=\"uk-word\" data-def=\"妻子\">дружина</span> 是妻子，不是朋友；<span class=\"uk-word\" data-def=\"账单；账户\">рахунок</span> 是账单，不是价格。",
+        "<span class=\"uk-word\" data-def=\"（我）想要\">хочу</span> 后面接东西（宾格）或动词原形：<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"披萨（宾格）\">піцу</span>. <span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"吃\">їсти</span>."
+      ],
+      "next": "第 4 周第 2 天，我的家：带客人看房间、出门前找衣服，把「我的、你的、这个」都配对。"
     }
   ]
 }

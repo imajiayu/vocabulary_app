@@ -1,366 +1,580 @@
 {
-  "title": "第4周 第4天 — 主格综合 + 句型扩展",
-  "objective": "把第3周「主格 = 字典原形 + 三种句型」的内容做深度巩固。重点：① 复数主语的主格用法；② 指示代词复数 ці；③ 把「Це / 名词 + тут / 主语 — 名词」三种句型混合训练，让你看到任何主格句子都能立刻识别。",
+  "title": "第4周 第4天 — 人和职业",
+  "objective": "介绍身边的人是谁、做什么工作，用 чи 问「是不是」，用 у мене є 说家里有谁。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "1. 主格速查",
+      "heading": "先回忆：介绍人的几种句型",
       "blocks": [
-        { "type": "h3", "text": "主格 = 字典原形" },
-        { "type": "p", "html": "牢记：<strong>字典里查到的名词形式 = 主格</strong>。所以主格不需要变形 —— 你之前两周学到的所有「单数原形」和「复数原形」全是主格。今天的难点不在于变形，而在于<strong>识别哪些位置必须用主格</strong>。" },
-        { "type": "grammar-box", "html": "<p><strong>主格出现的 4 个标准位置：</strong></p><ol><li><span class=\"uk-text\">Це + 主格</span> —— 这是…</li><li><span class=\"uk-text\">主格 + тут / там</span> —— …在这里 / 那里</li><li><span class=\"uk-text\">主语（主格） — 表语（主格）</span> —— X 是 Y</li><li><span class=\"uk-text\">主语（主格） + 动词 + 宾语</span> —— X 做 Y（动词的主语永远是主格；w3 我们见过 я / він / вона 等代词主语，今天扩展到名词主语）</li></ol>" },
-
-        { "type": "h3", "text": "复数主语 + ось / це / тут" },
-        { "type": "p", "html": "复数主语完全可以用同样的句型，只要 名词 / 代词 都用复数主格：" },
+        {
+          "type": "p",
+          "html": "下面这些句子里，名词都用主格，也就是词典里的样子或它的复数。"
+        },
         {
           "type": "table",
-          "headers": ["乌克兰语", "中文", "说明"],
-          "firstColWord": false,
+          "headers": [
+            "想说什么",
+            "句型",
+            "例子"
+          ],
           "rows": [
-            ["<span class=\"uk-text\">Це <span class=\"uk-word\" data-def=\"书（复）\">книги</span>.</span>", "这是几本书。", "Це 后用复数主格"],
-            ["<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"老师们\">Вчителі</span> тут.</span>", "老师们在这里。", "复数主语 + тут"],
-            ["<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"看\">Ось</span> <span class=\"uk-word\" data-def=\"孩子们\">діти</span>.</span>", "看，孩子们。", "ось 后接主格指物 / 人"],
-            ["<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"我们\">Ми</span> — <span class=\"uk-word\" data-def=\"朋友们\">друзі</span>.</span>", "我们是朋友。", "代词主语 + 复数表语"],
-            ["<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"他们\">Вони</span> — <span class=\"uk-word\" data-def=\"学生们\">учні</span>.</span>", "他们是学生。", "вони + 复数表语"]
+            [
+              "这是谁",
+              "<span class=\"uk-word\" data-def=\"谁\">Хто</span> <span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">це</span>? — <span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> + 人",
+              "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span>. 这是我阿姨。"
+            ],
+            [
+              "他是做什么的",
+              "<span class=\"uk-word\" data-def=\"谁\">Хто</span> <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>? — <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> + 职业",
+              "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> <span class=\"uk-word\" data-def=\"工程师\">інженер</span>. 他是工程师。"
+            ],
+            [
+              "谁是什么",
+              "名词 <code>—</code> 名词",
+              "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">Мій</span> <span class=\"uk-word\" data-def=\"爸爸\">тато</span> — <span class=\"uk-word\" data-def=\"司机\">водій</span>. 我爸爸是司机。"
+            ],
+            [
+              "不是",
+              "<span class=\"uk-word\" data-def=\"不；不是\">не</span> 放在名词前",
+              "<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">Вона</span> <span class=\"uk-word\" data-def=\"不；不是\">не</span> <span class=\"uk-word\" data-def=\"医生\">лікар</span>. 她不是医生。"
+            ],
+            [
+              "我有、你有",
+              "у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є / у <span class=\"uk-word\" data-def=\"你（用于 у тебе є，你有）\">тебе</span> є + 人",
+              "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span>. 我有个孙女。"
+            ]
           ]
         },
-
-        { "type": "h3", "text": "指示代词在性数上要一致" },
-        { "type": "p", "html": "之前我们见过 цей / ця / це（这个）。变复数时全部归一为 <strong>ці</strong>，无论原性别：" },
         {
-          "type": "table",
-          "headers": ["指示代词", "适用名词", "示例"],
-          "firstColWord": false,
-          "rows": [
-            ["<span class=\"uk-word\" data-def=\"这个（阳）\">цей</span>", "阳性单数", "<span class=\"uk-text\">цей <span class=\"uk-word\" data-def=\"傍晚\">вечір</span></span>（这个傍晚）"],
-            ["<span class=\"uk-word\" data-def=\"这个（阴）\">ця</span>", "阴性单数", "<span class=\"uk-text\">ця <span class=\"uk-word\" data-def=\"地址\">адреса</span></span>（这个地址）"],
-            ["<span class=\"uk-word\" data-def=\"这（中）\">це</span>", "中性单数", "<span class=\"uk-text\">це <span class=\"uk-word\" data-def=\"窗户\">вікно</span></span>（这扇窗）"],
-            ["<span class=\"uk-word\" data-def=\"这些（复）\">ці</span>", "三性复数", "<span class=\"uk-text\">ці <span class=\"uk-word\" data-def=\"书（复）\">книги</span></span>（这些书）<br><span class=\"uk-text\">ці <span class=\"uk-word\" data-def=\"窗户（复）\">вікна</span></span>（这些窗）<br><span class=\"uk-text\">ці <span class=\"uk-word\" data-def=\"老师们\">вчителі</span></span>（这些老师）"]
-          ]
-        },
-        { "type": "tip", "html": "<strong>记忆提示：</strong>复数指示代词 <span class=\"uk-word\" data-def=\"这些\">ці</span> 不区分原名词的性别 —— 一进复数就只有这一个。同理「那些」是 <span class=\"uk-word\" data-def=\"那些\">ті</span>（也是单一形式）。" },
-
-        { "type": "h3", "text": "хто? / що? 复数也是同一个" },
-        { "type": "p", "html": "提问词在主格里只有两个：<span class=\"uk-word\" data-def=\"谁\">хто?</span>（有生命）/ <span class=\"uk-word\" data-def=\"什么\">що?</span>（无生命）。无论单数还是复数，提问词都不变。回答时根据语境用单数或复数主格。" },
-        {
-          "type": "table",
-          "headers": ["问句", "回答（单）", "回答（复）"],
-          "firstColWord": false,
-          "rows": [
-            ["<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"谁\">Хто</span> тут?</span>（谁在这里？）", "<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"老师（阳）\">Вчитель</span> тут.</span>", "<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"老师们\">Вчителі</span> тут.</span>"],
-            ["<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"什么\">Що</span> там?</span>（那里是什么？）", "<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"窗户\">Вікно</span> там.</span>", "<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"窗户（复）\">Вікна</span> там.</span>"]
-          ]
-        },
-
-        { "type": "h3", "text": "中文母语者的常见误区" },
-        { "type": "error-warn", "html": "<ol><li><strong>不要把 「Це」 当成「这个」配名词</strong>。Це 是「这是…」的句首独立结构，所有性别名词都接在它后面：<span class=\"uk-text\">Це <span class=\"uk-word\" data-def=\"桌子\">стіл</span>.</span>（阳）/ <span class=\"uk-text\">Це <span class=\"uk-word\" data-def=\"书\">книга</span>.</span>（阴）/ <span class=\"uk-text\">Це <span class=\"uk-word\" data-def=\"窗户\">вікно</span>.</span>（中）/ <span class=\"uk-text\">Це <span class=\"uk-word\" data-def=\"孩子们\">діти</span>.</span>（复）。<strong>「这个 + 名词」</strong>才需要按性别选 цей / ця / це / ці。</li><li><strong>「主语 — 名词」中两端都用主格</strong>，不能因为表语在「是」的右边就以为它是宾语。比较：<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"她\">Вона</span> — <span class=\"uk-word\" data-def=\"医生\">лікар</span>.</span>（她是医生。两端都是主格）vs <span class=\"uk-text\"><span class=\"uk-word\" data-def=\"她\">Вона</span> любить <span class=\"uk-word\" data-def=\"医生（宾）\">лікаря</span>.</span>（她爱医生。这里 лікаря 才是宾格 —— 明天复盘）。</li><li><strong>动词的主语必须是主格</strong>。中文里说「我读书」三个词都不变；乌克兰语里「我」「读」用主格 / 主格变位形式，但「书」要变成<strong>宾格</strong>：<span class=\"uk-text\"><span class=\"uk-word\" data-def=\"我\">Я</span> читаю <span class=\"uk-word\" data-def=\"书（宾）\">книгу</span>.</span></li></ol>" }
+          "type": "p",
+          "html": "破折号只写在两个名词中间。主语是 <code>я</code>、<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>、<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span> 这类代词时不写：<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> <span class=\"uk-word\" data-def=\"司机\">водій</span>."
+        }
       ]
     },
-
+    {
+      "type": "grammar",
+      "heading": "职业：男女成对的词",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "男",
+            "女",
+            "意思"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"记者（男）\">журналіст</span>",
+              "<span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>",
+              "记者"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"演员（男）\">актор</span>",
+              "<span class=\"uk-word\" data-def=\"演员（女）\">актриса</span>",
+              "演员"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"大学生（男）\">студент</span>",
+              "<span class=\"uk-word\" data-def=\"大学生（女）\">студентка</span>",
+              "大学生"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span>",
+              "<span class=\"uk-word\" data-def=\"中小学生（女）\">учениця</span>",
+              "中小学生"
+            ],
+            [
+              "",
+              "<span class=\"uk-word\" data-def=\"护士\">медсестра</span>",
+              "护士，本身就是阴性词"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"医生\">лікар</span>、<span class=\"uk-word\" data-def=\"工程师\">інженер</span>、<span class=\"uk-word\" data-def=\"程序员\">програміст</span>、<span class=\"uk-word\" data-def=\"翻译\">перекладач</span> 这类词先只学一个形式，说女性时也可以直接用：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">Моя</span> <span class=\"uk-word\" data-def=\"妈妈\">мама</span> — <span class=\"uk-word\" data-def=\"医生\">лікар</span>. 前面的 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> 跟着妈妈走，职业本身不变。（它们也有专门的女性形式，以后遇到再学。）"
+        }
+      ]
+    },
+    {
+      "type": "grammar",
+      "heading": "是不是、吗：чи",
+      "blocks": [
+        {
+          "type": "grammar-box",
+          "html": "<span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> + 陈述句 + 问号<br><span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> <span class=\"uk-word\" data-def=\"演员（男）\">актор</span>. 他是演员。<br><span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">Чи</span> <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span> <span class=\"uk-word\" data-def=\"演员（男）\">актор</span>? 他是演员吗？"
+        },
+        {
+          "type": "p",
+          "html": "语序不用动。口语里常常连 <span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> 也省掉，只把语调抬高：<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> <span class=\"uk-word\" data-def=\"演员（男）\">актор</span>? 回答用 <span class=\"uk-word\" data-def=\"是的；对\">Так</span> 或 <span class=\"uk-word\" data-def=\"不；不是\">Ні</span>。"
+        },
+        {
+          "type": "error-warn",
+          "html": "中文的「吗」在句尾，<span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> 却在句首。不要写成 <s>Він актор чи?</s>。"
+        }
+      ]
+    },
     {
       "type": "examples",
-      "heading": "2. 例句",
+      "heading": "例句：三段对话",
+      "intro": "都是认人的场合：看照片、介绍邻居、在咖啡馆。",
       "groups": [
         {
-          "heading": "「Це + 主格」混合三性 + 复数",
+          "heading": "看家里的照片",
           "items": [
-            { "text": "Це банк.", "translation": "这是银行。（阳）" },
-            { "text": "Це адреса.", "translation": "这是地址。（阴）" },
-            { "text": "Це піаніно.", "translation": "这是钢琴。（中性，不变外来词）" },
-            { "text": "Це бутерброди.", "translation": "这是几个三明治。（阳复）" },
-            { "text": "Це актриси.", "translation": "这是几位女演员。（阴复）" },
-            { "text": "Це горла.", "translation": "这是几个喉咙。（中复，少用，但语法正确）" }
+            {
+              "text": "— Хто це? — Це мій дідусь. Він письменник.",
+              "translation": "——这是谁？——这是我爷爷。他是作家。"
+            },
+            {
+              "text": "— А хто ця жінка? — Це моя тітка. Вона медсестра.",
+              "translation": "——这位女士呢？——是我阿姨。她是护士。"
+            },
+            {
+              "text": "— Чи це твій брат? — Так, це Тарас. Він програміст.",
+              "translation": "——这是你哥哥吗？——对，是塔拉斯。他是程序员。"
+            },
+            {
+              "text": "— А це його дружина? — Так, вона актриса.",
+              "translation": "——这是他妻子吗？——是的，她是演员。"
+            },
+            {
+              "text": "— Чи є у тебе діти? — Так, у мене є син і донька.",
+              "translation": "——你有孩子吗？——有，一个儿子一个女儿。"
+            }
           ]
         },
         {
-          "heading": "「主语 — 名词」 + 代词主语",
+          "heading": "我们楼里的人",
           "items": [
-            { "text": "Тато — викладач.", "translation": "爸爸是讲师。" },
-            { "text": "Дідусь — лікар.", "translation": "爷爷是医生。" },
-            { "text": "Жінка — медсестра.", "translation": "这位女性是护士。" },
-            { "text": "Ми — вегетаріанці.", "translation": "我们是素食主义者。" },
-            { "text": "Вони — учні.", "translation": "他们是学生。" },
-            { "text": "Я — актор.", "translation": "我是演员。" }
+            {
+              "text": "Це наш будинок, а це наші сусіди.",
+              "translation": "这是我们的楼，这些是我们的邻居。"
+            },
+            {
+              "text": "Олена — журналістка, а її чоловік — інженер.",
+              "translation": "奥莲娜是记者，她丈夫是工程师。"
+            },
+            {
+              "text": "Андрій — водій. Ось його трамвай.",
+              "translation": "安德里是司机。这就是他开的电车。"
+            },
+            {
+              "text": "Іван — студент, а його сестра — учениця.",
+              "translation": "伊万是大学生，他妹妹是中学生。"
+            },
+            {
+              "text": "А я перекладач.",
+              "translation": "我呢，是翻译。"
+            }
           ]
         },
         {
-          "heading": "ось / це 引导 + 复数主语",
+          "heading": "咖啡馆里",
           "items": [
-            { "text": "Ось вчителі.", "translation": "看，老师们。" },
-            { "text": "Ось велосипед.", "translation": "看，自行车。" },
-            { "text": "Ось сини.", "translation": "看，儿子们。" },
-            { "text": "Діти тут, а батьки там.", "translation": "孩子们在这里，父母们在那里。" },
-            { "text": "Хто там? — Це продавці.", "translation": "那是谁？— 是售货员们。" }
+            {
+              "text": "— Чи ти актор? — Ні, я офіціант.",
+              "translation": "——你是演员吗？——不，我是服务员。"
+            },
+            {
+              "text": "— А хто ці люди? — Це актори й туристи.",
+              "translation": "——那这些人是谁？——是演员和游客。"
+            },
+            {
+              "text": "— А цей чоловік? — Це продавець, він мій друг.",
+              "translation": "——这位先生呢？——他是售货员，我的朋友。"
+            },
+            {
+              "text": "— Чи є тут лікар? — Так, ось вона.",
+              "translation": "——这儿有医生吗？——有，她就是。"
+            }
           ]
         }
       ]
     },
-
     {
       "type": "exercises",
-      "heading": "3. 练习题",
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习 A：找出主语（10题）",
-          "instruction": "在下面每个句子中，找出充当主语的词或词组。",
+          "title": "A 认一认：谁是谁",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"老师们\">Вчителі</span> <span class=\"uk-word\" data-def=\"在这里\">тут</span>.",
-              "options": ["вчителі", "тут", "це"],
-              "answer": "вчителі",
-              "explanation": "复数主语 → 仍然是主格。"
+              "prompt": "<span class=\"uk-word\" data-def=\"奥克萨娜（女名）\">Оксана</span> — ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"记者（女）\">журналістку</span>",
+                "<span class=\"uk-word\" data-def=\"记者（男）\">журналісти</span>",
+                "<span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>",
+              "explanation": "「谁是什么」两边都用主格，<span class=\"uk-word\" data-def=\"奥克萨娜（女名）\">Оксана</span> 是一个人，用单数。<span class=\"uk-word\" data-def=\"记者（女，宾格）\">журналістку</span> 是宾格，<span class=\"uk-word\" data-def=\"记者（男，复数）\">журналісти</span> 是复数。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"看\">Ось</span> <span class=\"uk-word\" data-def=\"红菜汤\">борщ</span>.",
-              "options": ["ось", "борщ", "没有主语"],
-              "answer": "борщ",
-              "explanation": "ось 是引导词，「看」；borscht 是后面的主格名词 = 主语 / 被介绍的对象。",
-              "hints": ["ось 不是名词", "看后面接什么"]
+              "prompt": "— <span class=\"uk-word\" data-def=\"谁\">Хто</span> ____? — <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> <span class=\"uk-word\" data-def=\"司机\">водій</span>.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"他；它\">він</span>",
+                "<span class=\"uk-word\" data-def=\"她；它\">вона</span>",
+                "<span class=\"uk-word\" data-def=\"他们；它们\">вони</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"他；它\">він</span>",
+              "explanation": "答句说的是 <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>，问的也是他。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"我\">Я</span> — <span class=\"uk-word\" data-def=\"讲师\">викладач</span>.",
-              "options": ["я", "викладач", "—"],
-              "answer": "я",
-              "explanation": "「主语 — 表语」中，左边的 я 是主语；викладач 是表语（也用主格）。"
+              "prompt": "「他是翻译吗？」",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"他；它\">Він</span> <span class=\"uk-word\" data-def=\"翻译\">перекладач</span> <span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span>?",
+                "<span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">Чи</span> <span class=\"uk-word\" data-def=\"他；它\">він</span> <span class=\"uk-word\" data-def=\"翻译\">перекладач</span>?",
+                "<span class=\"uk-word\" data-def=\"他；它\">Він</span> <span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> <span class=\"uk-word\" data-def=\"翻译\">перекладач</span>?"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">Чи</span> <span class=\"uk-word\" data-def=\"他；它\">він</span> <span class=\"uk-word\" data-def=\"翻译\">перекладач</span>?",
+              "explanation": "<span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> 放在句首，后面的语序和陈述句一样。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"孩子们\">Діти</span> <span class=\"uk-word\" data-def=\"在那里\">там</span>.",
-              "options": ["діти", "там", "це"],
-              "answer": "діти",
-              "explanation": "діти（孩子们）是主语，不规则复数。"
+              "prompt": "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітку</span>",
+                "<span class=\"uk-word\" data-def=\"爷爷；外公\">дідуся</span>",
+                "<span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span>",
+              "explanation": "у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є 后面用主格。<span class=\"uk-word\" data-def=\"阿姨；姑姑（宾格）\">тітку</span> 和 <span class=\"uk-word\" data-def=\"爷爷；外公（宾格）\">дідуся</span> 都是宾格，要放在 <span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span>、<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> 这类动词后面。",
+              "hints": [
+                "中文里「有」后面像宾语，乌语里它是主语"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"这是\">Це</span> <span class=\"uk-word\" data-def=\"音乐\">музика</span>.",
-              "options": ["це", "музика", "都是主语"],
-              "answer": "музика",
-              "explanation": "Це 是「这是」结构的引导词，музика 才是真正的主语 / 被介绍的对象。",
-              "hints": ["Це 是「这是」，不是「这个」"]
+              "prompt": "____ <span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span> — <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"同事（复数）\">колеги</span>.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span>",
+                "<span class=\"uk-word\" data-def=\"这个\">Цей</span>",
+                "<span class=\"uk-word\" data-def=\"这个\">Ця</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这些\">Ці</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span> 是复数，配 <span class=\"uk-word\" data-def=\"这些\">ці</span>。后面的 <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> <span class=\"uk-word\" data-def=\"同事（复数）\">колеги</span> 也是复数。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"售货员们\">Продавці</span> <span class=\"uk-word\" data-def=\"在这里\">тут</span>, <span class=\"uk-word\" data-def=\"而\">а</span> <span class=\"uk-word\" data-def=\"讲师\">викладач</span> <span class=\"uk-word\" data-def=\"在那里\">там</span>.",
-              "options": ["продавці", "продавці і викладач", "тут і там"],
-              "answer": "продавці і викладач",
-              "explanation": "复合句有两个并列主语：продавці（在这里）和 викладач（在那里）。",
-              "hints": ["а 是连词「而」，连接两个分句", "每个分句各有自己的主语"]
+              "prompt": "<span class=\"uk-word\" data-def=\"我的（配复数名词）\">Мої</span> <span class=\"uk-word\" data-def=\"邻居（复数）\">сусіди</span> — ____.（他们都演戏）",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"演员（男）\">актор</span>",
+                "<span class=\"uk-word\" data-def=\"演员（男）\">актори</span>",
+                "<span class=\"uk-word\" data-def=\"演员（男）\">актора</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"演员（男）\">актори</span>",
+              "explanation": "主语 <span class=\"uk-word\" data-def=\"邻居（复数）\">сусіди</span> 是复数，职业也用复数主格 <span class=\"uk-word\" data-def=\"演员（男，复数）\">актори</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"我们\">Ми</span> — <span class=\"uk-word\" data-def=\"朋友们\">друзі</span>.",
-              "options": ["ми", "друзі", "—"],
-              "answer": "ми",
-              "explanation": "ми 是主语；друзі 是表语（复数主格）。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"自行车\">Велосипед</span> <span class=\"uk-word\" data-def=\"在这里\">тут</span>.",
-              "options": ["велосипед", "тут", "це"],
-              "answer": "велосипед",
-              "explanation": "велосипед 是主语，阳性辅音结尾的物品。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"谁\">Хто</span> <span class=\"uk-word\" data-def=\"在这里\">тут</span>?",
-              "options": ["хто", "тут", "省略了"],
-              "answer": "хто",
-              "explanation": "疑问句的主语就是疑问词 хто（谁）。",
-              "hints": ["疑问代词在主格中也充当主语"]
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"夜晚\">Ніч</span>, <span class=\"uk-word\" data-def=\"傍晚\">вечір</span> — <span class=\"uk-word\" data-def=\"这\">це</span> <span class=\"uk-word\" data-def=\"时间\">час</span> <span class=\"uk-word\" data-def=\"睡眠\">сну</span>.",
-              "options": ["ніч і вечір", "це", "час сну"],
-              "answer": "ніч і вечір",
-              "explanation": "复合主语：ніч（夜晚）+ вечір（傍晚）。це 在这里是「就是 / 也就是」的强调词，час сну 是表语。",
-              "hints": ["看左边的两个名词", "中间的 це 是连接的强调，不是主语"]
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 B：选指示代词 цей/ця/це/ці（8题）",
-          "instruction": "为下面的名词选择正确的指示代词「这个 / 这（中）/ 这些」。",
-          "questions": [
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"奶牛\">корова</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "ця",
-              "explanation": "корова 阴性单数 → ця。"
-            },
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"机场\">аеропорт</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "цей",
-              "explanation": "аеропорт 阳性辅音结尾 → цей。"
-            },
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"班卓琴\">банджо</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "це",
-              "explanation": "банджо 不变外来词 → 中性 → це。"
-            },
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"桌子（复）\">столи</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "ці",
-              "explanation": "复数 → 一律 ці，无论性别。"
-            },
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"夹克\">куртка</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "ця",
-              "explanation": "куртка 阴性 -а 结尾 → ця。"
-            },
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"星期日\">неділя</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "ця",
-              "explanation": "неділя 阴性 -я 结尾 → ця。",
-              "hints": ["看 -я 前面是辅音 → 阴性"]
-            },
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"地铁\">метро</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "це",
-              "explanation": "метро 不变外来词 → 中性 → це。"
-            },
-            {
-              "prompt": "____ <span class=\"uk-word\" data-def=\"售货员们\">продавці</span>",
-              "options": ["цей", "ця", "це", "ці"],
-              "answer": "ці",
-              "explanation": "продавці 是 продавець 的复数 → ці。",
-              "hints": ["飘忽元音 е 已消失 → -і 是复数标志"]
+              "prompt": "— <span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">Чи</span> <span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">це</span> <span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span> <span class=\"uk-word\" data-def=\"妻子\">дружина</span>? — ____",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"是的；对\">Так</span>, <span class=\"uk-word\" data-def=\"这是；这个\">це</span> <span class=\"uk-word\" data-def=\"他；它\">він</span>.",
+                "<span class=\"uk-word\" data-def=\"是的；对\">Так</span>, <span class=\"uk-word\" data-def=\"这是；这个\">це</span> <span class=\"uk-word\" data-def=\"她；它\">вона</span>.",
+                "<span class=\"uk-word\" data-def=\"是的；对\">Так</span>, <span class=\"uk-word\" data-def=\"这是；这个\">це</span> <span class=\"uk-word\" data-def=\"他们；它们\">вони</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"是的；对\">Так</span>, <span class=\"uk-word\" data-def=\"这是；这个\">це</span> <span class=\"uk-word\" data-def=\"她；它\">вона</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"妻子\">дружина</span> 是妻子，阴性，指一个人，用 <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>。"
             }
           ]
         },
         {
           "style": "fill-blank",
-          "title": "练习 C：用人称代词作主语（5题）",
-          "instruction": "根据括号里的提示填入正确的人称代词主格（я / ти / він / вона / воно / ми / ви / вони）。",
+          "title": "B 变一变：介绍一圈人",
+          "instruction": "写出括号里那个词该用的形式。",
           "questions": [
             {
-              "prompt": "____ — <span class=\"uk-word\" data-def=\"女演员\">актриса</span>. (我)",
-              "answer": "Я",
-              "accept": ["Я", "я"],
-              "explanation": "「我是女演员。」第一人称 → я。"
+              "prompt": "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> <span class=\"uk-word\" data-def=\"演员（男）\">актор</span>, а <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span> ____. (演员，用上面表格里的词)",
+              "answer": "актриса",
+              "explanation": "女演员是 <span class=\"uk-word\" data-def=\"演员（女）\">актриса</span>，和 <span class=\"uk-word\" data-def=\"演员（男）\">актор</span> 的结尾完全不同，要成对记。你也会听到 <code>акторка</code>，同样是女演员，这门课先用词表里的 <span class=\"uk-word\" data-def=\"演员（女）\">актриса</span>。"
             },
             {
-              "prompt": "____ — <span class=\"uk-word\" data-def=\"演员（男）\">актор</span>. (他)",
-              "answer": "Він",
-              "accept": ["Він", "він"],
-              "explanation": "«他是演员。» актор 阳性 → він。"
+              "prompt": "<span class=\"uk-word\" data-def=\"塔拉斯（男名）\">Тарас</span> — <span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span>, а <span class=\"uk-word\" data-def=\"玛丽亚（女名）\">Марія</span> — ____. (中小学生)",
+              "answer": "учениця",
+              "explanation": "<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span> 对应的女生是 <span class=\"uk-word\" data-def=\"中小学生（女）\">учениця</span>。",
+              "hints": [
+                "词尾是 -ця"
+              ]
             },
             {
-              "prompt": "____ — <span class=\"uk-word\" data-def=\"售货员\">продавець</span>. (你，单数非正式)",
-              "answer": "Ти",
-              "accept": ["Ти", "ти"],
-              "explanation": "「你是售货员。」非正式单数 → ти。"
+              "prompt": "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">Мій</span> <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span> — <span class=\"uk-word\" data-def=\"大学生（男）\">студент</span>, а <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span> — ____. (大学生)",
+              "answer": "студентка",
+              "explanation": "<span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span> 是孙女，所以用 <span class=\"uk-word\" data-def=\"大学生（女）\">студентка</span>。"
             },
             {
-              "prompt": "____ — <span class=\"uk-word\" data-def=\"老师们\">вчителі</span>. (他们)",
-              "answer": "Вони",
-              "accept": ["Вони", "вони"],
-              "explanation": "「他们是老师。」复数第三人称 → вони。"
+              "prompt": "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">Мій</span> <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span> — <span class=\"uk-word\" data-def=\"法官\">суддя</span>, і <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span> <span class=\"uk-word\" data-def=\"也\">також</span> ____. (法官)",
+              "answer": "суддя",
+              "explanation": "<span class=\"uk-word\" data-def=\"法官\">суддя</span> 男女同形，说阿姨也用它，不用改。",
+              "hints": [
+                "这个词男女共用"
+              ]
             },
             {
-              "prompt": "____ — <span class=\"uk-word\" data-def=\"医生\">лікар</span>. (她)",
-              "answer": "Вона",
-              "accept": ["Вона", "вона"],
-              "explanation": "「她是医生。」女性指代 → вона。注：лікар 在主格保持原形（这是头衔通用规则）。"
-            }
-          ]
-        },
-        {
-          "style": "fill-blank",
-          "title": "练习 D：用主格补全句子（7题）",
-          "instruction": "根据括号里的中文提示，写出对应的乌克兰语主格名词（单数原形或复数主格）。",
-          "questions": [
-            {
-              "prompt": "Ось ____. (船)",
-              "answer": "корабель",
-              "accept": ["корабель", "Корабель"],
-              "explanation": "船 = корабель（阳性 ь 结尾，主格原形）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"我们的（配复数名词）\">Наші</span> <span class=\"uk-word\" data-def=\"客人（复数）\">гості</span> — ____. (<span class=\"uk-word\" data-def=\"记者（男）\">журналіст</span>, 记者)",
+              "answer": "журналісти",
+              "explanation": "主语 <span class=\"uk-word\" data-def=\"客人（复数）\">гості</span> 是复数，职业跟着用复数：<span class=\"uk-word\" data-def=\"记者（男，复数）\">журналісти</span>。"
             },
             {
-              "prompt": "Це ____. (女孩)",
-              "answer": "дівчина",
-              "accept": ["дівчина", "Дівчина"],
-              "explanation": "女孩 = дівчина（阴性 -а 结尾）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"小伙子；男孩（复数）\">хлопці</span> — ____. (<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span>, 学生)",
+              "answer": "учні",
+              "explanation": "<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span> 变复数时掉了 <code>е</code>：<span class=\"uk-word\" data-def=\"中小学生（复数）\">учні</span>。",
+              "hints": [
+                "有个元音会掉"
+              ]
             },
             {
-              "prompt": "____ тут. (孩子们)",
-              "answer": "Діти",
-              "accept": ["Діти", "діти"],
-              "explanation": "孩子们 = діти（дитина 的不规则复数）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">Чи</span> <span class=\"uk-word\" data-def=\"这些\">ці</span> <span class=\"uk-word\" data-def=\"女人（复数）\">жінки</span> — ____? (<span class=\"uk-word\" data-def=\"翻译\">перекладач</span>, 翻译)",
+              "answer": "перекладачі",
+              "explanation": "问句不影响名词形式。<span class=\"uk-word\" data-def=\"女人（复数）\">жінки</span> 是复数，<code>ч</code> 后面加 <code>-і</code>：<span class=\"uk-word\" data-def=\"翻译（复数）\">перекладачі</span>。",
+              "hints": [
+                "看主语是一个人还是几个人",
+                "注意词尾前面是 ч"
+              ]
             },
             {
-              "prompt": "Ось ____. (兔子们)",
-              "answer": "зайці",
-              "accept": ["зайці", "Зайці"],
-              "explanation": "兔子们 = зайці（заєць → зайці，飘忽元音 е 消失）。",
-              "hints": ["заєць 的复数会失去飘忽元音"]
+              "prompt": "____ <span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span> <span class=\"uk-word\" data-def=\"妈妈\">мама</span> — <span class=\"uk-word\" data-def=\"医生\">лікар</span>? (……吗)",
+              "answer": "Чи",
+              "explanation": "是非问句用 <span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> 开头。"
             },
             {
-              "prompt": "Це ____. (椅子，单数)",
-              "answer": "стілець",
-              "accept": ["стілець", "Стілець"],
-              "explanation": "椅子（单）= стілець（阳性 -ець 结尾）。"
+              "prompt": "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є ____. (2 + <span class=\"uk-word\" data-def=\"儿子\">син</span>, 两个儿子)",
+              "answer": "два сини",
+              "explanation": "у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є 后面用主格，2 后面用复数：<span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"儿子（复数）\">сини</span>。"
             },
             {
-              "prompt": "____ — лікар. (爷爷)",
-              "answer": "Дідусь",
-              "accept": ["Дідусь", "дідусь"],
-              "explanation": "爷爷 = дідусь（阳性 ь 结尾，作主语用主格原形）。"
-            },
-            {
-              "prompt": "Ось ____. (钢琴)",
-              "answer": "піаніно",
-              "accept": ["піаніно", "Піаніно"],
-              "explanation": "钢琴 = піаніно（不变外来词，永远是这个形式）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> ____. (<span class=\"uk-word\" data-def=\"我们的（配阳性名词）\">наш</span> + <span class=\"uk-word\" data-def=\"护士\">медсестра</span>, 我们的护士，复数)",
+              "answer": "наші медсестри",
+              "explanation": "<span class=\"uk-word\" data-def=\"护士\">медсестра</span> 变复数 <span class=\"uk-word\" data-def=\"护士（复数）\">медсестри</span>，前面用 <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span>。"
             }
           ]
         },
         {
           "style": "quiz",
-          "title": "练习 E：хто? 还是 що?（5题，含复数）",
-          "instruction": "判断下列名词在主格中应该用 хто?（谁）还是 що?（什么）来提问。",
+          "title": "C 辨一辨",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"老师们\">вчителі</span>",
-              "options": ["хто?", "що?"],
-              "answer": "хто?",
-              "explanation": "老师 = 人 → хто?（提问词不分单复数）。"
+              "prompt": "「我妈妈是医生。」",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"我的\">Мій</span> <span class=\"uk-word\" data-def=\"妈妈\">мама</span> — <span class=\"uk-word\" data-def=\"医生\">лікар</span>.",
+                "<span class=\"uk-word\" data-def=\"我的\">Моя</span> <span class=\"uk-word\" data-def=\"妈妈\">мама</span> — <span class=\"uk-word\" data-def=\"医生\">лікаря</span>.",
+                "<span class=\"uk-word\" data-def=\"我的\">Моя</span> <span class=\"uk-word\" data-def=\"妈妈\">мама</span> — <span class=\"uk-word\" data-def=\"医生\">лікар</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"我的\">Моя</span> <span class=\"uk-word\" data-def=\"妈妈\">мама</span> — <span class=\"uk-word\" data-def=\"医生\">лікар</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> 跟着 <span class=\"uk-word\" data-def=\"妈妈\">мама</span> 走，不跟着 <span class=\"uk-word\" data-def=\"医生\">лікар</span> 走；「是什么」用主格，<span class=\"uk-word\" data-def=\"医生（宾格）\">лікаря</span> 是宾格。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"窗户（复）\">вікна</span>",
-              "options": ["хто?", "що?"],
-              "answer": "що?",
-              "explanation": "窗户 = 物 → що?。"
+              "prompt": "哪一句说<strong>错</strong>了？",
+              "options": [
+                "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"姐妹\">сестра</span>.",
+                "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"妻子\">дружину</span>.",
+                "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"孙子孙女（онук、онука 的复数）\">онуки</span>.",
+                "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"爷爷；外公\">дідусь</span>."
+              ],
+              "answer": "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"妻子\">дружину</span>.",
+              "explanation": "要说 У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"妻子\">дружина</span>。<span class=\"uk-word\" data-def=\"妻子（宾格）\">дружину</span> 是宾格，用在 <span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> <span class=\"uk-word\" data-def=\"妻子（宾格）\">дружину</span> 里。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"花\">квітка</span>",
-              "options": ["хто?", "що?"],
-              "answer": "що?",
-              "explanation": "植物 → 无生命 → що?。",
-              "hints": ["植物虽活但语法上无生命"]
+              "prompt": "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> ____ <span class=\"uk-word\" data-def=\"同事\">колега</span>. <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">Вона</span> <span class=\"uk-word\" data-def=\"程序员\">програміст</span>.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"我们的\">наша</span>",
+                "<span class=\"uk-word\" data-def=\"我们的\">наш</span>",
+                "<span class=\"uk-word\" data-def=\"我们的\">наші</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"我们的\">наша</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"同事\">колега</span> 男女同形，第二句的 <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span> 说明是女同事，所以用 <span class=\"uk-word\" data-def=\"我们的（配阴性名词）\">наша</span>。",
+              "hints": [
+                "第二句告诉你这个人是男是女"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"兔子们\">зайці</span>",
-              "options": ["хто?", "що?"],
-              "answer": "хто?",
-              "explanation": "动物 = 有生命 → хто?。"
+              "prompt": "下面只有一句，中间要加一个破折号。是哪一句？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"他；它\">Він</span> <span class=\"uk-word\" data-def=\"我的\">мій</span> <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span>.",
+                "<span class=\"uk-word\" data-def=\"这是；这个\">Це</span> <span class=\"uk-word\" data-def=\"我的\">мій</span> <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span>.",
+                "<span class=\"uk-word\" data-def=\"她；它\">Вона</span> <span class=\"uk-word\" data-def=\"不；不是\">не</span> <span class=\"uk-word\" data-def=\"医生\">лікар</span>.",
+                "<span class=\"uk-word\" data-def=\"伊万（男名）\">Іван</span> <span class=\"uk-word\" data-def=\"我的\">мій</span> <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"伊万（男名）\">Іван</span> <span class=\"uk-word\" data-def=\"我的\">мій</span> <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"伊万（男名）\">Іван</span> — <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span>. 两边都是名词才写破折号。<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span> 是代词，<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">це</span> 开头的句子和带 <span class=\"uk-word\" data-def=\"不；不是\">не</span> 的句子也不写。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"红菜汤\">борщ</span>",
-              "options": ["хто?", "що?"],
-              "answer": "що?",
-              "explanation": "汤是物 → що?。"
+              "prompt": "— <span class=\"uk-word\" data-def=\"谁\">Хто</span> <span class=\"uk-word\" data-def=\"他们；它们\">вони</span>? — ____",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"他们；它们\">Вони</span> <span class=\"uk-word\" data-def=\"演员（男）\">актори</span>.",
+                "<span class=\"uk-word\" data-def=\"他；它\">Він</span> <span class=\"uk-word\" data-def=\"演员（男）\">актор</span>.",
+                "<span class=\"uk-word\" data-def=\"这是；这个\">Це</span> <span class=\"uk-word\" data-def=\"演员（女）\">актриса</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"他们；它们\">Вони</span> <span class=\"uk-word\" data-def=\"演员（男）\">актори</span>.",
+              "explanation": "问的是 <span class=\"uk-word\" data-def=\"他们；它们\">вони</span>（他们），答句也要用复数：<span class=\"uk-word\" data-def=\"他们；它们\">Вони</span> <span class=\"uk-word\" data-def=\"演员（男，复数）\">актори</span>。"
+            }
+          ],
+          "instruction": "看清楚题目要你找对的还是错的。"
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "她是谁？——她是我阿姨。",
+              "reference": "Хто вона? — Вона моя тітка.",
+              "rubric": [
+                {
+                  "en": "她是谁",
+                  "ideal": "хто вона",
+                  "accept": [
+                    "хто це"
+                  ],
+                  "wrong": [
+                    "хто він"
+                  ],
+                  "note": "问女性用 вона"
+                },
+                {
+                  "en": "我阿姨",
+                  "ideal": "моя тітка",
+                  "wrong": [
+                    "мій тітка",
+                    "моя тітку"
+                  ],
+                  "note": "тітка 是阴性，这里用主格"
+                }
+              ]
+            },
+            {
+              "source": "他是演员吗？（用 чи 来问）",
+              "reference": "Чи він актор?",
+              "rubric": [
+                {
+                  "en": "……吗",
+                  "ideal": "чи він",
+                  "wrong": [
+                    "актор чи"
+                  ],
+                  "note": "чи 放在句首，后面语序不变"
+                },
+                {
+                  "en": "演员",
+                  "ideal": "актор",
+                  "wrong": [
+                    "актриса",
+                    "актора"
+                  ],
+                  "note": "说男性，用主格 актор"
+                }
+              ]
+            },
+            {
+              "source": "你有兄弟吗？——有，我有两个兄弟。",
+              "reference": "У тебе є брат? — Так, у мене є два брати.",
+              "rubric": [
+                {
+                  "en": "你有……吗",
+                  "ideal": "у тебе є",
+                  "accept": [
+                    "є у тебе",
+                    "в тебе є"
+                  ],
+                  "note": "句首可以加 чи"
+                },
+                {
+                  "en": "我有",
+                  "ideal": "у мене є",
+                  "accept": [
+                    "в мене є"
+                  ],
+                  "note": "后面用主格"
+                },
+                {
+                  "en": "两个兄弟",
+                  "ideal": "два брати",
+                  "wrong": [
+                    "дві брати",
+                    "два брата",
+                    "два брат"
+                  ],
+                  "note": "брат 是阳性，用 два，后面是复数 брати"
+                }
+              ]
+            },
+            {
+              "source": "我妻子是记者，她的爱好是文学。",
+              "reference": "Моя дружина — журналістка, а її хобі — література.",
+              "rubric": [
+                {
+                  "en": "我妻子",
+                  "ideal": "моя дружина",
+                  "wrong": [
+                    "мій дружина"
+                  ],
+                  "note": "дружина 是阴性"
+                },
+                {
+                  "en": "记者（女）",
+                  "ideal": "журналістка",
+                  "wrong": [
+                    "журналіст а",
+                    "журналіст її",
+                    "журналістку",
+                    "журналіст"
+                  ],
+                  "note": "说女性用 журналістка"
+                },
+                {
+                  "en": "她的爱好",
+                  "ideal": "її хобі",
+                  "wrong": [
+                    "його хобі"
+                  ],
+                  "note": "її 看主人，不看 хобі 的性"
+                },
+                {
+                  "en": "文学",
+                  "ideal": "література",
+                  "wrong": [
+                    "літературу"
+                  ],
+                  "note": "「是什么」用主格"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "E 回炉：复数和宾格",
+          "instruction": "写出括号里名词的正确形式。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> ____. (<span class=\"uk-word\" data-def=\"体育场\">стадіон</span>, 体育场)",
+              "answer": "стадіони",
+              "explanation": "2 后面用复数，硬辅音加 <code>-и</code>：<span class=\"uk-word\" data-def=\"体育场（复数）\">стадіони</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">Читаю</span> ____. (сторінка, 页，一页)",
+              "answer": "сторінку",
+              "explanation": "阴性做宾语，<code>-а</code> 变 <code>-у</code>：<span class=\"uk-word\" data-def=\"页（宾格）\">сторінку</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）看见\">Бачу</span> ____. (<span class=\"uk-word\" data-def=\"马\">кінь</span>, 马，一匹)",
+              "answer": "коня",
+              "explanation": "马是动物，宾格 <code>-ь</code> 变 <code>-я</code>，词干的 <code>і</code> 变 <code>о</code>：<span class=\"uk-word\" data-def=\"马（宾格）\">коня</span>。",
+              "hints": [
+                "动物做宾语，词尾要变",
+                "词干里的元音也会变，和 кіт 一样"
+              ]
             }
           ]
         }
       ]
     },
-
     {
       "type": "summary",
-      "heading": "4. 今日小结",
-      "html": "<p><strong>今天的核心收获：</strong></p><ol><li><strong>主格 = 字典原形</strong>，无论单数还是复数。Це / 名词 + тут / 主语 — 名词 / 动词主语 — 这 4 个位置统统用主格。</li><li><strong>复数指示代词 ці</strong>（这些）和 <strong>ті</strong>（那些）不区分性别，覆盖三性所有名词的复数。</li><li><strong>提问词 хто? / що? 单复数同形</strong>。回答的名词按语境选单数或复数主格。</li><li><strong>识别陷阱</strong>：Це 是「这是」（句首独立），不是「这个」；「主语 — 名词」结构两端都是主格，破折号代替了被省略的「是」。</li></ol><p><strong>下节预告：</strong>明天我们做<strong>宾格综合（无生命）</strong> —— 把第3周学过的「无生命阳性 = 主格」「阴性 а→у / я→ю / ь 不变」「中性 = 主格」三类规则混合训练。最难的「有生命阳性 + 飘忽元音」放到第6天专题攻克。</p>"
+      "heading": "小结",
+      "points": [
+        "介绍人的句子里，名词都用主格：<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span>…，<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span>…，<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">Мій</span> <span class=\"uk-word\" data-def=\"爸爸\">тато</span> — …，у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є…。",
+        "主语是复数，职业也用复数：<span class=\"uk-word\" data-def=\"我们的（配复数名词）\">Наші</span> <span class=\"uk-word\" data-def=\"客人（复数）\">гості</span> — <span class=\"uk-word\" data-def=\"记者（男，复数）\">журналісти</span>.",
+        "问「是不是」用 <span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> 开头，语序不动。",
+        "两个名词之间写破折号，代词后面不写。"
+      ],
+      "next": "第 4 周第 5 天，吃喝与购物：点菜、买衣服，把宾格用起来，再学 <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span>（关于）。"
     }
   ]
 }

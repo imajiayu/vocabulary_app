@@ -1,276 +1,613 @@
 {
-  "title": "第2周 第6天 — 不规则复数名词 + 复数综合练习",
-  "objective": "<strong>学习目标：</strong>掌握乌克兰语中不规则复数名词的变化规则，重点学习幼崽名词的 -ата/-ята 复数模式，以及完全不规则的常用名词（дитина→діти, людина→люди 等）。通过综合练习巩固第2周所有复数知识。",
+  "title": "第2周 第6天 — 中性复数和不规则复数",
+  "objective": "会说「两扇窗、几个苹果、这些人、孩子们、几只小猫」，见到 <span class=\"uk-word\" data-def=\"窗户（复数）\">вікна</span> 这种词不会当成阴性单数。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "回顾：三种性别的复数规则",
+      "heading": "先回忆",
       "blocks": [
         {
           "type": "p",
-          "html": "过去四天我们系统学习了阳性、阴性、中性名词的复数变化。来一个总表快速回顾："
+          "html": "中性词的样子：<code>-о</code>、<code>-е</code>（<span class=\"uk-word\" data-def=\"窗户\">вікно</span>、<span class=\"uk-word\" data-def=\"海\">море</span>），<code>-ння</code>（<span class=\"uk-word\" data-def=\"问题\">питання</span>），动物幼崽（<span class=\"uk-word\" data-def=\"小猫\">кошеня</span>），还有不变形的外来词（<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>、<span class=\"uk-word\" data-def=\"照片\">фото</span>）。复数正好按这几类分。"
         },
         {
-          "type": "grammar-box",
-          "html": "<h3>复数规则总览</h3><table><thead><tr><th>性别</th><th>单数词尾</th><th>复数变化</th><th>例子</th></tr></thead><tbody><tr><td rowspan=\"4\">阳性</td><td>辅音</td><td>+ <strong>и</strong></td><td><span class=\"uk-word\" data-def=\"桌子\">стіл</span> → <span class=\"uk-word\">столи</span></td></tr><tr><td>-ь</td><td>-ь → <strong>і</strong></td><td><span class=\"uk-word\" data-def=\"学生\">учень</span> → <span class=\"uk-word\">учні</span></td></tr><tr><td>-ж/-ч/-ш/-щ</td><td>+ <strong>і</strong></td><td><span class=\"uk-word\" data-def=\"刀\">ніж</span> → <span class=\"uk-word\">ножі</span></td></tr><tr><td>飘忽元音</td><td>元音脱落 + <strong>и</strong></td><td><span class=\"uk-word\" data-def=\"家\">дім</span> → <span class=\"uk-word\">доми</span></td></tr><tr><td rowspan=\"4\">阴性</td><td>-а</td><td>-а → <strong>и</strong></td><td><span class=\"uk-word\" data-def=\"盘子\">тарілка</span> → <span class=\"uk-word\">тарілки</span></td></tr><tr><td>-я</td><td>-я → <strong>і</strong></td><td><span class=\"uk-word\" data-def=\"裙子\">сукня</span> → <span class=\"uk-word\">сукні</span></td></tr><tr><td>-ь</td><td>-ь → <strong>і</strong></td><td><span class=\"uk-word\" data-def=\"夜晚\">ніч</span> → <span class=\"uk-word\">ночі</span></td></tr><tr><td>-ість</td><td>-ість → <strong>ості</strong></td><td><span class=\"uk-word\" data-def=\"喜悦\">радість</span> → <span class=\"uk-word\">радості</span></td></tr><tr><td rowspan=\"4\">中性</td><td>-о</td><td>-о → <strong>а</strong></td><td><span class=\"uk-word\" data-def=\"扶手椅\">крісло</span> → <span class=\"uk-word\">крісла</span></td></tr><tr><td>-е</td><td>-е → <strong>я</strong></td><td><span class=\"uk-word\" data-def=\"田野\">поле</span> → <span class=\"uk-word\">поля</span></td></tr><tr><td>-ння/-ття</td><td>不变</td><td><span class=\"uk-word\">запитання</span> → <span class=\"uk-word\">запитання</span></td></tr><tr><td>外来词</td><td>不变</td><td><span class=\"uk-word\" data-def=\"大衣\">пальто</span> → <span class=\"uk-word\" data-def=\"大衣\">пальто</span></td></tr></tbody></table>"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>复习口诀：</strong><br>阳性加 <strong>и/і</strong>，阴性 а→и / я→і，<br>中性 о→а / е→я，ння/ття 和外来词不变！"
+          "type": "p",
+          "html": "数字「二」：中性和阳性一样用 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span>。"
         }
       ]
     },
     {
       "type": "grammar",
-      "heading": "1. 语法讲解：不规则复数名词",
+      "heading": "今天的规则",
       "blocks": [
         {
+          "type": "h3",
+          "text": "一、按规则变的"
+        },
+        {
+          "type": "grammar-box",
+          "html": "<code>-о</code> 换成 <code>-а</code>，<code>-е</code> 换成 <code>-я</code>。<code>-ння</code>、<code>-ття</code> 和不变形的外来词，复数和单数写法一样。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "单数结尾",
+            "复数",
+            "例子"
+          ],
+          "rows": [
+            [
+              "<code>-о</code>",
+              "<code>-а</code>",
+              "<span class=\"uk-word\" data-def=\"窗户\">вікно</span> → <span class=\"uk-word\" data-def=\"窗户（复数）\">вікна</span><br><span class=\"uk-word\" data-def=\"镜子\">дзеркало</span> → <span class=\"uk-word\" data-def=\"镜子（复数）\">дзеркала</span><br><span class=\"uk-word\" data-def=\"村庄\">село</span> → <span class=\"uk-word\" data-def=\"村庄（复数）\">села</span><br><span class=\"uk-word\" data-def=\"耳朵\">вухо</span> → <span class=\"uk-word\" data-def=\"耳朵（复数）\">вуха</span>"
+            ],
+            [
+              "<code>-е</code>",
+              "<code>-я</code>",
+              "<span class=\"uk-word\" data-def=\"海\">море</span> → <span class=\"uk-word\" data-def=\"海（复数）\">моря</span><br><span class=\"uk-word\" data-def=\"地方；座位\">місце</span> → <span class=\"uk-word\" data-def=\"地方；座位（复数）\">місця</span><br><span class=\"uk-word\" data-def=\"鸡蛋\">яйце</span> → <span class=\"uk-word\" data-def=\"鸡蛋（复数）\">яйця</span>"
+            ],
+            [
+              "<code>-ще</code>",
+              "<code>-ща</code>",
+              "<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span> → <span class=\"uk-word\" data-def=\"姓氏（复数）\">прізвища</span>"
+            ],
+            [
+              "<code>-ння</code>，<code>-ття</code>",
+              "不变",
+              "<span class=\"uk-word\" data-def=\"任务；作业\">завдання</span> → <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span><br><span class=\"uk-word\" data-def=\"问题\">питання</span> → <span class=\"uk-word\" data-def=\"问题\">питання</span>"
+            ],
+            [
+              "外来词",
+              "不变",
+              "<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span> → <span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span><br><span class=\"uk-word\" data-def=\"菜单\">меню</span> → <span class=\"uk-word\" data-def=\"菜单\">меню</span><br><span class=\"uk-word\" data-def=\"照片\">фото</span> → <span class=\"uk-word\" data-def=\"照片\">фото</span>"
+            ]
+          ]
+        },
+        {
           "type": "p",
-          "html": "大部分乌克兰语名词都遵循上面的规则变复数，但有少数常用名词的复数形式是<strong>不规则的</strong>，需要单独记忆。今天我们按类型逐一学习。"
-        },
-        {
-          "type": "grammar-box",
-          "html": "<h3>A. 完全不规则（词干大变）</h3><p>这些名词的复数形式与单数差别很大，只能死记硬背：</p><table><thead><tr><th>单数</th><th>中文</th><th>复数</th><th>变化说明</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"孩子\">дитина</span></td><td>孩子</td><td><span class=\"uk-word\">діти</span></td><td>完全变干，词根大变</td></tr><tr><td><span class=\"uk-word\" data-def=\"人\">людина</span></td><td>人</td><td><span class=\"uk-word\">люди</span></td><td>完全变干，词根大变</td></tr><tr><td><span class=\"uk-word\" data-def=\"名字\">ім'я</span></td><td>名字</td><td><span class=\"uk-word\">імена</span></td><td>加 -ена</td></tr><tr><td><span class=\"uk-word\" data-def=\"眼睛\">око</span></td><td>眼睛</td><td><span class=\"uk-word\">очі</span></td><td>词干变化 к→ч，词尾变 і</td></tr><tr><td><span class=\"uk-word\" data-def=\"耳朵\">вухо</span></td><td>耳朵</td><td><span class=\"uk-word\">вуха</span></td><td>看似规则（-о→-а），但归为特殊记忆</td></tr></tbody></table>"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>记忆技巧：</strong><br><span class=\"uk-word\" data-def=\"孩子\">дитина</span>（孩子）→ <span class=\"uk-word\">діти</span>（孩子们）—— 想象一群 <strong>di-ti</strong>（弟弟）在玩耍<br><span class=\"uk-word\" data-def=\"人\">людина</span>（人）→ <span class=\"uk-word\">люди</span>（人们）—— 很像英文 \"people\"，单复数也是不同词<br><span class=\"uk-word\" data-def=\"眼睛\">око</span>（眼睛）→ <span class=\"uk-word\">очі</span>（眼睛们）—— к 变成了 ч，就像眼睛「眨」了一下变了样"
-        },
-        {
-          "type": "note",
-          "html": "<strong>注意：</strong><span class=\"uk-word\" data-def=\"孩子\">дитина</span> 和 <span class=\"uk-word\" data-def=\"人\">людина</span> 是第1周已学的词汇，但当时我们只学了它们的单数形式和性别（都是阴性 -а 结尾）。今天我们补充它们的不规则复数。<span class=\"uk-word\" data-def=\"名字\">ім'я</span> 也是第1周学过的（中性特殊词 -м'я 类）。"
-        },
-        {
-          "type": "grammar-box",
-          "html": "<h3>B. 幼崽名词（-а/-я → -ата/-ята）</h3><p>这是乌克兰语的一大特色！<strong>所有动物幼崽</strong>的名词，单数以 <strong>-а</strong> 或 <strong>-я</strong> 结尾，复数统一变为 <strong>-ата</strong> 或 <strong>-ята</strong>。</p><p><strong>变化规则：</strong></p><ul><li>单数以 <strong>-а</strong> 结尾 → 复数去掉 -а，加 <strong>-ата</strong></li><li>单数以 <strong>-я</strong> 结尾 → 复数去掉 -я，加 <strong>-ята</strong></li></ul><table><thead><tr><th>单数</th><th>中文</th><th>复数</th><th>规律</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"小鸡\">курча</span></td><td>小鸡</td><td><span class=\"uk-word\">курчата</span></td><td>-а → -ата</td></tr><tr><td><span class=\"uk-word\" data-def=\"小马\">лоша</span></td><td>小马驹</td><td><span class=\"uk-word\">лошата</span></td><td>-а → -ата</td></tr><tr><td><span class=\"uk-word\" data-def=\"小牛\">теля</span></td><td>小牛</td><td><span class=\"uk-word\">телята</span></td><td>-я → -ята</td></tr><tr><td><span class=\"uk-word\">щеня</span></td><td>小狗</td><td><span class=\"uk-word\">щенята</span></td><td>-я → -ята</td></tr><tr><td><span class=\"uk-word\" data-def=\"小猫\">кошеня</span></td><td>小猫</td><td><span class=\"uk-word\">кошенята</span></td><td>-я → -ята</td></tr><tr><td><span class=\"uk-word\" data-def=\"小山羊\">козеня</span></td><td>小山羊</td><td><span class=\"uk-word\">козенята</span></td><td>-я → -ята</td></tr><tr><td><span class=\"uk-word\" data-def=\"小猪\">порося</span></td><td>小猪</td><td><span class=\"uk-word\">поросята</span></td><td>-я → -ята</td></tr><tr><td><span class=\"uk-word\" data-def=\"小鸭\">каченя</span></td><td>小鸭</td><td><span class=\"uk-word\">каченята</span></td><td>-я → -ята</td></tr><tr><td><span class=\"uk-word\" data-def=\"婴儿\">маля</span></td><td>宝宝/幼仔</td><td><span class=\"uk-word\">малята</span></td><td>-я → -ята</td></tr></tbody></table>"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>记忆技巧：</strong>看到动物幼崽，就想到 <strong>-ата/-ята</strong>！<br>可以这样记：幼崽们总是成群结队（-ата/-ята 听起来就像一群小动物叽叽喳喳的声音）。<br><br><strong>快速判断法：</strong>如果一个词指的是「小XX」（小鸡、小猫、小狗……），它的复数几乎一定是 -ата/-ята。"
+          "html": "写法一样的词，靠前面的词看出是一个还是几个：<span class=\"uk-word\" data-def=\"这；这是\">це</span> <span class=\"uk-word\" data-def=\"问题\">питання</span> 是一个问题，<span class=\"uk-word\" data-def=\"这些\">ці</span> <span class=\"uk-word\" data-def=\"问题\">питання</span> 是几个问题。"
         },
         {
           "type": "error-warn",
-          "html": "<strong>易错提醒：</strong><br>幼崽名词虽然单数以 -а/-я 结尾（看起来像阴性），但它们实际上是<strong>中性</strong>名词！<br>例如：<span class=\"uk-word\" data-def=\"小牛\">теля</span>（小牛）是<strong>中性</strong>，不是阴性。<br>代词用 <span class=\"uk-word\">воно</span>，不用 <span class=\"uk-word\">вона</span>！<br>记住：幼崽名词 = 中性 + 不规则复数 -ата/-ята"
+          "html": "<code>-а</code> 结尾的不一定是阴性单数。<span class=\"uk-word\" data-def=\"窗户（复数）\">вікна</span>、<span class=\"uk-word\" data-def=\"城市（复数）\">міста</span>、<span class=\"uk-word\" data-def=\"苹果（复数）\">яблука</span> 是中性复数，所以「两个苹果」是 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"苹果（复数）\">яблука</span>，不是 <s>дві яблука</s>；「这些窗户」是 <span class=\"uk-word\" data-def=\"这些\">ці</span> <span class=\"uk-word\" data-def=\"窗户（复数）\">вікна</span>，不是 <s>ця вікна</s>。"
+        },
+        {
+          "type": "h3",
+          "text": "二、不按规则来的"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "单数",
+            "复数",
+            "中文"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"名字\">ім'я</span>",
+              "<span class=\"uk-word\" data-def=\"名字（复数）\">імена</span>",
+              "名字"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"眼睛\">око</span>",
+              "<span class=\"uk-word\" data-def=\"眼睛（复数）\">очі</span>",
+              "眼睛"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"肩膀\">плече</span>",
+              "<span class=\"uk-word\" data-def=\"肩膀（复数）\">плечі</span>",
+              "肩膀"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"孩子\">дитина</span>",
+              "<span class=\"uk-word\" data-def=\"孩子们\">діти</span>",
+              "孩子"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"人\">людина</span>",
+              "<span class=\"uk-word\" data-def=\"人们\">люди</span>",
+              "人"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"姑娘\">дівчина</span>",
+              "<span class=\"uk-word\" data-def=\"姑娘们\">дівчата</span>",
+              "姑娘"
+            ]
+          ]
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"姑娘\">дівчина</span> 和 <span class=\"uk-word\" data-def=\"人\">людина</span> 跟在数字二、三、四后面时，反而按规则变：<span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"姑娘（数词 2–4 后的复数）\">дівчини</span>（两个姑娘）、<span class=\"uk-word\" data-def=\"三\">три</span> <span class=\"uk-word\" data-def=\"人（数词 2–4 后的复数）\">людини</span>（三个人）。不带数字时说 <span class=\"uk-word\" data-def=\"姑娘们\">дівчата</span>、<span class=\"uk-word\" data-def=\"人们\">люди</span>；<span class=\"uk-word\" data-def=\"这些\">ці</span> <span class=\"uk-word\" data-def=\"姑娘（数词 2–4 后的复数）\">дівчини</span> 不算错，只是少用。"
+        },
+        {
+          "type": "h3",
+          "text": "三、动物幼崽"
         },
         {
           "type": "grammar-box",
-          "html": "<h3>C. 辅音交替（前几天已学）</h3><p>这些词在变复数时，词干末尾的辅音会发生变化。我们在前几天已经见过：</p><table><thead><tr><th>单数</th><th>中文</th><th>复数</th><th>辅音变化</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"朋友\">друг</span></td><td>朋友</td><td><span class=\"uk-word\">друзі</span></td><td>г → з</td></tr><tr><td><span class=\"uk-word\" data-def=\"刀\">ніж</span></td><td>刀</td><td><span class=\"uk-word\">ножі</span></td><td>і → о（飘忽元音）+ 加 і</td></tr><tr><td><span class=\"uk-word\" data-def=\"年\">рік</span></td><td>年</td><td><span class=\"uk-word\">роки</span></td><td>і → о（飘忽元音）</td></tr></tbody></table>"
+          "html": "幼崽的复数以 <code>-ята</code> 结尾；<code>ч</code> 后面写 <code>-ата</code>。"
         },
         {
-          "type": "grammar-box",
-          "html": "<h3>D. 少数无复数或复数罕用的名词</h3><p>有些名词通常只以单数形式使用，没有复数或复数极少见：</p><ul><li><span class=\"uk-word\" data-def=\"牛奶\">молоко</span>（牛奶）— 不可数，没有复数</li><li><span class=\"uk-word\" data-def=\"啤酒\">пиво</span>（啤酒）— 可说 <span class=\"uk-word\">пива</span>（复数），但罕用</li><li><span class=\"uk-word\" data-def=\"头发\">волосся</span>（头发）— 集合名词，本身就表示复数概念</li><li><span class=\"uk-word\">листя</span>（树叶）— 集合名词，本身就表示复数概念</li></ul>"
+          "type": "table",
+          "headers": [
+            "单数",
+            "复数",
+            "中文"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"小猫\">кошеня</span>",
+              "<span class=\"uk-word\" data-def=\"小猫（复数）\">кошенята</span>",
+              "小猫"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"小狗\">цуценя</span>",
+              "<span class=\"uk-word\" data-def=\"小狗（复数）\">цуценята</span>",
+              "小狗"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"小牛\">теля</span>",
+              "<span class=\"uk-word\" data-def=\"小牛（复数）\">телята</span>",
+              "小牛"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"小鸡\">курча</span>",
+              "<span class=\"uk-word\" data-def=\"小鸡（复数）\">курчата</span>",
+              "小鸡"
+            ]
+          ]
         },
         {
-          "type": "grammar-box",
-          "html": "<h3>E. 其他需要注意的复数形式</h3><table><thead><tr><th>单数</th><th>中文</th><th>复数</th><th>说明</th></tr></thead><tbody><tr><td><span class=\"uk-word\" data-def=\"羽毛\">перо</span></td><td>羽毛</td><td><span class=\"uk-word\">пера</span></td><td>按中性 -о→-а 规则（也有 <span class=\"uk-word\">пір'я</span> 的集合形式）</td></tr><tr><td><span class=\"uk-word\" data-def=\"肩膀\">плече</span></td><td>肩膀</td><td><span class=\"uk-word\">плечі</span></td><td>-е → -і（特殊变化）</td></tr><tr><td><span class=\"uk-word\" data-def=\"膝盖\">коліно</span></td><td>膝盖</td><td><span class=\"uk-word\">коліна</span></td><td>按中性 -о→-а 规则</td></tr></tbody></table>"
+          "type": "h3",
+          "text": "四、只有复数的"
         },
         {
-          "type": "tip",
-          "html": "<strong>-м'я 类词的复数模式：</strong><br><span class=\"uk-word\" data-def=\"名字\">ім'я</span> → <span class=\"uk-word\">імена</span><br>规律：去掉 -'я，加 -ена。"
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"钱\">гроші</span>、<span class=\"uk-word\" data-def=\"眼镜\">окуляри</span>、<span class=\"uk-word\" data-def=\"国际象棋\">шахи</span> 没有单数，一副眼镜也用 <span class=\"uk-word\" data-def=\"这些\">ці</span>、<span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>、<span class=\"uk-word\" data-def=\"他们；它们\">вони</span>。"
+        },
+        {
+          "type": "note",
+          "html": "不少中性词变复数时重音会换位置：<code>вікно́ → ві́кна</code>，<code>число́ → чи́сла</code>，<code>село́ → се́ла</code>，<code>яйце́ → я́йця</code>；<code>о́зеро → озе́ра</code>，<code>ко́лесо → коле́са</code>，<code>сло́во → слова́</code>，<code>мі́сто → міста́</code>。数字二到四后面，重音一般还在单数的位置：<code>два вікна́</code>，<code>два сло́ва</code>。"
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "heading": "例句",
+      "groups": [
+        {
+          "heading": "家里",
+          "items": [
+            {
+              "text": "Тут два вікна, два крісла й дзеркало.",
+              "translation": "这儿有两扇窗、两把扶手椅和一面镜子。"
+            },
+            {
+              "text": "Ось яйця, а де яблука?",
+              "translation": "鸡蛋在这儿，苹果呢？"
+            },
+            {
+              "text": "Ці місця наші? — Ні, не наші.",
+              "translation": "这些座位是我们的吗？——不，不是我们的。"
+            },
+            {
+              "text": "Тут три фото. Це моя сім'я.",
+              "translation": "这儿有三张照片，是我的家人。"
+            }
+          ]
+        },
+        {
+          "heading": "人和动物",
+          "items": [
+            {
+              "text": "Ці люди — наші сусіди.",
+              "translation": "这些人是我们的邻居。"
+            },
+            {
+              "text": "Де твої діти? — Ось вони.",
+              "translation": "你的孩子们呢？——在这儿。"
+            },
+            {
+              "text": "Хто ці дівчата? — Це мої подруги.",
+              "translation": "这些姑娘是谁？——是我的朋友。"
+            },
+            {
+              "text": "Це кошенята, а це цуценята.",
+              "translation": "这是小猫，这是小狗。"
+            },
+            {
+              "text": "Там телята й курчата.",
+              "translation": "那边有小牛和小鸡。"
+            }
+          ]
+        },
+        {
+          "heading": "学习和出门",
+          "items": [
+            {
+              "text": "Ці завдання мої, а ці — твої.",
+              "translation": "这些作业是我的，这些是你的。"
+            },
+            {
+              "text": "Тут імена, а тут прізвища.",
+              "translation": "这里写名字，这里写姓。"
+            },
+            {
+              "text": "Тут два кафе й кіно.",
+              "translation": "这儿有两家咖啡馆和一家电影院。"
+            },
+            {
+              "text": "Ці міста й села — моя країна.",
+              "translation": "这些城市和村庄就是我的国家。"
+            }
+          ]
         }
       ]
     },
     {
       "type": "exercises",
-      "heading": "2. 练习题",
-      "blocks": [
-        { "type": "p", "html": "下面共有 <strong>28 道题</strong>，分为 5 组不同题型。加油！" }
-      ],
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习A：幼崽名词复数（8题）",
-          "instruction": "选出每个幼崽名词的正确复数形式。",
+          "title": "A 认一认",
+          "instruction": "选出正确的形式。",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"小牛\">теля</span>（小牛）的复数是？",
-              "options": ["<span class=\"uk-word\">телі</span>", "<span class=\"uk-word\">телята</span>", "<span class=\"uk-word\">теляна</span>"],
-              "answer": "телята",
-              "explanation": "теля（小牛）以 -я 结尾 → 复数 -ята → телята"
+              "prompt": "<span class=\"uk-word\" data-def=\"镜子\">дзеркало</span> 的复数是？",
+              "options": [
+                "дзеркали",
+                "дзеркалі",
+                "дзеркала"
+              ],
+              "answer": "дзеркала",
+              "explanation": "<code>-о</code> 换成 <code>-а</code>。<code>-и</code> 是阳性和阴性的词尾，中性不用。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"小猫\">кошеня</span>（小猫）的复数是？",
-              "options": ["<span class=\"uk-word\">кошенята</span>", "<span class=\"uk-word\">кошені</span>", "<span class=\"uk-word\">кошеняти</span>"],
-              "answer": "кошенята",
-              "explanation": "кошеня（小猫）以 -я 结尾 → 复数 -ята → кошенята"
+              "prompt": "<span class=\"uk-word\" data-def=\"田野\">поле</span> 的复数是？",
+              "options": [
+                "поля",
+                "пола",
+                "поли"
+              ],
+              "answer": "поля",
+              "explanation": "<code>-е</code> 换成 <code>-я</code>：<span class=\"uk-word\" data-def=\"田野\">поле</span> → <span class=\"uk-word\" data-def=\"田野（复数）\">поля</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"小山羊\">козеня</span>（小山羊）的复数是？",
-              "options": ["<span class=\"uk-word\">козені</span>", "<span class=\"uk-word\">козеняти</span>", "<span class=\"uk-word\">козенята</span>"],
-              "answer": "козенята",
-              "explanation": "козеня（小山羊）以 -я 结尾 → 复数 -ята → козенята"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"小猪\">порося</span>（小猪）的复数是？",
-              "options": ["<span class=\"uk-word\">поросята</span>", "<span class=\"uk-word\">поросі</span>", "<span class=\"uk-word\">поросяти</span>"],
-              "answer": "поросята",
-              "explanation": "порося（小猪）以 -я 结尾 → 复数 -ята → поросята"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"小鸡\">курча</span>（小鸡）的复数是？",
-              "options": ["<span class=\"uk-word\">курчі</span>", "<span class=\"uk-word\">курчати</span>", "<span class=\"uk-word\">курчата</span>"],
+              "prompt": "<span class=\"uk-word\" data-def=\"小鸡\">курча</span> 的复数是？",
+              "options": [
+                "курчи",
+                "курчата",
+                "курчята"
+              ],
               "answer": "курчата",
-              "explanation": "курча（小鸡）以 -а 结尾 → 复数 -ата → курчата"
+              "explanation": "幼崽的复数以 <code>-ата / -ята</code> 结尾。<code>ч</code> 后面写 <code>а</code>，不写 <code>я</code>。",
+              "hints": [
+                "ч 后面写 а 还是 я？"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"小马\">лоша</span>（小马驹）的复数是？",
-              "options": ["<span class=\"uk-word\">лоші</span>", "<span class=\"uk-word\">лошата</span>", "<span class=\"uk-word\">лошаті</span>"],
-              "answer": "лошата",
-              "explanation": "лоша（小马驹）以 -а 结尾 → 复数 -ата → лошата"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"小鸭\">каченя</span>（小鸭）的复数是？",
-              "options": ["<span class=\"uk-word\">качені</span>", "<span class=\"uk-word\">каченята</span>", "<span class=\"uk-word\">каченяти</span>"],
-              "answer": "каченята",
-              "explanation": "каченя（小鸭）以 -я 结尾 → 复数 -ята → каченята"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"婴儿\">маля</span>（宝宝/幼仔）的复数是？",
-              "options": ["<span class=\"uk-word\">малі</span>", "<span class=\"uk-word\">маляти</span>", "<span class=\"uk-word\">малята</span>"],
-              "answer": "малята",
-              "explanation": "маля（宝宝）以 -я 结尾 → 复数 -ята → малята"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习B：不规则复数选择（5题）",
-          "instruction": "选出以下不规则名词的正确复数形式。",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"孩子\">дитина</span>（孩子）的复数是？",
-              "options": ["<span class=\"uk-word\">дитини</span>", "<span class=\"uk-word\">діти</span>", "<span class=\"uk-word\">дитята</span>"],
-              "answer": "діти",
-              "explanation": "дитина（孩子）→ діти，完全不规则变化"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"人\">людина</span>（人）的复数是？",
-              "options": ["<span class=\"uk-word\">людини</span>", "<span class=\"uk-word\">людіна</span>", "<span class=\"uk-word\">люди</span>"],
-              "answer": "люди",
-              "explanation": "людина（人）→ люди，完全不规则变化"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"名字\">ім'я</span>（名字）的复数是？",
-              "options": ["<span class=\"uk-word\">ім'ї</span>", "<span class=\"uk-word\">імена</span>", "<span class=\"uk-word\" data-def=\"名字\">ім'я</span>"],
-              "answer": "імена",
-              "explanation": "ім'я（名字）→ імена，-м'я 类加 -ена"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"眼睛\">око</span>（眼睛）的复数是？",
-              "options": ["<span class=\"uk-word\">ока</span>", "<span class=\"uk-word\">окі</span>", "<span class=\"uk-word\">очі</span>"],
+              "prompt": "<span class=\"uk-word\" data-def=\"眼睛\">око</span> 的复数是？",
+              "options": [
+                "ока",
+                "оки",
+                "очі"
+              ],
               "answer": "очі",
-              "explanation": "око（眼睛）→ очі，к→ч 不规则变化"
+              "explanation": "不按规则：<span class=\"uk-word\" data-def=\"眼睛\">око</span> → <span class=\"uk-word\" data-def=\"眼睛（复数）\">очі</span>，<code>к</code> 变成 <code>ч</code>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"耳朵\">вухо</span>（耳朵）的复数是？",
-              "options": ["<span class=\"uk-word\">вухі</span>", "<span class=\"uk-word\">вуха</span>", "<span class=\"uk-word\">вухата</span>"],
-              "answer": "вуха",
-              "explanation": "вухо（耳朵）→ вуха，-о→-а"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习C：规则复数 vs 不规则复数（5题）",
-          "instruction": "判断以下名词的复数变化是「规则的」还是「不规则的」。",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"孩子\">дитина</span>（孩子）→ <span class=\"uk-word\">діти</span>",
-              "options": ["规则", "不规则"],
-              "answer": "不规则",
-              "explanation": "дитина → діти，完全不规则，词干大变"
+              "prompt": "哪个词的单数和复数写法一样？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>",
+                "<span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>",
+                "<span class=\"uk-word\" data-def=\"苹果\">яблуко</span>",
+                "<span class=\"uk-word\" data-def=\"鸡蛋\">яйце</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>",
+              "explanation": "<code>-ння</code> 结尾的词复数不变。其他三个是 <span class=\"uk-word\" data-def=\"姓氏（复数）\">прізвища</span>、<span class=\"uk-word\" data-def=\"苹果（复数）\">яблука</span>、<span class=\"uk-word\" data-def=\"鸡蛋（复数）\">яйця</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"扶手椅\">крісло</span>（扶手椅）→ <span class=\"uk-word\">крісла</span>",
-              "options": ["规则", "不规则"],
-              "answer": "规则",
-              "explanation": "крісло → крісла，按中性 -о→-а 的标准规则"
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> ____ <span class=\"uk-word\" data-def=\"城市（复数）\">міста</span>? (这些城市)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这些\">ці</span>",
+                "<span class=\"uk-word\" data-def=\"这个（配阴性名词）\">ця</span>",
+                "<span class=\"uk-word\" data-def=\"这；这是\">це</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这些\">ці</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"城市（复数）\">міста</span> 是 <span class=\"uk-word\" data-def=\"城市\">місто</span> 的复数，用 <span class=\"uk-word\" data-def=\"这些\">ці</span>。别因为它以 <code>-а</code> 结尾就当成阴性单数。",
+              "hints": [
+                "先想它的单数是什么"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"眼睛\">око</span>（眼睛）→ <span class=\"uk-word\">очі</span>",
-              "options": ["规则", "不规则"],
-              "answer": "不规则",
-              "explanation": "око → очі，к→ч 辅音交替，不规则"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"盘子\">тарілка</span>（盘子）→ <span class=\"uk-word\">тарілки</span>",
-              "options": ["规则", "不规则"],
-              "answer": "规则",
-              "explanation": "тарілка → тарілки，按阴性 -а→-и 的标准规则"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">щеня</span>（小狗）→ <span class=\"uk-word\">щенята</span>",
-              "options": ["规则", "不规则"],
-              "answer": "不规则",
-              "explanation": "щеня → щенята，幼崽名词的特殊 -ята 复数"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习D：看复数选单数（5题）",
-          "instruction": "给出复数形式，选出对应的单数。",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\">люди</span>（人们）的单数是？",
-              "options": ["<span class=\"uk-word\" data-def=\"人\">людина</span>", "<span class=\"uk-word\" data-def=\"孩子\">дитина</span>", "<span class=\"uk-word\">люд</span>"],
-              "answer": "людина",
-              "explanation": "люди（人们）的单数是 людина（人）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">телята</span>（小牛们）的单数是？",
-              "options": ["<span class=\"uk-word\">тел</span>", "<span class=\"uk-word\" data-def=\"小牛\">теля</span>", "<span class=\"uk-word\">телят</span>"],
-              "answer": "теля",
-              "explanation": "телята（小牛们）的单数是 теля（小牛）"
-            },
-            {
-              "prompt": "<span class=\"uk-word\">імена</span>（名字们）的单数是？",
-              "options": ["<span class=\"uk-word\" data-def=\"名字\">ім'я</span>", "<span class=\"uk-word\">імен</span>", "<span class=\"uk-word\">імена</span>"],
+              "prompt": "<span class=\"uk-word\" data-def=\"名字（复数）\">імена</span> 的单数是？",
+              "options": [
+                "ім'я",
+                "імено",
+                "імен"
+              ],
               "answer": "ім'я",
-              "explanation": "імена（名字们）的单数是 ім'я（名字）"
+              "explanation": "单数是 <span class=\"uk-word\" data-def=\"名字\">ім'я</span>，复数里多出 <code>ен</code>，撇号没了。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "B 变一变",
+          "instruction": "把括号里的词变成复数填进去。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> ____. (<span class=\"uk-word\" data-def=\"扶手椅\">крісло</span>, 扶手椅)",
+              "answer": "крісла",
+              "explanation": "<code>-о</code> 换成 <code>-а</code>。中性用 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\">курчата</span>（小鸡们）的单数是？",
-              "options": ["<span class=\"uk-word\">курч</span>", "<span class=\"uk-word\" data-def=\"小鸭\">каченя</span>", "<span class=\"uk-word\" data-def=\"小鸡\">курча</span>"],
-              "answer": "курча",
-              "explanation": "курчата（小鸡们）的单数是 курча（小鸡）"
+              "prompt": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> ____ <span class=\"uk-word\" data-def=\"你的（配复数名词）\">твої</span>? (<span class=\"uk-word\" data-def=\"地方；座位\">місце</span>, 座位)",
+              "answer": "місця",
+              "explanation": "<code>-е</code> 换成 <code>-я</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"四\">чотири</span> ____. (<span class=\"uk-word\" data-def=\"轮子\">колесо</span>, 轮子)",
+              "answer": "колеса",
+              "explanation": "<span class=\"uk-word\" data-def=\"轮子\">колесо</span> → <span class=\"uk-word\" data-def=\"轮子（复数）\">колеса</span>，<code>-о</code> 换成 <code>-а</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span> ____. (<span class=\"uk-word\" data-def=\"孩子\">дитина</span>, 孩子)",
+              "answer": "діти",
+              "explanation": "<span class=\"uk-word\" data-def=\"孩子\">дитина</span> → <span class=\"uk-word\" data-def=\"孩子们\">діти</span>，整个词都换了样子。",
+              "hints": [
+                "不按规则，词变短了"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"我的（配复数名词）\">Мої</span> ____ <span class=\"uk-word\" data-def=\"那里\">там</span>. (<span class=\"uk-word\" data-def=\"小狗\">цуценя</span>, 小狗)",
+              "answer": "цуценята",
+              "explanation": "幼崽：<code>-я</code> 换成 <code>-ята</code>。",
+              "hints": [
+                "和「小猫」的复数一样变"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"你的（配复数名词）\">твої</span> ____? (<span class=\"uk-word\" data-def=\"照片\">фото</span>, 照片)",
+              "answer": "фото",
+              "explanation": "外来词 <span class=\"uk-word\" data-def=\"照片\">фото</span> 不变形，单数复数都是它。",
+              "hints": [
+                "它和 кафе 是一类词"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> <span class=\"uk-word\" data-def=\"三\">три</span> ____. (<span class=\"uk-word\" data-def=\"数字；日期\">число</span>, 数字)",
+              "answer": "числа",
+              "explanation": "<span class=\"uk-word\" data-def=\"数字；日期\">число</span> → <span class=\"uk-word\" data-def=\"数字；日期（复数）\">числа</span>，<code>-о</code> 换成 <code>-а</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> ____. (<span class=\"uk-word\" data-def=\"肩膀\">плече</span>, 肩膀)",
+              "answer": "плечі",
+              "explanation": "不按规则：<span class=\"uk-word\" data-def=\"肩膀\">плече</span> → <span class=\"uk-word\" data-def=\"肩膀（复数）\">плечі</span>，词尾是 <code>-і</code>，不是 <code>-я</code>。",
+              "hints": [
+                "它不按 -е 的规则走，词尾和「眼睛」的复数一样"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> ____ й <span class=\"uk-word\" data-def=\"田野（复数）\">поля</span>. (<span class=\"uk-word\" data-def=\"湖\">озеро</span>, 湖)",
+              "answer": "озера",
+              "explanation": "<span class=\"uk-word\" data-def=\"湖\">озеро</span> → <span class=\"uk-word\" data-def=\"湖（复数）\">озера</span>，<code>-о</code> 换成 <code>-а</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> ____. (<span class=\"uk-word\" data-def=\"膝盖\">коліно</span>, 膝盖)",
+              "answer": "коліна",
+              "explanation": "<span class=\"uk-word\" data-def=\"膝盖\">коліно</span> → <span class=\"uk-word\" data-def=\"膝盖（复数）\">коліна</span> 按规则变，和 <span class=\"uk-word\" data-def=\"肩膀\">плече</span> → <span class=\"uk-word\" data-def=\"肩膀（复数）\">плечі</span> 不一样。",
+              "hints": [
+                "这个词按规则变"
+              ]
             }
           ]
         },
         {
           "style": "quiz",
-          "title": "练习E：全类型复数综合挑战（5题）",
-          "instruction": "这些题目混合了规则和不规则复数，测试你对所有复数形式的掌握。选出正确的复数。",
+          "title": "C 辨一辨",
+          "instruction": "拿不准时，先还原成单数。",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"肩膀\">плече</span>（肩膀）的复数是？",
-              "options": ["<span class=\"uk-word\">плеча</span>", "<span class=\"uk-word\">плечі</span>", "<span class=\"uk-word\">плечата</span>"],
-              "answer": "плечі",
-              "explanation": "плече（肩膀）→ плечі，-е→-і 特殊变化"
+              "prompt": "哪一句说错了？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"村庄（复数）\">села</span>.",
+                "<span class=\"uk-word\" data-def=\"这里\">Тут</span> <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"树（复数）\">дерева</span>.",
+                "<span class=\"uk-word\" data-def=\"这里\">Тут</span> <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"勺子（复数）\">ложки</span>.",
+                "<span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"湖（复数）\">озера</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"村庄（复数）\">села</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"村庄（复数）\">села</span> 的单数是 <span class=\"uk-word\" data-def=\"村庄\">село</span>，中性，要说 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"村庄（复数）\">села</span>。以 <code>-а</code> 结尾是因为它是复数，不是因为阴性。",
+              "hints": [
+                "一个一个还原成单数，看是什么性"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"朋友\">друг</span>（朋友）的复数是？",
-              "options": ["<span class=\"uk-word\">други</span>", "<span class=\"uk-word\">друзі</span>", "<span class=\"uk-word\">другі</span>"],
-              "answer": "друзі",
-              "explanation": "друг（朋友）→ друзі，г→з 辅音交替 + 加 і"
+              "prompt": "哪一句说的是<strong>几个</strong>问题？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"问题\">питання</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>.",
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"问题\">питання</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"问题\">питання</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"问题\">питання</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"问题\">питання</span> 单复数写法一样，靠 <span class=\"uk-word\" data-def=\"这些\">ці</span> 和 <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> 看出是几个。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"膝盖\">коліно</span>（膝盖）的复数是？",
-              "options": ["<span class=\"uk-word\">коліні</span>", "<span class=\"uk-word\">коліна</span>", "<span class=\"uk-word\">колінята</span>"],
-              "answer": "коліна",
-              "explanation": "коліно（膝盖）→ коліна，按中性 -о→-а 规则"
+              "prompt": "「这些人是老师。」怎么说？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这个（配阴性名词）\">Ця</span> <span class=\"uk-word\" data-def=\"人们\">люди</span> — <span class=\"uk-word\" data-def=\"老师（复数）\">вчителі</span>.",
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"人们\">люди</span> — <span class=\"uk-word\" data-def=\"老师（复数）\">вчителі</span>.",
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"人\">людина</span> — <span class=\"uk-word\" data-def=\"老师（复数）\">вчителі</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"人们\">люди</span> — <span class=\"uk-word\" data-def=\"老师（复数）\">вчителі</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"人\">людина</span> 的复数是 <span class=\"uk-word\" data-def=\"人们\">люди</span>，前面用 <span class=\"uk-word\" data-def=\"这些\">ці</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"男孩\">хлопчик</span>（男孩）的复数是？",
-              "options": ["<span class=\"uk-word\">хлопчата</span>", "<span class=\"uk-word\">хлопчикі</span>", "<span class=\"uk-word\">хлопчики</span>"],
-              "answer": "хлопчики",
-              "explanation": "хлопчик（男孩）→ хлопчики，按阳性辅音 + и 的标准规则"
+              "prompt": "哪一对复数都写对了？（鸡蛋，姓氏）",
+              "options": [
+                "яйця, прізвища",
+                "яйця, прізвищя",
+                "яйца, прізвища"
+              ],
+              "answer": "яйця, прізвища",
+              "explanation": "<span class=\"uk-word\" data-def=\"鸡蛋\">яйце</span> 按 <code>-е → -я</code> 变。<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span> 也以 <code>-е</code> 结尾，但 <code>щ</code> 后面写 <code>а</code>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"羽毛\">перо</span>（羽毛）的复数是？",
-              "options": ["<span class=\"uk-word\">пері</span>", "<span class=\"uk-word\">перата</span>", "<span class=\"uk-word\">пера</span>"],
-              "answer": "пера",
-              "explanation": "перо（羽毛）→ пера，按中性 -о→-а 规则"
+              "prompt": "「这副眼镜是她的。」怎么说？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这个（配阴性名词）\">Ця</span> <span class=\"uk-word\" data-def=\"眼镜\">окуляри</span> <span class=\"uk-word\" data-def=\"她的\">її</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"眼镜\">окуляри</span> <span class=\"uk-word\" data-def=\"她的\">її</span>.",
+                "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"眼镜\">окуляри</span> <span class=\"uk-word\" data-def=\"她的\">її</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"眼镜\">окуляри</span> <span class=\"uk-word\" data-def=\"她的\">її</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"眼镜\">окуляри</span> 只有复数，一副也用 <span class=\"uk-word\" data-def=\"这些\">ці</span>。"
+            }
+          ]
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "这儿有两扇窗和两面墙。",
+              "reference": "Тут два вікна й дві стіни.",
+              "rubric": [
+                {
+                  "en": "两扇窗",
+                  "ideal": "два вікна",
+                  "wrong": [
+                    "дві вікна",
+                    "два вікно",
+                    "два вікни"
+                  ],
+                  "note": "вікно 是中性，用 два"
+                },
+                {
+                  "en": "两面墙",
+                  "ideal": "дві стіни",
+                  "wrong": [
+                    "два стіни",
+                    "дві стіна",
+                    "дві стіні"
+                  ],
+                  "note": "стіна 是阴性，用 дві"
+                }
+              ]
+            },
+            {
+              "source": "这些姑娘是我的同事。",
+              "reference": "Ці дівчата — мої колеги.",
+              "rubric": [
+                {
+                  "en": "这些姑娘",
+                  "ideal": "ці дівчата",
+                  "accept": [
+                    "ці дівчини"
+                  ],
+                  "wrong": [
+                    "це дівчата",
+                    "ці дівчина",
+                    "ця дівчина"
+                  ],
+                  "note": "平时说 дівчата"
+                },
+                {
+                  "en": "我的同事",
+                  "ideal": "мої колеги",
+                  "wrong": [
+                    "моя колега",
+                    "мої колега",
+                    "мої колегі"
+                  ],
+                  "note": "几个人，用复数"
+                }
+              ]
+            },
+            {
+              "source": "这些作业是你的吗？",
+              "reference": "Ці завдання твої?",
+              "rubric": [
+                {
+                  "en": "这些作业",
+                  "ideal": "ці завдання",
+                  "wrong": [
+                    "це завдання"
+                  ],
+                  "note": "завдання 不变，靠 ці 表示复数"
+                },
+                {
+                  "en": "你的",
+                  "ideal": "твої",
+                  "wrong": [
+                    "твоє",
+                    "твоя"
+                  ],
+                  "note": "复数用 твої"
+                }
+              ]
+            },
+            {
+              "source": "小牛在这儿，小猫在那儿。（都不止一只）",
+              "reference": "Телята тут, а кошенята там.",
+              "rubric": [
+                {
+                  "en": "小牛在这儿",
+                  "ideal": "телята тут",
+                  "accept": [
+                    "тут телята"
+                  ],
+                  "wrong": [
+                    "теля тут",
+                    "телі"
+                  ],
+                  "note": "幼崽的复数：теля → телята"
+                },
+                {
+                  "en": "小猫在那儿",
+                  "ideal": "кошенята там",
+                  "accept": [
+                    "там кошенята"
+                  ],
+                  "wrong": [
+                    "кошеня там",
+                    "кошені",
+                    "коти там"
+                  ],
+                  "note": "幼崽的复数：кошеня → кошенята"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "E 回炉",
+          "instruction": "前几课的内容。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> ____ <span class=\"uk-word\" data-def=\"盘子（复数）\">тарілки</span>. (两个)",
+              "answer": "дві",
+              "explanation": "<span class=\"uk-word\" data-def=\"盘子\">тарілка</span> 是阴性，用 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> ____. (<span class=\"uk-word\" data-def=\"广场\">площа</span>, 广场)",
+              "answer": "площі",
+              "explanation": "<code>щ</code> 后面写 <code>-і</code>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span> ____. (<span class=\"uk-word\" data-def=\"手指\">палець</span>, 手指)",
+              "answer": "пальці",
+              "explanation": "<code>е</code> 掉了，<code>л</code> 和 <code>ц</code> 之间补 <code>ь</code>。",
+              "hints": [
+                "л 和 ц 之间别漏了一个字母"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"三\">три</span> ____. (чоловік, 男人)",
+              "answer": "чоловіки",
+              "explanation": "加 <code>-и</code>，中间的 <code>і</code> 不变。"
             }
           ]
         }
@@ -278,8 +615,14 @@
     },
     {
       "type": "summary",
-      "heading": "3. 今日小结",
-      "html": "<h3>今日要点回顾</h3><p>今天我们学习了乌克兰语中的不规则复数名词，主要包括以下几类：</p><ol><li><strong>完全不规则</strong>：<span class=\"uk-word\" data-def=\"孩子\">дитина</span>→<span class=\"uk-word\">діти</span>，<span class=\"uk-word\" data-def=\"人\">людина</span>→<span class=\"uk-word\">люди</span>，<span class=\"uk-word\" data-def=\"眼睛\">око</span>→<span class=\"uk-word\">очі</span> — 只能死记硬背</li><li><strong>-м'я 类</strong>：<span class=\"uk-word\" data-def=\"名字\">ім'я</span>→<span class=\"uk-word\">імена</span> — 去掉 -'я，加 -ена</li><li><strong>幼崽名词</strong>：-а→-ата / -я→-ята — 这是最重要的规律！<br><span class=\"uk-word\" data-def=\"小鸡\">курча</span>→<span class=\"uk-word\">курчата</span>，<span class=\"uk-word\" data-def=\"小牛\">теля</span>→<span class=\"uk-word\">телята</span>，<span class=\"uk-word\">щеня</span>→<span class=\"uk-word\">щенята</span>……</li><li><strong>其他特殊</strong>：<span class=\"uk-word\" data-def=\"肩膀\">плече</span>→<span class=\"uk-word\">плечі</span>，<span class=\"uk-word\" data-def=\"耳朵\">вухо</span>→<span class=\"uk-word\">вуха</span></li></ol><p><strong>今日新词汇</strong>：15个（含幼崽名词、身体部位等）</p><p><strong>明天预告</strong>：第2周第6天是复习日，我们将综合练习名词性别和所有复数变化规则，为第2周画上圆满句号！</p>"
+      "heading": "小结",
+      "points": [
+        "<code>-о → -а</code>：<span class=\"uk-word\" data-def=\"窗户（复数）\">вікна</span>, <span class=\"uk-word\" data-def=\"苹果（复数）\">яблука</span>；<code>-е → -я</code>：<span class=\"uk-word\" data-def=\"海（复数）\">моря</span>, <span class=\"uk-word\" data-def=\"地方；座位（复数）\">місця</span>。中性用 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span>。",
+        "<span class=\"uk-word\" data-def=\"问题\">питання</span>、<span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>、<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>、<span class=\"uk-word\" data-def=\"照片\">фото</span> 不变，靠 <span class=\"uk-word\" data-def=\"这些\">ці</span>、<span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>、<span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> 看出是几个。",
+        "单独记：<span class=\"uk-word\" data-def=\"眼睛（复数）\">очі</span>, <span class=\"uk-word\" data-def=\"肩膀（复数）\">плечі</span>, <span class=\"uk-word\" data-def=\"名字（复数）\">імена</span>, <span class=\"uk-word\" data-def=\"人们\">люди</span>, <span class=\"uk-word\" data-def=\"孩子们\">діти</span>, <span class=\"uk-word\" data-def=\"姑娘们\">дівчата</span>。",
+        "幼崽：<span class=\"uk-word\" data-def=\"小猫（复数）\">кошенята</span>, <span class=\"uk-word\" data-def=\"小狗（复数）\">цуценята</span>, <span class=\"uk-word\" data-def=\"小牛（复数）\">телята</span>, <span class=\"uk-word\" data-def=\"小鸡（复数）\">курчата</span>。"
+      ],
+      "next": "第 2 周第 7 天，复习整周：三种性的复数放在一起，加上 <span class=\"uk-word\" data-def=\"这些\">ці</span>、<span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span>、<span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> / <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>。"
     }
   ]
 }

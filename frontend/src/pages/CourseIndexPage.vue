@@ -344,7 +344,7 @@ function pickDefaultWeek(): number {
 }
 
 // ── 罗马数字 (装饰用) ──
-const ROMAN_NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+const ROMAN_NUMERALS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII', 'XIII', 'XIV']
 function toRoman(n: number): string {
   return ROMAN_NUMERALS[n] ?? String(n)
 }

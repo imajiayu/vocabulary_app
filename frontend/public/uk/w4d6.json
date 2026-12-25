@@ -1,367 +1,557 @@
 {
-  "title": "第4周 第6天 — 宾格难点：有生命阳性 + 飘忽元音",
-  "objective": "把第3周第4天的「有生命阳性宾格」做深度强化训练。重点：① 宾格 = 加 -а/-я（属格相同形式）；② 飘忽元音 8 兄弟（кота / пса / коня / учня / ведмедя / хлопця / продавця / зайця）的稳固记忆；③ 阴性 + 中性宾格的对照不再区分生命，仅阳性区分。",
+  "title": "第4周 第6天 — 家人和动物",
+  "objective": "说清我爱谁、认识谁、看见什么动物：人和动物做宾语时，词尾和词干都变对。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "1. 有生命阳性宾格速查",
+      "heading": "先回忆：人和动物做宾语",
       "blocks": [
-        { "type": "h3", "text": "核心规则：宾格 = 主格 + -а/-я（取决于词尾硬 / 软）" },
-        { "type": "p", "html": "和阴性 / 中性 / 无生命阳性截然不同 —— <strong>有生命阳性</strong>名词的宾格<strong>必须变形</strong>。规律是「加 -а 或 -я」：" },
         {
           "type": "table",
-          "headers": ["主格词尾", "宾格规则", "例词（主格 → 宾格）"],
-          "firstColWord": false,
+          "headers": [
+            "主格是什么样",
+            "宾格",
+            "例子"
+          ],
           "rows": [
-            ["硬辅音", "+ -а", "<span class=\"uk-word\" data-def=\"儿子（主）\">син</span> → <span class=\"uk-word\" data-def=\"儿子（宾）\">сина</span>"],
-            ["硬辅音", "+ -а", "<span class=\"uk-word\" data-def=\"医生（主）\">лікар</span> → <span class=\"uk-word\" data-def=\"医生（宾）\">лікаря</span>（р 是软辅音 → -я；注意 лікар 的 р 在变格时表现为软辅音）"],
-            ["硬辅音", "+ -а", "<span class=\"uk-word\" data-def=\"鸟（主）\">птах</span> → <span class=\"uk-word\" data-def=\"鸟（宾）\">птаха</span>"],
-            ["软辅音 ь / -й", "+ -я（ь 消失）", "<span class=\"uk-word\" data-def=\"马（主）\">кінь</span> → <span class=\"uk-word\" data-def=\"马（宾）\">коня</span>（ь 消失 + 加 -я + 飘忽 і → о）"],
-            ["软辅音 ь / -й", "+ -я（ь 消失）", "<span class=\"uk-word\" data-def=\"熊（主）\">ведмідь</span> → <span class=\"uk-word\" data-def=\"熊（宾）\">ведмедя</span>（ь 消失 + 加 -я + 飘忽 і → е）"],
-            ["-ець / -ень", "+ -я（ь 消失 + 飘忽 е 消失）", "<span class=\"uk-word\" data-def=\"学生（主）\">учень</span> → <span class=\"uk-word\" data-def=\"学生（宾）\">учня</span>"],
-            ["-ець / -ень", "+ -я（ь 消失 + 飘忽 е 消失）", "<span class=\"uk-word\" data-def=\"男孩（主）\">хлопець</span> → <span class=\"uk-word\" data-def=\"男孩（宾）\">хлопця</span>"],
-            ["-ець", "+ -я", "<span class=\"uk-word\" data-def=\"售货员（主）\">продавець</span> → <span class=\"uk-word\" data-def=\"售货员（宾）\">продавця</span>"],
-            ["-єць", "+ -я", "<span class=\"uk-word\" data-def=\"兔子（主）\">заєць</span> → <span class=\"uk-word\" data-def=\"兔子（宾）\">зайця</span>（飘忽 е + є → й）"],
-            ["飘忽 е（短词）", "е 消失 + 加 -а", "<span class=\"uk-word\" data-def=\"狗-雄（主）\">пес</span> → <span class=\"uk-word\" data-def=\"狗（宾）\">пса</span>"]
+            [
+              "阳性，辅音结尾",
+              "<code>+а</code>",
+              "<span class=\"uk-word\" data-def=\"兄弟\">брат</span> → <span class=\"uk-word\" data-def=\"兄弟（宾格）\">брата</span>, <span class=\"uk-word\" data-def=\"狼\">вовк</span> → <span class=\"uk-word\" data-def=\"狼（宾格）\">вовка</span>, <span class=\"uk-word\" data-def=\"翻译\">перекладач</span> → <span class=\"uk-word\" data-def=\"翻译（宾格）\">перекладача</span>"
+            ],
+            [
+              "阳性，<code>-ь / -й</code> 结尾，和 <span class=\"uk-word\" data-def=\"医生\">лікар</span>",
+              "<code>-я</code>",
+              "<span class=\"uk-word\" data-def=\"爷爷；外公\">дідусь</span> → <span class=\"uk-word\" data-def=\"爷爷；外公（宾格）\">дідуся</span>, <span class=\"uk-word\" data-def=\"安德里（男名）\">Андрій</span> → <span class=\"uk-word\" data-def=\"安德里（男名，宾格）\">Андрія</span>, <span class=\"uk-word\" data-def=\"医生\">лікар</span> → <span class=\"uk-word\" data-def=\"医生（宾格）\">лікаря</span>"
+            ],
+            [
+              "阳性，<code>-о</code> 结尾",
+              "<code>-а</code>",
+              "<span class=\"uk-word\" data-def=\"父亲\">батько</span> → <span class=\"uk-word\" data-def=\"父亲（宾格）\">батька</span>, <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span> → <span class=\"uk-word\" data-def=\"叔叔；舅舅（宾格）\">дядька</span>"
+            ],
+            [
+              "阴性，<code>-а / -я</code> 结尾",
+              "<code>-у / -ю</code>",
+              "<span class=\"uk-word\" data-def=\"妈妈\">мама</span> → <span class=\"uk-word\" data-def=\"妈妈（宾格）\">маму</span>, <span class=\"uk-word\" data-def=\"姐妹\">сестра</span> → <span class=\"uk-word\" data-def=\"姐妹（宾格）\">сестру</span>, <span class=\"uk-word\" data-def=\"演员（女）\">актриса</span> → <span class=\"uk-word\" data-def=\"演员（女，宾格）\">актрису</span>, <span class=\"uk-word\" data-def=\"奶牛\">корова</span> → <span class=\"uk-word\" data-def=\"奶牛（宾格）\">корову</span>, <span class=\"uk-word\" data-def=\"动物\">тварина</span> → <span class=\"uk-word\" data-def=\"动物（宾格）\">тварину</span>"
+            ],
+            [
+              "指男性或阳性动物，但也以 <code>-а / -я</code> 结尾",
+              "和阴性一样，<code>-у / -ю</code>",
+              "<span class=\"uk-word\" data-def=\"法官\">суддя</span> → <span class=\"uk-word\" data-def=\"法官（宾格）\">суддю</span>, <span class=\"uk-word\" data-def=\"狗\">собака</span> → <span class=\"uk-word\" data-def=\"狗（宾格）\">собаку</span>"
+            ],
+            [
+              "中性的幼崽",
+              "不变（虽然也以 <code>-я</code> 结尾）",
+              "<span class=\"uk-word\" data-def=\"小猫\">кошеня</span>, <span class=\"uk-word\" data-def=\"小狗\">цуценя</span>"
+            ]
           ]
         },
-        { "type": "tip", "html": "<strong>判断硬还是软：</strong>词尾是 ь 或 -й → 加 -я；词尾是普通辅音 → 加 -а。例外：<span class=\"uk-word\" data-def=\"医生\">лікар</span> 等几个 -р 结尾的词在变格时表现为软辅音，宾格 → -я（лікаря）。" },
-
-        { "type": "h3", "text": "飘忽元音的「8 兄弟」 — 必背清单" },
-        { "type": "p", "html": "下面这 8 个高频有生命阳性词都涉及飘忽元音。请反复读、反复写，让肌肉记忆形成。" },
         {
-          "type": "grammar-box",
-          "html": "<ol><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"猫（主）\">кіт</span> → <span class=\"uk-word\" data-def=\"猫（宾）\">кота</span></span> — 飘忽 і → о。<br><span class=\"uk-text\">Я люблю кота.</span>（我喜欢猫。）</li><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"狗-雄（主）\">пес</span> → <span class=\"uk-word\" data-def=\"狗（宾）\">пса</span></span> — 飘忽 е 消失。<br><span class=\"uk-text\">Я бачу пса.</span>（我看见狗。）</li><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"马（主）\">кінь</span> → <span class=\"uk-word\" data-def=\"马（宾）\">коня</span></span> — ь 消失 + 飘忽 і → о。<br><span class=\"uk-text\">Я люблю коня.</span>（我喜欢马。）</li><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"学生（主）\">учень</span> → <span class=\"uk-word\" data-def=\"学生（宾）\">учня</span></span> — ь 消失 + 飘忽 е 消失。<br><span class=\"uk-text\">Я бачу учня.</span>（我看见学生。）</li><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"熊（主）\">ведмідь</span> → <span class=\"uk-word\" data-def=\"熊（宾）\">ведмедя</span></span> — ь 消失 + 飘忽 і → е。<br><span class=\"uk-text\">Я бачу ведмедя.</span>（我看见熊。）</li><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"男孩（主）\">хлопець</span> → <span class=\"uk-word\" data-def=\"男孩（宾）\">хлопця</span></span> — ь 消失 + 飘忽 е 消失。<br><span class=\"uk-text\">Я бачу хлопця.</span>（我看见男孩。）</li><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"售货员（主）\">продавець</span> → <span class=\"uk-word\" data-def=\"售货员（宾）\">продавця</span></span> — ь 消失 + 飘忽 е 消失。<br><span class=\"uk-text\">Я бачу продавця.</span>（我看见售货员。）</li><li><span class=\"uk-text\"><span class=\"uk-word\" data-def=\"兔子（主）\">заєць</span> → <span class=\"uk-word\" data-def=\"兔子（宾）\">зайця</span></span> — ь 消失 + 飘忽 е 消失 + є → й。<br><span class=\"uk-text\">Я бачу зайця.</span>（我看见兔子。）</li></ol>"
+          "type": "p",
+          "html": "词干也会动的："
         },
-        { "type": "note", "html": "<strong>注意：</strong>本周 d1 词汇里的 <span class=\"uk-word\" data-def=\"椅子\">стілець</span>、<span class=\"uk-word\" data-def=\"手指\">палець</span> 也是 -ець 结尾、有飘忽元音的词，但它们是<strong>无生命</strong>，所以宾格 = 主格（不变）：<span class=\"uk-text\">Я купую <span class=\"uk-word\" data-def=\"椅子（宾，无生命=主）\">стілець</span>.</span>。飘忽元音只在变复数时显现：стільці / пальці。" },
-
-        { "type": "h3", "text": "对比：有生命 vs 无生命阳性的宾格" },
         {
-          "type": "table",
-          "headers": ["主格", "类别", "宾格", "示例句"],
-          "firstColWord": true,
-          "rows": [
-            ["стілець", "无生命", "<span class=\"uk-word\" data-def=\"椅子（宾，无生命）\">стілець</span>", "<span class=\"uk-text\">Я купую стілець.</span>"],
-            ["хлопець", "有生命", "<span class=\"uk-word\" data-def=\"男孩（宾）\">хлопця</span>", "<span class=\"uk-text\">Я бачу хлопця.</span>"],
-            ["палець", "无生命", "<span class=\"uk-word\" data-def=\"手指（宾，无生命）\">палець</span>", "<span class=\"uk-text\">Я бачу палець.</span>"],
-            ["заєць", "有生命", "<span class=\"uk-word\" data-def=\"兔子（宾）\">зайця</span>", "<span class=\"uk-text\">Я бачу зайця.</span>"],
-            ["велосипед", "无生命", "<span class=\"uk-word\" data-def=\"自行车（宾，无生命）\">велосипед</span>", "<span class=\"uk-text\">Я купую велосипед.</span>"],
-            ["продавець", "有生命", "<span class=\"uk-word\" data-def=\"售货员（宾）\">продавця</span>", "<span class=\"uk-text\">Я бачу продавця.</span>"]
+          "type": "ul",
+          "items": [
+            "<code>і</code> 变 <code>о</code> 或 <code>е</code>：<span class=\"uk-word\" data-def=\"猫\">кіт</span> → <span class=\"uk-word\" data-def=\"猫（宾格）\">кота</span>, <span class=\"uk-word\" data-def=\"马\">кінь</span> → <span class=\"uk-word\" data-def=\"马（宾格）\">коня</span>, <span class=\"uk-word\" data-def=\"熊\">ведмідь</span> → <span class=\"uk-word\" data-def=\"熊（宾格）\">ведмедя</span>",
+            "<code>е</code> 掉了：<span class=\"uk-word\" data-def=\"狗（公）\">пес</span> → <span class=\"uk-word\" data-def=\"狗（公，宾格）\">пса</span>, <span class=\"uk-word\" data-def=\"小伙子；男孩\">хлопець</span> → <span class=\"uk-word\" data-def=\"小伙子；男孩（宾格）\">хлопця</span>, <span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span> → <span class=\"uk-word\" data-def=\"中小学生（男，宾格）\">учня</span>；<span class=\"uk-word\" data-def=\"野兔\">заєць</span> → <span class=\"uk-word\" data-def=\"野兔（宾格）\">зайця</span>"
           ]
         },
-        { "type": "tip", "html": "<strong>判断技巧：</strong>看到 -ець / -ень 结尾的阳性词，<strong>先判断有生命 / 无生命</strong>，再决定宾格变不变。指人 / 动物 → 变（去 ь，去 е，加 я）；物品 → 不变。" },
-
-        { "type": "h3", "text": "中文母语者的常见误区" },
-        { "type": "error-warn", "html": "<ol><li><strong>不要把无生命阳性也加 -а</strong>。书 / 自行车 / 桌子等物品的宾格仍然 = 主格。<br>错误：<span class=\"uk-text\">Я купую велосипеда.</span>（错）→ 正确：<span class=\"uk-text\">Я купую <span class=\"uk-word\" data-def=\"自行车（宾）\">велосипед</span>.</span></li><li><strong>不要把阴性也按有生命加 -а</strong>。阴性宾格永远是 -у/-ю/不变（不分生命），不要被「这是个人」干扰。<br>错误：<span class=\"uk-text\">Я люблю медсестра.</span>（错）→ 正确：<span class=\"uk-text\">Я люблю <span class=\"uk-word\" data-def=\"护士（宾）\">медсестру</span>.</span></li><li><strong>飘忽元音必须真的「飘走」</strong>。不能保留：<br>错误：<span class=\"uk-text\">Я бачу ученя.</span>（错）→ 正确：<span class=\"uk-text\">Я бачу <span class=\"uk-word\" data-def=\"学生（宾）\">учня</span>.</span><br>错误：<span class=\"uk-text\">Я бачу ведміддя.</span>（错）→ 正确：<span class=\"uk-text\">Я бачу <span class=\"uk-word\" data-def=\"熊（宾）\">ведмедя</span>.</span></li></ol>" }
+        {
+          "type": "note",
+          "html": "本课的宾格只说一个人、一只动物。「我看见几只狼」要用另一种形式，第 7 周学；「那边有狼」现在就能说：<span class=\"uk-word\" data-def=\"那里\">Там</span> є <span class=\"uk-word\" data-def=\"狼（复数）\">вовки</span>."
+        }
       ]
     },
-
+    {
+      "type": "grammar",
+      "heading": "онук 和 онука",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "这周的 <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span>（孙子）和 <span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span>（孙女）只差一个字母，变宾格时容易弄混："
+        },
+        {
+          "type": "table",
+          "headers": [
+            "",
+            "主格",
+            "宾格"
+          ],
+          "rows": [
+            [
+              "孙子",
+              "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span>.",
+              "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> <span class=\"uk-word\" data-def=\"孙子；外孙（宾格）\">онука</span>."
+            ],
+            [
+              "孙女",
+              "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span>.",
+              "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> <span class=\"uk-word\" data-def=\"孙女；外孙女（宾格）\">онуку</span>."
+            ]
+          ]
+        },
+        {
+          "type": "error-warn",
+          "html": "看到 <code>онука</code>，先看它在句子里做什么。<span class=\"uk-word\" data-def=\"这里\">Тут</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"孙女；外孙女\">онука</span> 是主语，说的是孙女；<span class=\"uk-word\" data-def=\"（我）看见\">Бачу</span> <span class=\"uk-word\" data-def=\"孙子；外孙（宾格）\">онука</span> 是宾语，说的是孙子。想说「我看见孙女」，要用 <span class=\"uk-word\" data-def=\"孙女；外孙女（宾格）\">онуку</span>。"
+        }
+      ]
+    },
     {
       "type": "examples",
-      "heading": "2. 例句",
+      "heading": "例句：三段场景",
+      "intro": "同一个词一会儿做主语、一会儿做宾语，留意它怎么变。第一段里的 <span class=\"uk-word\" data-def=\"像……一样；怎么\">як</span> 是「像」，后面的 <span class=\"uk-word\" data-def=\"兄弟（宾格）\">брата</span> 和 <span class=\"uk-word\" data-def=\"狗（公，宾格）\">пса</span> 用同一个格。第二段的 <span class=\"uk-word\" data-def=\"头（宾格）\">голову</span> 是 <span class=\"uk-word\" data-def=\"头\">голова</span> 的宾格，以 <code>-а</code> 结尾的阴性词，指人指东西都这样变。",
       "groups": [
         {
-          "heading": "飘忽元音 8 兄弟（必读）",
+          "heading": "我爱的人",
           "items": [
-            { "text": "Я люблю кота.", "translation": "我喜欢猫。" },
-            { "text": "Я бачу пса.", "translation": "我看见狗。" },
-            { "text": "Я люблю коня.", "translation": "我喜欢马。" },
-            { "text": "Я бачу учня.", "translation": "我看见学生。" },
-            { "text": "Я бачу ведмедя.", "translation": "我看见熊。" },
-            { "text": "Я бачу хлопця.", "translation": "我看见男孩。" },
-            { "text": "Я бачу продавця.", "translation": "我看见售货员。" },
-            { "text": "Я бачу зайця.", "translation": "我看见兔子。" }
+            {
+              "text": "Я люблю маму, тата й сестру.",
+              "translation": "我爱妈妈、爸爸和妹妹。"
+            },
+            {
+              "text": "Дуже люблю дідуся й бабусю.",
+              "translation": "我很爱爷爷奶奶。"
+            },
+            {
+              "text": "Дідусь — письменник, я читаю його книги.",
+              "translation": "爷爷是作家，我在读他的书。"
+            },
+            {
+              "text": "У мене є друг. Знаю його дружину: вона актриса.",
+              "translation": "我有个朋友。我认识他的妻子，她是演员。"
+            },
+            {
+              "text": "А ось мій пес. Люблю пса, як брата.",
+              "translation": "这是我的狗。我爱它像爱兄弟一样。"
+            }
           ]
         },
         {
-          "heading": "其他有生命阳性宾格",
+          "heading": "找猫",
           "items": [
-            { "text": "Я люблю сина.", "translation": "我爱儿子。（син → сина）" },
-            { "text": "Я бачу лікаря.", "translation": "我看见医生。（лікар → лікаря）" },
-            { "text": "Я бачу птаха.", "translation": "我看见鸟。（птах → птаха）" },
-            { "text": "Я люблю актора.", "translation": "我喜欢这位演员。（актор → актора）" },
-            { "text": "Я бачу викладача.", "translation": "我看见讲师。（викладач → викладача）" },
-            { "text": "Я люблю дідуся.", "translation": "我爱爷爷。（дідусь → дідуся，ь → -я）" }
+            {
+              "text": "— Я шукаю кота. Ось його фото.",
+              "translation": "——我在找一只猫。这是它的照片。"
+            },
+            {
+              "text": "— Бачу тварину там, де дерево. Це він?",
+              "translation": "——我看见树那边有只动物。是它吗？"
+            },
+            {
+              "text": "— Ні, це заєць.",
+              "translation": "——不是，那是只野兔。"
+            },
+            {
+              "text": "— А там? Бачу голову й вухо.",
+              "translation": "——那边呢？我看见一个脑袋、一只耳朵。"
+            },
+            {
+              "text": "— Так, це він! Це мій кіт.",
+              "translation": "——对，就是它！是我的猫。"
+            }
           ]
         },
         {
-          "heading": "对比无生命（不变）",
+          "heading": "在村里",
           "items": [
-            { "text": "Я купую велосипед.", "translation": "我买自行车。（无生命阳性，不变）" },
-            { "text": "Я купую стілець.", "translation": "我买椅子。（-ець 结尾但无生命，不变）" },
-            { "text": "Я бачу палець.", "translation": "我看见手指。（无生命，不变）" },
-            { "text": "Я бачу банк.", "translation": "我看见银行。（无生命，不变）" }
+            {
+              "text": "Це наше село, тут мій дядько.",
+              "translation": "这是我们村，我叔叔在这儿。"
+            },
+            {
+              "text": "Тут є корова, кінь і теля.",
+              "translation": "这里有奶牛、马和小牛。"
+            },
+            {
+              "text": "Бачу корову, коня й теля.",
+              "translation": "我看见奶牛、马和小牛。"
+            },
+            {
+              "text": "А там гора. Там є вовки й ведмеді.",
+              "translation": "那边是山。山那边有狼，有熊。"
+            },
+            {
+              "text": "Бачу вовка! Він там, а я тут.",
+              "translation": "我看见一只狼！还好，它在那边，我在这边。"
+            }
           ]
         }
       ]
     },
-
     {
       "type": "exercises",
-      "heading": "3. 练习题",
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习 A：飘忽元音 8 兄弟（10题）",
-          "instruction": "下面 10 题专门训练 8 个飘忽元音的有生命阳性宾格，请选出正确形式。",
+          "title": "A 认一认：主语还是宾语",
           "questions": [
             {
-              "prompt": "Я люблю ____ (кіт).",
-              "options": ["кіт", "кота", "коту"],
-              "answer": "кота",
-              "explanation": "кіт → кота（飘忽 і → о，加 -а）。"
-            },
-            {
-              "prompt": "Я бачу ____ (пес).",
-              "options": ["пес", "песа", "пса"],
-              "answer": "пса",
-              "explanation": "пес → пса（飘忽 е 消失）。"
-            },
-            {
-              "prompt": "Я люблю ____ (кінь).",
-              "options": ["кіня", "коня", "кінь"],
-              "answer": "коня",
-              "explanation": "кінь → коня（ь 消失 + 飘忽 і → о + 加 -я）。",
-              "hints": ["ь 消失，飘忽元音变 о"]
-            },
-            {
-              "prompt": "Я бачу ____ (учень).",
-              "options": ["учня", "ученя", "учень"],
-              "answer": "учня",
-              "explanation": "учень → учня（ь 消失 + 飘忽 е 消失 + 加 -я）。"
-            },
-            {
-              "prompt": "Я бачу ____ (ведмідь).",
-              "options": ["ведміда", "ведмедя", "ведмідю"],
-              "answer": "ведмедя",
-              "explanation": "ведмідь → ведмедя（ь 消失 + 飘忽 і → е + 加 -я）。",
-              "hints": ["飘忽元音 і 在变格时变 е"]
-            },
-            {
-              "prompt": "Я бачу ____ (хлопець).",
-              "options": ["хлопеца", "хлопця", "хлопець"],
-              "answer": "хлопця",
-              "explanation": "хлопець → хлопця（ь 消失 + 飘忽 е 消失 + 加 -я）。"
-            },
-            {
-              "prompt": "Я бачу ____ (продавець).",
-              "options": ["продавца", "продавця", "продавцю"],
-              "answer": "продавця",
-              "explanation": "продавець → продавця。同 хлопець 的变化模式。"
-            },
-            {
-              "prompt": "Я бачу ____ (заєць).",
-              "options": ["заєця", "зайця", "заєць"],
-              "answer": "зайця",
-              "explanation": "заєць → зайця（ь 消失 + 飘忽 е 消失 + є → й + 加 -я）。",
-              "hints": ["最复杂的一个，є 变 й"]
-            },
-            {
-              "prompt": "Я люблю ____ (син).",
-              "options": ["сину", "сина", "син"],
-              "answer": "сина",
-              "explanation": "син → сина（普通硬辅音 + -а）。"
-            },
-            {
-              "prompt": "Я бачу ____ (лікар).",
-              "options": ["лікар", "лікару", "лікаря"],
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）知道；认识\">Знаю</span> ____. <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">Він</span> <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"朋友（男）\">друг</span>.",
+              "options": [
+                "лікар",
+                "лікара",
+                "лікаря"
+              ],
               "answer": "лікаря",
-              "explanation": "лікар → лікаря（р 在变格时是软辅音 → 加 -я）。",
-              "hints": ["лікар 是软辅音 -р 结尾的特例"]
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 B：有生命 vs 无生命对比（6题）",
-          "instruction": "下面每题给出一个 -ець / -ень / -ір 等容易混淆的词，请选出正确的宾格形式。",
-          "questions": [
-            {
-              "prompt": "Я купую ____ (стілець).",
-              "options": ["стілець", "стільця", "стільцю"],
-              "answer": "стілець",
-              "explanation": "椅子 = 无生命 → 宾格 = 主格 = стілець。",
-              "hints": ["椅子是物品，无生命"]
+              "explanation": "<span class=\"uk-word\" data-def=\"医生\">лікар</span> 要单独记，加 <code>-я</code>：<span class=\"uk-word\" data-def=\"医生（宾格）\">лікаря</span>。它的复数 <span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span> 用 <code>-і</code>，也是单独记的。"
             },
             {
-              "prompt": "Я бачу ____ (хлопець).",
-              "options": ["хлопець", "хлопця", "хлопцю"],
-              "answer": "хлопця",
-              "explanation": "男孩 = 有生命 → 宾格变化 → хлопця。"
-            },
-            {
-              "prompt": "Я бачу ____ (палець).",
-              "options": ["палець", "пальця", "палцу"],
-              "answer": "палець",
-              "explanation": "手指 = 无生命 → 宾格 = 主格 = палець。"
-            },
-            {
-              "prompt": "Я бачу ____ (заєць).",
-              "options": ["заєць", "зайця", "заєця"],
-              "answer": "зайця",
-              "explanation": "兔子 = 动物 = 有生命 → 宾格 → зайця。"
-            },
-            {
-              "prompt": "Я купую ____ (вечір).",
-              "options": ["вечір", "вечора", "вечеря"],
-              "answer": "вечір",
-              "explanation": "傍晚 = 抽象 / 无生命 → 宾格 = 主格 = вечір。",
-              "hints": ["вечір 不是人或动物"]
-            },
-            {
-              "prompt": "Я бачу ____ (звір).",
-              "options": ["звір", "звіра", "звіря"],
-              "answer": "звіра",
-              "explanation": "野兽 = 动物 = 有生命 → 加 -а → звіра。",
-              "hints": ["звір 是 ь 类阳性吗？看 d1 — 它是普通 -р 阳性，宾格 -а"]
-            }
-          ]
-        },
-        {
-          "style": "fill-blank",
-          "title": "练习 C：写出有生命阳性宾格（8题）",
-          "instruction": "把括号里的有生命阳性名词改成正确的宾格形式。",
-          "questions": [
-            {
-              "prompt": "Я люблю ____. (爸爸 — тато)",
-              "answer": "тата",
-              "accept": ["тата", "Тата"],
-              "explanation": "тато → тата。-о 结尾的阳性特例：宾格 -о → -а。",
-              "hints": ["-о 结尾的男性人物词宾格也是变形的"]
-            },
-            {
-              "prompt": "Я бачу ____. (法官 — суддя)",
-              "answer": "суддю",
-              "accept": ["суддю", "Суддю"],
-              "explanation": "суддя → суддю。-я 结尾的阳性特例：宾格 -я → -ю（保持「软」）。"
-            },
-            {
-              "prompt": "Я бачу ____. (邻居 — сусід)",
-              "answer": "сусіда",
-              "accept": ["сусіда", "Сусіда"],
-              "explanation": "сусід → сусіда。普通硬辅音 + -а。"
-            },
-            {
-              "prompt": "Я бачу ____. (老师 — вчитель)",
-              "answer": "вчителя",
-              "accept": ["вчителя", "Вчителя"],
-              "explanation": "вчитель → вчителя。ь 消失 + -я。"
-            },
-            {
-              "prompt": "Я люблю ____. (爷爷 — дідусь)",
-              "answer": "дідуся",
-              "accept": ["дідуся", "Дідуся"],
-              "explanation": "дідусь → дідуся。ь 消失 + -я。"
-            },
-            {
-              "prompt": "Я бачу ____. (狮子 — лев)",
-              "answer": "лева",
-              "accept": ["лева", "Лева"],
-              "explanation": "лев → лева。普通硬辅音 + -а。"
-            },
-            {
-              "prompt": "Я бачу ____. (兔子 — кролик)",
-              "answer": "кролика",
-              "accept": ["кролика", "Кролика"],
-              "explanation": "кролик → кролика。普通硬辅音 + -а。"
-            },
-            {
-              "prompt": "Я бачу ____. (演员 — актор)",
-              "answer": "актора",
-              "accept": ["актора", "Актора"],
-              "explanation": "актор → актора。"
-            }
-          ]
-        },
-        {
-          "style": "fill-blank",
-          "title": "练习 D：综合宾格填空（5题）",
-          "instruction": "根据括号提示填入正确的宾格 —— 注意分辨阴性 / 中性 / 无生命阳性 / 有生命阳性。",
-          "questions": [
-            {
-              "prompt": "Я люблю ____. (狗 — пес)",
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> ____.（狗）",
+              "options": [
+                "пса",
+                "песа",
+                "пес"
+              ],
               "answer": "пса",
-              "accept": ["пса", "Пса"],
-              "explanation": "пес 有生命阳性 → пса（飘忽 е 消失）。"
+              "explanation": "<span class=\"uk-word\" data-def=\"狗（公）\">пес</span> 变宾格时 <code>е</code> 掉了：<span class=\"uk-word\" data-def=\"狗（公，宾格）\">пса</span>。"
             },
             {
-              "prompt": "Я бачу ____. (女孩 — дівчина)",
-              "answer": "дівчину",
-              "accept": ["дівчину", "Дівчину"],
-              "explanation": "дівчина 阴性 -а → -у（不分生命）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> ____. <span class=\"uk-word\" data-def=\"很；非常\">Дуже</span> <span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> ____.（叔叔）",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядька</span> … <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span>",
+                "<span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span> … <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядька</span>",
+                "<span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span> … <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span>",
+                "<span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядька</span> … <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядька</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span> … <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядька</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">це</span> 后面用主格 <span class=\"uk-word\" data-def=\"叔叔；舅舅\">дядько</span>，<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> 后面用宾格 <span class=\"uk-word\" data-def=\"叔叔；舅舅（宾格）\">дядька</span>。"
             },
             {
-              "prompt": "Я купую ____. (椅子 — стілець)",
-              "answer": "стілець",
-              "accept": ["стілець", "Стілець"],
-              "explanation": "стілець 无生命阳性 → 宾格 = 主格。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）看见\">Бачу</span> <strong><span class=\"uk-word\" data-def=\"онук 或 онука 的一个形式\">онука</span></strong>. 我看见的是谁？",
+              "options": [
+                "孙女",
+                "孙子",
+                "两种都可能"
+              ],
+              "answer": "孙子",
+              "explanation": "<span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> 后面是宾格。孙子 <span class=\"uk-word\" data-def=\"孙子；外孙\">онук</span> 的宾格是 <span class=\"uk-word\" data-def=\"孙子；外孙（宾格）\">онука</span>；孙女的宾格是 <span class=\"uk-word\" data-def=\"孙女；外孙女（宾格）\">онуку</span>。",
+              "hints": [
+                "先判断这里是主格还是宾格"
+              ]
             },
             {
-              "prompt": "Я бачу ____. (孩子 — дитина)",
-              "answer": "дитину",
-              "accept": ["дитину", "Дитину"],
-              "explanation": "дитина 阴性 -а → -у（即使是人，阴性仍按 -у 规则）。",
-              "hints": ["阴性宾格不分生命"]
+              "prompt": "哪个词做宾语时<strong>不变</strong>？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"老鼠\">миша</span>",
+                "<span class=\"uk-word\" data-def=\"野兔\">заєць</span>",
+                "<span class=\"uk-word\" data-def=\"鸟\">птах</span>",
+                "<span class=\"uk-word\" data-def=\"小牛\">теля</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"小牛\">теля</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"小牛\">теля</span> 是中性，宾格和主格一样。另外三个变成 <span class=\"uk-word\" data-def=\"老鼠（宾格）\">мишу</span>、<span class=\"uk-word\" data-def=\"野兔（宾格）\">зайця</span>、<span class=\"uk-word\" data-def=\"鸟（宾格）\">птаха</span>。"
             },
             {
-              "prompt": "Я люблю ____. (太阳 — сонце)",
-              "answer": "сонце",
-              "accept": ["сонце", "Сонце"],
-              "explanation": "сонце 中性无生命 → 宾格 = 主格。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）知道；认识\">Знаю</span> ____ і ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"法官\">суддю</span> … <span class=\"uk-word\" data-def=\"售货员\">продавця</span>",
+                "<span class=\"uk-word\" data-def=\"法官\">суддя</span> … <span class=\"uk-word\" data-def=\"售货员\">продавець</span>",
+                "<span class=\"uk-word\" data-def=\"法官\">судді</span> … <span class=\"uk-word\" data-def=\"售货员\">продавця</span>",
+                "<span class=\"uk-word\" data-def=\"法官\">суддю</span> … <span class=\"uk-word\" data-def=\"售货员\">продавець</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"法官\">суддю</span> … <span class=\"uk-word\" data-def=\"售货员\">продавця</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"法官\">суддя</span> 按 <code>-я</code> 结尾的词变：<span class=\"uk-word\" data-def=\"法官（宾格）\">суддю</span>。<span class=\"uk-word\" data-def=\"售货员\">продавець</span> 是男人，<code>е</code> 掉了再加 <code>-я</code>：<span class=\"uk-word\" data-def=\"售货员（宾格）\">продавця</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）看见\">Бачу</span> ____ і ____.",
+              "options": [
+                "вокзала … турист",
+                "вокзала … туриста",
+                "вокзал … туриста",
+                "вокзал … турист"
+              ],
+              "answer": "вокзал … туриста",
+              "explanation": "同是阳性，<span class=\"uk-word\" data-def=\"火车站\">вокзал</span> 是东西，不变；<span class=\"uk-word\" data-def=\"游客\">турист</span> 是人，加 <code>-а</code>：<span class=\"uk-word\" data-def=\"游客（宾格）\">туриста</span>。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "B 变一变：爱谁，看见谁",
+          "instruction": "写出括号里名词的正确形式。没带数词的，都只有一个。有两题不是宾语，看清句子再写。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> ____ і <span class=\"uk-word\" data-def=\"妈妈（宾格）\">маму</span>. (дідусь, 爷爷)",
+              "answer": "дідуся",
+              "explanation": "人做宾语，<code>-ь</code> 变 <code>-я</code>：<span class=\"uk-word\" data-def=\"爷爷；外公（宾格）\">дідуся</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）知道；认识\">Знаю</span> <span class=\"uk-word\" data-def=\"他的；它的\">його</span> ____. (<span class=\"uk-word\" data-def=\"阿姨；姑姑\">тітка</span>, 阿姨)",
+              "answer": "тітку",
+              "explanation": "阴性 <code>-а</code> 变 <code>-у</code>：<span class=\"uk-word\" data-def=\"阿姨；姑姑（宾格）\">тітку</span>。前面的 <span class=\"uk-word\" data-def=\"他的；它的\">його</span> 不变。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> <span class=\"uk-word\" data-def=\"兔子（宾格）\">кролика</span>, а <span class=\"uk-word\" data-def=\"（我）看见\">бачу</span> ____. (заєць, 野兔)",
+              "answer": "зайця",
+              "explanation": "<code>-єць</code> 变 <code>-йця</code>：<span class=\"uk-word\" data-def=\"野兔（宾格）\">зайця</span>。",
+              "hints": [
+                "有个元音会掉",
+                "掉了以后补一个 й"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> ____. (<span class=\"uk-word\" data-def=\"司机\">водій</span>, 司机)",
+              "answer": "водія",
+              "explanation": "人做宾语，<code>-й</code> 变 <code>-я</code>：<span class=\"uk-word\" data-def=\"司机（宾格）\">водія</span>。"
+            },
+            {
+              "prompt": "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"狗（公）\">пес</span> і ____. (<span class=\"uk-word\" data-def=\"兔子\">кролик</span>, 兔子)",
+              "answer": "кролик",
+              "explanation": "у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є 后面用主格，两只动物都不变。换成 <span class=\"uk-word\" data-def=\"（我）有\">маю</span> 才是 <span class=\"uk-word\" data-def=\"兔子（宾格）\">кролика</span>。",
+              "hints": [
+                "先看是 у мене є 还是 маю"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"很；非常\">Дуже</span> <span class=\"uk-word\" data-def=\"（我）喜欢；爱\">люблю</span> ____. (<span class=\"uk-word\" data-def=\"爸爸\">тато</span>, 爸爸)",
+              "answer": "тата",
+              "explanation": "<span class=\"uk-word\" data-def=\"爸爸\">тато</span> 是阳性，宾格 <code>-о</code> 变 <code>-а</code>：<span class=\"uk-word\" data-def=\"爸爸（宾格）\">тата</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）有\">Маю</span> ____. (<span class=\"uk-word\" data-def=\"狗\">собака</span>, 狗)",
+              "answer": "собаку",
+              "explanation": "<span class=\"uk-word\" data-def=\"狗\">собака</span> 是阳性，但词尾是 <code>-а</code>，照样变 <code>-у</code>：<span class=\"uk-word\" data-def=\"狗（宾格）\">собаку</span>。",
+              "hints": [
+                "看词尾，不看性"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）知道；认识\">Знаю</span> ____. (<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span>, 学生)",
+              "answer": "учня",
+              "explanation": "<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span> 的 <code>е</code> 掉了，加 <code>-я</code>：<span class=\"uk-word\" data-def=\"中小学生（男，宾格）\">учня</span>。",
+              "hints": [
+                "有个元音会掉"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> є <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> ____. (<span class=\"uk-word\" data-def=\"熊\">ведмідь</span>, 熊)",
+              "answer": "ведмеді",
+              "explanation": "2 后面用复数主格：<span class=\"uk-word\" data-def=\"熊（复数）\">ведмеді</span>。只说一只、做宾语时才是 <span class=\"uk-word\" data-def=\"熊（宾格）\">ведмедя</span>。",
+              "hints": [
+                "它在这句里不是宾语",
+                "看看数词后面用什么"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）听\">Слухаю</span> ____. (<span class=\"uk-word\" data-def=\"记者（女）\">журналістка</span>, 女记者)",
+              "answer": "журналістку",
+              "explanation": "阴性 <code>-а</code> 变 <code>-у</code>：<span class=\"uk-word\" data-def=\"记者（女，宾格）\">журналістку</span>。"
             }
           ]
         },
         {
           "style": "quiz",
-          "title": "练习 E：判断对错（6题）",
-          "instruction": "判断下面的句子是否合乎语法。错误的请记下正确写法。",
+          "title": "C 辨一辨",
           "questions": [
             {
-              "prompt": "Я бачу учня.",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "учень 有生命 → 宾格 учня（ь 消失 + 飘忽 е 消失 + -я），正确。"
+              "prompt": "哪一句说<strong>错</strong>了？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> <span class=\"uk-word\" data-def=\"兄弟\">брата</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> <span class=\"uk-word\" data-def=\"鸟\">птаха</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> <span class=\"uk-word\" data-def=\"鱼\">рибу</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> <span class=\"uk-word\" data-def=\"狼\">вовк</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（我）喜欢；爱\">Люблю</span> <span class=\"uk-word\" data-def=\"狼\">вовк</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"狼\">вовк</span> 是动物，做宾语要说 <span class=\"uk-word\" data-def=\"狼（宾格）\">вовка</span>。"
             },
             {
-              "prompt": "Я купую стільця.",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "стілець 是无生命 → 宾格 = 主格 → стілець，不是 стільця。"
+              "prompt": "「我有一匹马。」",
+              "options": [
+                "Я <span class=\"uk-word\" data-def=\"（我）有\">маю</span> <span class=\"uk-word\" data-def=\"马\">кінь</span>.",
+                "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є <span class=\"uk-word\" data-def=\"马\">коня</span>.",
+                "Я <span class=\"uk-word\" data-def=\"（我）有\">маю</span> <span class=\"uk-word\" data-def=\"马\">коня</span>."
+              ],
+              "answer": "Я <span class=\"uk-word\" data-def=\"（我）有\">маю</span> <span class=\"uk-word\" data-def=\"马\">коня</span>.",
+              "explanation": "两种说法别混：我有 = у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є + 主格 <span class=\"uk-word\" data-def=\"马\">кінь</span>，或者 <span class=\"uk-word\" data-def=\"（我）有\">маю</span> + 宾格 <span class=\"uk-word\" data-def=\"马（宾格）\">коня</span>。"
             },
             {
-              "prompt": "Я люблю кота.",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "猫是有生命 → кіт → кота，正确。"
+              "prompt": "「我在找一个姑娘和一个小伙子。」",
+              "options": [
+                "Шукаю дівчина й хлопець.",
+                "Шукаю дівчину й хлопця.",
+                "Шукаю дівчину й хлопець.",
+                "Шукаю дівчину й хлопеця."
+              ],
+              "answer": "Шукаю дівчину й хлопця.",
+              "explanation": "两个人都是宾语，都要变。<span class=\"uk-word\" data-def=\"小伙子；男孩\">хлопець</span> 变宾格时 <code>е</code> 要掉：<span class=\"uk-word\" data-def=\"小伙子；男孩（宾格）\">хлопця</span>。"
             },
             {
-              "prompt": "Я бачу хлопеця.",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "хлопець 的飘忽 е 必须消失 → хлопця，不是 хлопеця。",
-              "hints": ["飘忽元音必须真的飘走"]
+              "prompt": "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> <span class=\"uk-word\" data-def=\"工程师\">інженер</span>. Я <span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> ____ і <span class=\"uk-word\" data-def=\"他的；它的\">його</span> ____.（同事，一位）",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"工程师\">інженера</span> … <span class=\"uk-word\" data-def=\"同事\">колегу</span>",
+                "<span class=\"uk-word\" data-def=\"工程师\">інженер</span> … <span class=\"uk-word\" data-def=\"同事\">колегу</span>",
+                "<span class=\"uk-word\" data-def=\"工程师\">інженера</span> … <span class=\"uk-word\" data-def=\"同事\">колега</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"工程师\">інженера</span> … <span class=\"uk-word\" data-def=\"同事\">колегу</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"（我）知道；认识\">знаю</span> 管着两个人：<span class=\"uk-word\" data-def=\"工程师\">інженер</span> 加 <code>-а</code>；<span class=\"uk-word\" data-def=\"同事\">колега</span> 不管男女，都按 <code>-а</code> 变 <code>-у</code>。"
             },
             {
-              "prompt": "Я бачу медсестра.",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "医师 / 护士的女性形式 медсестра 是阴性 → 宾格 -а → -у → медсестру。阴性宾格不分生命。"
+              "prompt": "— <span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span>... — <span class=\"uk-word\" data-def=\"谁（宾格／属格）\">Кого</span>? — ____",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"邻居\">Сусід</span>.",
+                "<span class=\"uk-word\" data-def=\"包\">Сумку</span>.",
+                "<span class=\"uk-word\" data-def=\"邻居\">Сусіда</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"邻居\">Сусіда</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"谁（宾格／属格）\">кого</span> 问的是人或动物，回答也用宾格。问东西用 <span class=\"uk-word\" data-def=\"什么\">що</span>，那时才答 <span class=\"uk-word\" data-def=\"包（宾格）\">Сумку</span>。",
+              "hints": [
+                "кого 是「谁」，不是「什么」"
+              ]
+            }
+          ],
+          "instruction": "看清楚题目要你找对的还是错的。"
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "我爱爷爷，也爱他的狗。（狗用 пес）",
+              "reference": "Я люблю дідуся і його пса.",
+              "rubric": [
+                {
+                  "en": "爱爷爷",
+                  "ideal": "дідуся",
+                  "wrong": [
+                    "дідусь"
+                  ],
+                  "note": "人做宾语，-ь 变 -я"
+                },
+                {
+                  "en": "他的狗",
+                  "ideal": "його пса",
+                  "wrong": [
+                    "його пес",
+                    "його песа"
+                  ],
+                  "note": "його 不变，пес 变 пса"
+                }
+              ]
             },
             {
-              "prompt": "Я бачу зайця.",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "兔子是动物 = 有生命 → заєць → зайця（最复杂的飘忽元音变化）。"
+              "source": "这是我的孙女。我很爱孙女。",
+              "reference": "Це моя онука. Я дуже люблю онуку.",
+              "rubric": [
+                {
+                  "en": "我的孙女",
+                  "ideal": "моя онука",
+                  "wrong": [
+                    "мій онука",
+                    "моя онуку"
+                  ],
+                  "note": "це 后面用主格"
+                },
+                {
+                  "en": "很爱孙女",
+                  "ideal": "люблю онуку",
+                  "accept": [
+                    "онуку"
+                  ],
+                  "wrong": [
+                    "люблю онука"
+                  ],
+                  "note": "宾格 -а 变 -у；люблю онука 是「我爱孙子」"
+                }
+              ]
+            },
+            {
+              "source": "我看见一位翻译和一位女演员。",
+              "reference": "Бачу перекладача й актрису.",
+              "rubric": [
+                {
+                  "en": "翻译",
+                  "ideal": "перекладача",
+                  "wrong": [
+                    "перекладач і",
+                    "перекладач й",
+                    "перекладачя",
+                    "перекладач"
+                  ],
+                  "note": "男性、人，加 -а"
+                },
+                {
+                  "en": "女演员",
+                  "ideal": "актрису",
+                  "wrong": [
+                    "актриса"
+                  ],
+                  "note": "阴性 -а 变 -у"
+                }
+              ]
+            },
+            {
+              "source": "那边是一座山。我看见一头熊和一只狼。",
+              "reference": "Там гора. Я бачу ведмедя й вовка.",
+              "rubric": [
+                {
+                  "en": "那边是一座山",
+                  "ideal": "там гора",
+                  "accept": [
+                    "там є гора",
+                    "гора там"
+                  ],
+                  "wrong": [
+                    "там гору"
+                  ],
+                  "note": "山是主语，用主格"
+                },
+                {
+                  "en": "看见熊",
+                  "ideal": "бачу ведмедя",
+                  "accept": [
+                    "ведмедя"
+                  ],
+                  "wrong": [
+                    "бачу ведмідь",
+                    "бачу ведмідя"
+                  ],
+                  "note": "宾格词干 і 变 е，词尾 -я"
+                },
+                {
+                  "en": "狼",
+                  "ideal": "вовка",
+                  "accept": [],
+                  "note": "й 连着的第二个宾语也要变，加 -а"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "E 回炉：东西做宾语",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> ____. (<span class=\"uk-word\" data-def=\"T 恤\">футболка</span>, T 恤)",
+              "answer": "футболки",
+              "explanation": "2 后面用复数：<span class=\"uk-word\" data-def=\"T 恤（复数）\">футболки</span>。东西的复数做宾语不再变。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）吃\">Їм</span> ____. (<span class=\"uk-word\" data-def=\"粥\">каша</span>, 粥)",
+              "answer": "кашу",
+              "explanation": "阴性 <code>-а</code> 变 <code>-у</code>，前面是 <code>ш</code> 也一样：<span class=\"uk-word\" data-def=\"粥（宾格）\">кашу</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）写\">Пишу</span> <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> ____. (<span class=\"uk-word\" data-def=\"夏天\">літо</span>, 夏天)",
+              "answer": "літо",
+              "explanation": "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> 后面用宾格，中性词的宾格和主格一样。"
             }
           ]
         }
       ]
     },
-
     {
       "type": "summary",
-      "heading": "4. 今日小结",
-      "html": "<p><strong>今天的核心收获：</strong></p><ol><li><strong>有生命阳性宾格 = 加 -а / -я</strong>。硬辅音 → -а（син → сина）；ь / -й → -я（кінь → коня，учень → учня）。</li><li><strong>飘忽元音 8 兄弟</strong>：кота / пса / коня / учня / ведмедя / хлопця / продавця / зайця —— 这是必须能瞬间反应的 8 个高频形式。</li><li><strong>无生命 -ець / -ір 不变</strong>：стілець / палець / вечір 是无生命 → 宾格 = 主格。<strong>看到 -ець / -ень 不要条件反射地变形 —— 先判断有生命 / 无生命。</strong></li><li><strong>阴性永远不分生命</strong>：жінка / медсестра / дитина 都按 -а → -у 处理，不要因为是人就加 -а。</li></ol><p><strong>下节预告：</strong>明天是<strong>第4周复习日 / 期中测试</strong>。把整个 4 周（性 + 数 + 主格 + 宾格）做一次三合一综合测验，检验学习成果。从第5周起进入<strong>动词现在时变位</strong>，乌克兰语终于可以「动起来」。</p>"
+      "heading": "小结",
+      "points": [
+        "人和动物做宾语，阳性要变：硬辅音加 <code>-а</code>，<code>-ь / -й</code> 变 <code>-я</code>。",
+        "<span class=\"uk-word\" data-def=\"狗\">собака</span>、<span class=\"uk-word\" data-def=\"法官\">суддя</span>、<span class=\"uk-word\" data-def=\"同事\">колега</span> 就算是阳性，也按 <code>-а / -я</code> 的词尾变：<span class=\"uk-word\" data-def=\"狗（宾格）\">собаку</span>, <span class=\"uk-word\" data-def=\"法官（宾格）\">суддю</span>, <span class=\"uk-word\" data-def=\"同事（宾格）\">колегу</span>。中性的 <span class=\"uk-word\" data-def=\"小猫\">кошеня</span> 不变。",
+        "词干会动的记宾格整词：<span class=\"uk-word\" data-def=\"猫（宾格）\">кота</span>, <span class=\"uk-word\" data-def=\"狗（公，宾格）\">пса</span>, <span class=\"uk-word\" data-def=\"马（宾格）\">коня</span>, <span class=\"uk-word\" data-def=\"中小学生（男，宾格）\">учня</span>, <span class=\"uk-word\" data-def=\"野兔（宾格）\">зайця</span>, <span class=\"uk-word\" data-def=\"熊（宾格）\">ведмедя</span>, <span class=\"uk-word\" data-def=\"售货员（宾格）\">продавця</span>。",
+        "у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є 后面用主格，<span class=\"uk-word\" data-def=\"（我）有\">маю</span> 后面用宾格。"
+      ],
+      "next": "第 4 周第 7 天，综合测验：读一段短文，再把四周的内容混在一起练。"
     }
   ]
 }

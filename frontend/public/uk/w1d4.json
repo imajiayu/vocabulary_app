@@ -1,367 +1,547 @@
 {
-  "title": "第1周 第4天 — 中性名词：-о/-е/-я 结尾规则",
-  "objective": "<strong>学习目标：</strong>深入掌握乌克兰语中性名词的三种词尾特征（-о、-е、-я），重点学会区分 -я 结尾的阴性名词与中性名词，并能对阳性、阴性、中性三种性别进行综合辨析。",
+  "title": "第1周 第4天 — 中性名词",
+  "objective": "认出中性名词的几种样子，尤其是 питання、ім'я、таксі 这些容易看错的词，说对 моє 和 воно。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "回顾",
+      "heading": "先回忆",
       "blocks": [
-        { "type": "p", "html": "前两天我们分别学习了<strong>阳性</strong>和<strong>阴性</strong>名词的判断规则：" },
-        { "type": "grammar-box", "html": "<pre>\n第1天 — 阳性（чоловічий рід）：\n  以辅音结尾 → <span class=\"uk-word\" data-def=\"桌子\">стіл</span>(-л), <span class=\"uk-word\" data-def=\"公园\">парк</span>(-к), <span class=\"uk-word\" data-def=\"公交车\">автобус</span>(-с), <span class=\"uk-word\" data-def=\"电话\">телефон</span>(-н)\n\n第2天 — 阴性（жіночий рід）：\n  以 -а 结尾 → <span class=\"uk-word\" data-def=\"学校\">школа</span>, <span class=\"uk-word\" data-def=\"工作\">робота</span>, <span class=\"uk-word\" data-def=\"汽车\">машина</span>, <span class=\"uk-word\" data-def=\"星星\">зірка</span>\n  以 -я 结尾 → <span class=\"uk-word\" data-def=\"厨房\">кухня</span>, <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>, <span class=\"uk-word\" data-def=\"希望\">надія</span>, <span class=\"uk-word\" data-def=\"街道\">вулиця</span>\n</pre>" },
-        { "type": "p", "html": "今天要补全拼图的最后一块：<strong>中性名词</strong>（середній рід）！学完今天，你就掌握了判断名词性别的完整规则体系。" },
-        { "type": "tip", "html": "<strong>快速回忆口诀：</strong>辅音找阳性，-а/-я 找阴性，-о/-е 找中性。今天我们要在这个基础上加一条特殊规则！" }
+        {
+          "type": "p",
+          "html": "<code>-о / -е</code> 结尾配 <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>、<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>、<span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>：<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"村庄\">село</span>, <span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span> <span class=\"uk-word\" data-def=\"床\">ліжко</span>。"
+        },
+        {
+          "type": "p",
+          "html": "<code>-я</code> 结尾配 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>, <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"历史；故事\">історія</span>。今天会看到一些以 <code>-я</code> 结尾、却不是阴性的词。"
+        }
       ]
     },
-
     {
       "type": "grammar",
-      "heading": "1. 语法讲解",
+      "heading": "今天的规则",
       "blocks": [
-        { "type": "h3", "text": "1.1 中性名词的三种词尾" },
-        { "type": "p", "html": "中性名词有<strong>三种</strong>词尾形式：" },
-        { "type": "grammar-box", "html": "<pre>\n中性名词词尾规则（середній рід）：\n\n┌─────────────────┬──────────────────────────────────────────────┐\n│  词尾            │  说明                                        │\n├─────────────────┼──────────────────────────────────────────────┤\n│  -о             │  最常见！约占中性名词的 60%以上                 │\n│  -е             │  第二常见                                      │\n│  -я（-ння/-ття） │  特殊形式：仅限双辅音 + я                      │\n└─────────────────┴──────────────────────────────────────────────┘\n\n代词对应：<span class=\"uk-word\">воно</span>（它）\n</pre>" },
-
-        { "type": "h3", "text": "1.2 以 -о 结尾的中性名词（最常见）" },
-        { "type": "p", "html": "这是中性名词最典型、最容易识别的形式。看到 <strong>-о 结尾</strong>，几乎可以直接判断为中性。" },
-        { "type": "p", "html": "<strong>常见模式：</strong>" },
         {
-          "type": "ul",
-          "items": [
-            "单音节或双音节：<span class=\"uk-word\" data-def=\"窗户\">вікно</span>（窗户）、<span class=\"uk-word\" data-def=\"单词\">слово</span>（单词）、<span class=\"uk-word\" data-def=\"天空\">небо</span>（天空）",
-            "三音节：<span class=\"uk-word\" data-def=\"湖\">озеро</span>（湖）、<span class=\"uk-word\" data-def=\"树\">дерево</span>（树）、<span class=\"uk-word\" data-def=\"苹果\">яблуко</span>（苹果）",
-            "-ло 后缀：<span class=\"uk-word\" data-def=\"身体\">тіло</span>（身体）、<span class=\"uk-word\" data-def=\"油/黄油\">масло</span>（黄油/油）、<span class=\"uk-word\" data-def=\"村庄\">село</span>（村庄）、<span class=\"uk-word\" data-def=\"扶手椅\">крісло</span>（扶手椅）"
-          ]
+          "type": "grammar-box",
+          "html": "中性名词除了 <code>-о / -е</code>，还有这几种：<br>两个相同辅音 + <code>-я</code>：<span class=\"uk-word\" data-def=\"问题\">питання</span>, <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>, <span class=\"uk-word\" data-def=\"生活；生命\">життя</span><br>两个带撇号的词：<span class=\"uk-word\" data-def=\"名字\">ім'я</span>, <span class=\"uk-word\" data-def=\"健康\">здоров'я</span><br>外来词：<span class=\"uk-word\" data-def=\"出租车\">таксі</span>, <span class=\"uk-word\" data-def=\"菜单\">меню</span>"
         },
-        { "type": "note", "html": "<strong>与阳性特例的区分：</strong><span class=\"uk-word\" data-def=\"爸爸\">тато</span>（爸爸）和 <span class=\"uk-word\" data-def=\"父亲\">батько</span>（父亲）虽然也以 -о 结尾，但它们是<strong>阳性特例</strong>（指男性的称呼）。这类特例非常少，除了人称特例外，-о 结尾基本都是中性。" },
-        { "type": "tip", "html": "<strong>记忆窍门：</strong>-о 结尾 → 中性。这跟代词 <span class=\"uk-word\">воно</span>（它）的词尾一致！<span class=\"uk-word\">воно</span> 指代中性名词，都是 -о 结尾。" },
-
-        { "type": "h3", "text": "1.3 以 -е 结尾的中性名词" },
-        { "type": "p", "html": "以 -е 结尾的中性名词也很常见，常出现在以下模式中：" },
-        { "type": "grammar-box", "html": "<pre>\n-е 结尾中性名词常见组合：\n\n-це  →  <span class=\"uk-word\" data-def=\"心脏\">серце</span>（心脏）、<span class=\"uk-word\" data-def=\"鸡蛋\">яйце</span>（鸡蛋）、<span class=\"uk-word\" data-def=\"太阳\">сонце</span>（太阳）\n-ре  →  <span class=\"uk-word\" data-def=\"海\">море</span>（海）\n-ле  →  <span class=\"uk-word\" data-def=\"田野\">поле</span>（田野）\n-ще  →  <span class=\"uk-word\" data-def=\"地方\">місце</span>（地方/座位）、<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>（姓氏）\n</pre>" },
-        { "type": "note", "html": "<strong>好消息：</strong>-е 结尾只出现在中性名词中，不会与阴性（-а/-я）或阳性（辅音）混淆。所以看到 -е 结尾 → 直接判断为中性！" },
-        { "type": "tip", "html": "<strong>记忆技巧：</strong>-це 结尾的名词特别多中性词！<span class=\"uk-word\" data-def=\"心脏\">серце</span>（心脏）、<span class=\"uk-word\" data-def=\"鸡蛋\">яйце</span>（鸡蛋）、<span class=\"uk-word\" data-def=\"太阳\">сонце</span>（太阳）——想象「太阳、心脏、鸡蛋」这三样圆圆的东西，都是中性 -це 结尾。" },
-
-        { "type": "h3", "text": "1.4 以 -я 结尾的中性名词（重点难点！）" },
-        { "type": "p", "html": "这是今天<strong>最关键</strong>的内容！" },
-        { "type": "p", "html": "第2天我们学过 -я 结尾通常是<strong>阴性</strong>：<span class=\"uk-word\" data-def=\"厨房\">кухня</span>、<span class=\"uk-word\" data-def=\"歌曲\">пісня</span>、<span class=\"uk-word\" data-def=\"希望\">надія</span>... 但有一些 -я 结尾的名词是<strong>中性</strong>的！" },
-        { "type": "p", "html": "怎么区分呢？关键看 <strong>-я 前面的部分</strong>：" },
-        { "type": "grammar-box", "html": "<pre>\n-я 结尾名词的性别判断：\n\n┌─────────────────┬────────┬─────────────────────────────────┐\n│  词尾模式        │  性别   │  例词                           │\n├─────────────────┼────────┼─────────────────────────────────┤\n│  -ння           │  中性   │  <span class=\"uk-word\" data-def=\"作业\">завдання</span>, <span class=\"uk-word\" data-def=\"问题\">питання</span>, <span class=\"uk-word\" data-def=\"学习\">навчання</span>    │\n│  -ття           │  中性   │  <span class=\"uk-word\" data-def=\"生命\">життя</span>, <span class=\"uk-word\" data-def=\"鞋子\">взуття</span>                  │\n│  -м'я           │  中性   │  <span class=\"uk-word\" data-def=\"名字\">ім'я</span>                          │\n│  -ччя/-сся      │  中性   │  <span class=\"uk-word\" data-def=\"脸\">обличчя</span>, <span class=\"uk-word\" data-def=\"头发\">волосся</span>              │\n├─────────────────┼────────┼─────────────────────────────────┤\n│  -ня（单 н）     │  阴性   │  <span class=\"uk-word\" data-def=\"厨房\">кухня</span>, <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>, <span class=\"uk-word\" data-def=\"医院\">лікарня</span>       │\n│  -ія            │  阴性   │  <span class=\"uk-word\" data-def=\"希望\">надія</span>, <span class=\"uk-word\" data-def=\"历史\">історія</span>, <span class=\"uk-word\" data-def=\"职业\">професія</span>     │\n│  -ця            │  阴性   │  <span class=\"uk-word\" data-def=\"街道\">вулиця</span>, <span class=\"uk-word\" data-def=\"车站\">станція</span>              │\n│  -ля            │  阴性   │  <span class=\"uk-word\" data-def=\"土地\">земля</span>                         │\n└─────────────────┴────────┴─────────────────────────────────┘\n</pre>" },
-        { "type": "error-warn", "html": "<strong>这是中文母语者最易混淆的重点！</strong><p>记住核心区分法：<strong>双辅音 + -я = 中性</strong>（-ння、-ття、-ччя、-сся），<strong>单辅音/元音 + -я = 阴性</strong>（-ня、-ія、-ця、-ля）。</p><p>对比：</p><ul><li><span class=\"uk-word\" data-def=\"学习\">навчання</span>（学习）= навча<strong>ння</strong> → 双 н + я → <strong>中性</strong></li><li><span class=\"uk-word\" data-def=\"厨房\">кухня</span>（厨房）= кух<strong>ня</strong> → 单 н + я → <strong>阴性</strong></li><li><span class=\"uk-word\" data-def=\"生命\">життя</span>（生活）= жи<strong>ття</strong> → 双 т + я → <strong>中性</strong></li><li><span class=\"uk-word\" data-def=\"希望\">надія</span>（希望）= наді<strong>я</strong> → 元音 + я → <strong>阴性</strong></li></ul>" },
-        { "type": "tip", "html": "<strong>助记口诀：</strong>「双辅中，单辅阴」——双辅音（нн、тт、чч、сс）加 -я 是中性，单辅音加 -я 是阴性。" },
-
-        { "type": "h3", "text": "1.5 -ння 中性名词的来源" },
-        { "type": "p", "html": "很多 -ння 结尾的中性名词是从<strong>动词</strong>派生来的（类似中文的「学习」既是动词也是名词）：" },
         {
           "type": "table",
-          "headers": ["动词", "", "中性名词（-ння）", "中文"],
-          "firstColWord": true,
+          "headers": [
+            "样子",
+            "例词",
+            "搭配"
+          ],
           "rows": [
-            ["<span class=\"uk-word\">навчати</span>", "→", "<span class=\"uk-word\" data-def=\"学习\">навчання</span>", "学习/教育"],
-            ["<span class=\"uk-word\">питати</span>", "→", "<span class=\"uk-word\" data-def=\"问题\">питання</span>", "问题/提问"],
-            ["<span class=\"uk-word\">читати</span>", "→", "<span class=\"uk-word\" data-def=\"阅读\">читання</span>", "阅读"],
-            ["<span class=\"uk-word\">кохати</span>", "→", "<span class=\"uk-word\" data-def=\"爱情\">кохання</span>", "爱情"],
-            ["<span class=\"uk-word\">оповідати</span>", "→", "<span class=\"uk-word\" data-def=\"故事\">оповідання</span>", "故事/短篇小说"]
+            [
+              "<code>-о / -е</code>",
+              "<span class=\"uk-word\" data-def=\"天空\">небо</span>, <span class=\"uk-word\" data-def=\"树\">дерево</span>, <span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>",
+              "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>"
+            ],
+            [
+              "双辅音 + <code>-я</code>",
+              "<span class=\"uk-word\" data-def=\"问题\">питання</span>, <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>, <span class=\"uk-word\" data-def=\"生活；生命\">життя</span>",
+              "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"问题\">питання</span>"
+            ],
+            [
+              "<code>-'я</code>（单独记）",
+              "<span class=\"uk-word\" data-def=\"名字\">ім'я</span>, <span class=\"uk-word\" data-def=\"健康\">здоров'я</span>",
+              "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"名字\">ім'я</span>"
+            ],
+            [
+              "不变形的外来词",
+              "<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>, <span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span>, <span class=\"uk-word\" data-def=\"地铁\">метро</span>, <span class=\"uk-word\" data-def=\"照片\">фото</span>, <span class=\"uk-word\" data-def=\"出租车\">таксі</span>, <span class=\"uk-word\" data-def=\"菜单\">меню</span>",
+              "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"出租车\">таксі</span>"
+            ],
+            [
+              "动物幼崽",
+              "<span class=\"uk-word\" data-def=\"小猫\">кошеня</span>",
+              "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"小猫\">кошеня</span>"
+            ]
           ]
         },
-        { "type": "note", "html": "<strong>规律小结：</strong>如果一个 -ння 结尾的词看起来像某个动词的名词形式，它几乎一定是中性。这个规律非常稳定！" },
-
-        { "type": "h3", "text": "1.6 特殊中性名词：ім'я" },
-        { "type": "p", "html": "<span class=\"uk-word\" data-def=\"名字\">ім'я</span>（名字）是一个需要特别记忆的中性名词。它以 -м'я 结尾，不属于 -ння/-ття 模式，但仍然是中性。这是极少数的特例之一。" },
-
-        { "type": "h3", "text": "1.7 三种性别综合对比" },
-        { "type": "p", "html": "学完三天，我们把所有规则汇总：" },
-        { "type": "grammar-box", "html": "<pre>\n乌克兰语名词性别判断 — 完整规则：\n\n┌──────────┬───────────────────────────────────────────┐\n│  阳性     │  辅音结尾                                  │\n│  <span class=\"uk-word\">він</span>     │  <span class=\"uk-word\" data-def=\"桌子\">стіл</span>, <span class=\"uk-word\" data-def=\"公园\">парк</span>, <span class=\"uk-word\" data-def=\"公交车\">автобус</span>, <span class=\"uk-word\" data-def=\"电话\">телефон</span>          │\n├──────────┼───────────────────────────────────────────┤\n│  阴性     │  -а / -я（单辅音+-я）结尾                   │\n│  <span class=\"uk-word\">вона</span>    │  <span class=\"uk-word\" data-def=\"学校\">школа</span>, <span class=\"uk-word\" data-def=\"工作\">робота</span>, <span class=\"uk-word\" data-def=\"厨房\">кухня</span>, <span class=\"uk-word\" data-def=\"希望\">надія</span>          │\n├──────────┼───────────────────────────────────────────┤\n│  中性     │  -о / -е / -ння / -ття 结尾                │\n│  <span class=\"uk-word\">воно</span>    │  <span class=\"uk-word\" data-def=\"窗户\">вікно</span>, <span class=\"uk-word\" data-def=\"海\">море</span>, <span class=\"uk-word\" data-def=\"学习\">навчання</span>, <span class=\"uk-word\" data-def=\"生命\">життя</span>          │\n└──────────┴───────────────────────────────────────────┘\n\n特例（需记忆）：\n  <span class=\"uk-word\" data-def=\"爸爸\">тато</span>、<span class=\"uk-word\" data-def=\"父亲\">батько</span> → 阳性（指男性）\n  <span class=\"uk-word\" data-def=\"名字\">ім'я</span> → 中性（-м'я 结尾）\n</pre>" },
-        { "type": "tip", "html": "<strong>终极判断流程：</strong><br>1. 以辅音结尾？→ 阳性<br>2. 以 -а 结尾？→ 阴性<br>3. 以 -о 结尾？→ 中性（除了 <span class=\"uk-word\" data-def=\"爸爸\">тато</span>/<span class=\"uk-word\" data-def=\"父亲\">батько</span>）<br>4. 以 -е 结尾？→ 中性<br>5. 以 -я 结尾？→ 看前面：双辅音 = 中性，其他 = 阴性<br>6. 以 -ь 结尾？→ 需要记忆（第4天学习）" }
+        {
+          "type": "h3",
+          "text": "以 -я 结尾的词，看前一个字母"
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 和 <span class=\"uk-word\" data-def=\"问题\">питання</span> 都以 <code>-ня</code> 结尾。区别在前一个字母：<code>-хн-</code> 是两个不同的辅音，<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 照常是阴性；<code>-нн-</code> 是同一个辅音写两遍，<span class=\"uk-word\" data-def=\"问题\">питання</span> 是中性。<span class=\"uk-word\" data-def=\"法官\">суддя</span>（法官）里也有双辅音，但它指人，第 1 周第 6 天再说。另有个别词不守这条，比如 <code>стаття</code>（文章）是阴性，以后遇到再单独记。"
+        },
+        {
+          "type": "p",
+          "html": "撇号加 <code>-я</code> 没有统一答案，词表里就三个，直接记：<span class=\"uk-word\" data-def=\"家庭\">сім'я</span> 阴性，<span class=\"uk-word\" data-def=\"名字\">ім'я</span> 和 <span class=\"uk-word\" data-def=\"健康\">здоров'я</span> 中性。"
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"小猫\">кошеня</span> 的 <code>-я</code> 前只有一个辅音，却是中性。表示动物幼崽的这类词都是中性，第 2 周还会遇到小狗和小牛。"
+        },
+        {
+          "type": "h3",
+          "text": "外来词"
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>、<span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span>、<span class=\"uk-word\" data-def=\"地铁\">метро</span>、<span class=\"uk-word\" data-def=\"照片\">фото</span> 本来就以 <code>-о / -е</code> 结尾，按老规则也是中性。真正要记的是 <span class=\"uk-word\" data-def=\"出租车\">таксі</span> 和 <span class=\"uk-word\" data-def=\"菜单\">меню</span>。这六个词还有一个特点：以后学复数和变格时，它们始终是这一个样子。"
+        },
+        {
+          "type": "p",
+          "html": "外来词不等于中性。<span class=\"uk-word\" data-def=\"电话；手机\">телефон</span>、<span class=\"uk-word\" data-def=\"餐厅\">ресторан</span> 也是外来词，以辅音结尾，照样是阳性：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"电话；手机\">телефон</span>。"
+        },
+        {
+          "type": "error-warn",
+          "html": "看到 <code>-я</code> 就说 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>，是这一课最常见的错：<br><s>моя питання</s> → <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"问题\">питання</span><br><s>моя ім'я</s> → <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"名字\">ім'я</span>"
+        },
+        {
+          "type": "note",
+          "html": "填表时会同时见到 <span class=\"uk-word\" data-def=\"名字\">ім'я</span> 和 <span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>：<span class=\"uk-word\" data-def=\"名字\">ім'я</span> 是名，<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span> 是姓。"
+        },
+        {
+          "type": "tip",
+          "html": "城市名按自己的词尾算：<span class=\"uk-word\" data-def=\"基辅\">Київ</span>、<span class=\"uk-word\" data-def=\"利沃夫\">Львів</span> 是阳性，<span class=\"uk-word\" data-def=\"敖德萨\">Одеса</span> 是阴性。但在 <span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"基辅\">Київ</span>, <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"城市\">місто</span> 里，<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> 跟的是 <span class=\"uk-word\" data-def=\"城市\">місто</span>，所以用中性。"
+        }
       ]
     },
-
     {
-      "type": "exercises",
-      "heading": "2. 练习题",
+      "type": "examples",
+      "heading": "例句",
       "groups": [
         {
-          "style": "quiz",
-          "title": "练习 A：中性名词词尾分类（6题）",
-          "instruction": "判断以下中性名词是以 -о、-е 还是 -я 结尾。",
-          "questions": [
+          "heading": "填表和上课",
+          "items": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"窗户\">вікно</span>（窗户）",
-              "options": ["-о", "-е", "-я"],
-              "answer": "-о",
-              "explanation": "вікно 以 -о 结尾，最常见的中性名词词尾。"
+              "text": "Це твоє ім'я? — Так. А це моє прізвище.",
+              "translation": "这是你的名字吗？——是。这个是我的姓。"
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"海\">море</span>（海）",
-              "options": ["-о", "-е", "-я"],
-              "answer": "-е",
-              "explanation": "море 以 -е 结尾。"
+              "text": "Де твоє завдання? — Ось воно.",
+              "translation": "你的作业在哪儿？——在这儿。"
             },
             {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"作业\">завдання</span>（作业）",
-              "options": ["-о", "-е", "-я"],
-              "answer": "-я",
-              "explanation": "завдання 以 -ння 结尾，属于 -я 类中性名词。"
+              "text": "Це моє питання, а де твоє?",
+              "translation": "这是我的问题，你的呢？"
             },
             {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"太阳\">сонце</span>（太阳）",
-              "options": ["-о", "-е", "-я"],
-              "answer": "-е",
-              "explanation": "сонце 以 -це 结尾，属于 -е 类中性名词。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"油/黄油\">масло</span>（黄油）",
-              "options": ["-о", "-е", "-я"],
-              "answer": "-о",
-              "explanation": "масло 以 -о 结尾。"
-            },
-            {
-              "prompt": "6. <span class=\"uk-word\" data-def=\"生命\">життя</span>（生活）",
-              "options": ["-о", "-е", "-я"],
-              "answer": "-я",
-              "explanation": "життя 以 -ття 结尾，属于 -я 类中性名词。"
+              "text": "Це твоє слово, а це моє.",
+              "translation": "这是你的单词，这是我的。"
             }
           ]
         },
         {
-          "style": "quiz",
-          "title": "练习 B：-я 结尾名词是阴性还是中性？（8题）",
-          "instruction": "这是今天的重点难点！判断以下 -я 结尾的名词是<strong>阴性</strong>还是<strong>中性</strong>。记住：「双辅中，单辅阴」。",
-          "questions": [
+          "heading": "在城里",
+          "items": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"学习\">навчання</span>（学习）",
-              "options": ["阴性", "中性"],
-              "answer": "中性",
-              "explanation": "навчання = навча-ння，双辅音 нн + -я → 中性。"
+              "text": "Це Київ, моє місто.",
+              "translation": "这是基辅，我的城市。"
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"厨房\">кухня</span>（厨房）",
-              "options": ["阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "кухня = кух-ня，单辅音 н + -я → 阴性。"
+              "text": "Де метро? — Воно там.",
+              "translation": "地铁在哪儿？——在那儿。"
             },
             {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"生命\">життя</span>（生活）",
-              "options": ["阴性", "中性"],
-              "answer": "中性",
-              "explanation": "життя = жи-ття，双辅音 тт + -я → 中性。"
+              "text": "Тут кафе, а там кіно.",
+              "translation": "这儿是咖啡馆，那边是电影院。"
             },
             {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"希望\">надія</span>（希望）",
-              "options": ["阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "надія = наді-я，元音 і + -я → 阴性（-ія 模式）。"
+              "text": "Це твоє таксі? — Ні, моє там.",
+              "translation": "这是你的出租车吗？——不是，我的在那边。"
             },
             {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"问题\">питання</span>（问题）",
-              "options": ["阴性", "中性"],
-              "answer": "中性",
-              "explanation": "питання = пита-ння，双辅音 нн + -я → 中性。"
-            },
-            {
-              "prompt": "6. <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>（歌曲）",
-              "options": ["阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "пісня = піс-ня，单辅音 н + -я → 阴性。"
-            },
-            {
-              "prompt": "7. <span class=\"uk-word\" data-def=\"鞋子\">взуття</span>（鞋子）",
-              "options": ["阴性", "中性"],
-              "answer": "中性",
-              "explanation": "взуття = взу-ття，双辅音 тт + -я → 中性。"
-            },
-            {
-              "prompt": "8. <span class=\"uk-word\" data-def=\"街道\">вулиця</span>（街道）",
-              "options": ["阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "вулиця = вули-ця，单辅音 ц + -я → 阴性。"
+              "text": "Меню тут? — Ні, воно там.",
+              "translation": "菜单在这儿吗？——不，在那边。"
             }
           ]
         },
         {
-          "style": "quiz",
-          "title": "练习 C：三种性别综合判断（10题）",
-          "instruction": "判断以下名词的性别，三种性别都有！",
-          "questions": [
+          "heading": "照片和小猫",
+          "items": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"树\">дерево</span>（树）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "дерево 以 -о 结尾，中性。"
+              "text": "Це твоє фото? — Так. Тут я, а там море.",
+              "translation": "这是你的照片吗？——是。这儿是我，那边是海。"
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"学校\">школа</span>（学校）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "школа 以 -а 结尾，阴性。"
+              "text": "Ось небо, ось озеро, а ось моє село.",
+              "translation": "这是天空，这是湖，这是我的村子。"
             },
             {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"商店\">магазин</span>（商店）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "магазин 以辅音 -н 结尾，阳性。"
-            },
-            {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"太阳\">сонце</span>（太阳）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "сонце 以 -е 结尾（-це 组合），中性。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"医院\">лікарня</span>（医院）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "лікарня 以 -ня 结尾（单辅音 н），阴性。"
-            },
-            {
-              "prompt": "6. <span class=\"uk-word\" data-def=\"爱情\">кохання</span>（爱情）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "кохання 以 -ння 结尾（双辅音 нн），中性。"
-            },
-            {
-              "prompt": "7. <span class=\"uk-word\" data-def=\"火车\">потяг</span>（火车）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "потяг 以辅音 -г 结尾，阳性。"
-            },
-            {
-              "prompt": "8. <span class=\"uk-word\" data-def=\"地方\">місце</span>（地方）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "місце 以 -е 结尾（-це 组合），中性。"
-            },
-            {
-              "prompt": "9. <span class=\"uk-word\" data-def=\"路\">дорога</span>（路）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "дорога 以 -а 结尾，阴性。"
-            },
-            {
-              "prompt": "10. <span class=\"uk-word\" data-def=\"名字\">ім'я</span>（名字）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "ім'я 以 -м'я 结尾，特殊中性名词。"
+              "text": "Хто це? — Це моє кошеня.",
+              "translation": "这是谁？——这是我的小猫。"
             }
           ]
         },
         {
-          "style": "quiz",
-          "title": "练习 D：用代词替代名词（5题）",
-          "instruction": "用 <span class=\"uk-word\">він</span>（阳性）、<span class=\"uk-word\">вона</span>（阴性）、<span class=\"uk-word\">воно</span>（中性）替代名词：",
-          "questions": [
+          "heading": "心里话",
+          "items": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"湖\">Озеро</span> — це _____.",
-              "options": ["він", "вона", "воно"],
-              "answer": "воно",
-              "explanation": "озеро 以 -о 结尾，中性 → воно。"
+              "text": "Це моє життя.",
+              "translation": "这是我的生活。"
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"工作\">Робота</span> — це _____.",
-              "options": ["він", "вона", "воно"],
-              "answer": "вона",
-              "explanation": "робота 以 -а 结尾，阴性 → вона。"
-            },
-            {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"学习\">Навчання</span> — це _____.",
-              "options": ["він", "вона", "воно"],
-              "answer": "воно",
-              "explanation": "навчання 以 -ння 结尾，中性 → воно。"
-            },
-            {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"课\">Урок</span> — це _____.",
-              "options": ["він", "вона", "воно"],
-              "answer": "він",
-              "explanation": "урок 以辅音 -к 结尾，阳性 → він。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"太阳\">Сонце</span> — це _____.",
-              "options": ["він", "вона", "воно"],
-              "answer": "воно",
-              "explanation": "сонце 以 -е 结尾，中性 → воно。"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 E：找出不同性别的词（5题）",
-          "instruction": "每组中有一个词的性别与其他三个不同，找出它。",
-          "questions": [
-            {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"窗户\">вікно</span> / <span class=\"uk-word\" data-def=\"湖\">озеро</span> / <span class=\"uk-word\" data-def=\"公园\">парк</span> / <span class=\"uk-word\" data-def=\"天空\">небо</span>",
-              "options": ["вікно", "озеро", "парк", "небо"],
-              "answer": "парк",
-              "explanation": "вікно、озеро、небо 都是中性（-о 结尾），парк 是阳性（辅音结尾）。"
-            },
-            {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"学校\">школа</span> / <span class=\"uk-word\" data-def=\"工作\">робота</span> / <span class=\"uk-word\" data-def=\"海\">море</span> / <span class=\"uk-word\" data-def=\"汽车\">машина</span>",
-              "options": ["школа", "робота", "море", "машина"],
-              "answer": "море",
-              "explanation": "школа、робота、машина 都是阴性（-а 结尾），море 是中性（-е 结尾）。"
-            },
-            {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"学习\">навчання</span> / <span class=\"uk-word\" data-def=\"厨房\">кухня</span> / <span class=\"uk-word\" data-def=\"问题\">питання</span> / <span class=\"uk-word\" data-def=\"爱情\">кохання</span>",
-              "options": ["навчання", "кухня", "питання", "кохання"],
-              "answer": "кухня",
-              "explanation": "навчання、питання、кохання 都是中性（-ння 结尾），кухня 是阴性（-ня 结尾，单辅音）。"
-            },
-            {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"身体\">тіло</span> / <span class=\"uk-word\" data-def=\"油/黄油\">масло</span> / <span class=\"uk-word\" data-def=\"桌子\">стіл</span> / <span class=\"uk-word\" data-def=\"村庄\">село</span>",
-              "options": ["тіло", "масло", "стіл", "село"],
-              "answer": "стіл",
-              "explanation": "тіло、масло、село 都是中性（-о 结尾），стіл 是阳性（辅音结尾）。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"太阳\">сонце</span> / <span class=\"uk-word\" data-def=\"星星\">зірка</span> / <span class=\"uk-word\" data-def=\"田野\">поле</span> / <span class=\"uk-word\" data-def=\"地方\">місце</span>",
-              "options": ["сонце", "зірка", "поле", "місце"],
-              "answer": "зірка",
-              "explanation": "сонце、поле、місце 都是中性（-е 结尾），зірка 是阴性（-а 结尾）。"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 F：规则判断（5题）",
-          "instruction": "根据今天学的规则回答以下问题。",
-          "questions": [
-            {
-              "prompt": "1. 以 -о 结尾的名词通常是什么性别？",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "-о 结尾是中性名词最常见的词尾。"
-            },
-            {
-              "prompt": "2. 以 -ння 结尾的名词是什么性别？",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "-ння 是双辅音 + -я，中性名词的标志。"
-            },
-            {
-              "prompt": "3. 以 -ня（单 н）结尾的名词是什么性别？",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "-ня 是单辅音 + -я，阴性名词的词尾。"
-            },
-            {
-              "prompt": "4. 以 -ття 结尾的名词是什么性别？",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "-ття 是双辅音 тт + -я，中性名词。"
-            },
-            {
-              "prompt": "5. 中性名词用哪个代词指代？",
-              "options": ["він", "вона", "воно"],
-              "answer": "воно",
-              "explanation": "中性名词用 воно 指代。"
+              "text": "Це твоє здоров'я, а не моє.",
+              "translation": "这是你的身体，不是我的。（劝人爱惜健康）"
             }
           ]
         }
       ]
     },
-
+    {
+      "type": "exercises",
+      "heading": "练习",
+      "groups": [
+        {
+          "style": "quiz",
+          "title": "A 认一认",
+          "instruction": "碰到 <code>-я</code>，多看前一个字母。",
+          "questions": [
+            {
+              "prompt": "哪一组三个词都是中性？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"问题\">питання</span>, <span class=\"uk-word\" data-def=\"海\">море</span>, <span class=\"uk-word\" data-def=\"出租车\">таксі</span>",
+                "<span class=\"uk-word\" data-def=\"问题\">питання</span>, <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>, <span class=\"uk-word\" data-def=\"城市\">місто</span>",
+                "<span class=\"uk-word\" data-def=\"名字\">ім'я</span>, <span class=\"uk-word\" data-def=\"家庭\">сім'я</span>, <span class=\"uk-word\" data-def=\"湖\">озеро</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"问题\">питання</span>, <span class=\"uk-word\" data-def=\"海\">море</span>, <span class=\"uk-word\" data-def=\"出租车\">таксі</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"歌曲\">пісня</span> 的 <code>-я</code> 前是两个不同的辅音，是阴性；<span class=\"uk-word\" data-def=\"家庭\">сім'я</span> 也是阴性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> ____. 哪个词放不进去？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"生活；生命\">життя</span>",
+                "<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>",
+                "<span class=\"uk-word\" data-def=\"厨房\">кухня</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"厨房\">кухня</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 是阴性，要说 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"厨房\">кухня</span>。<span class=\"uk-word\" data-def=\"生活；生命\">життя</span> 是双辅音 <code>тт</code> 加 <code>-я</code>，<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span> 以 <code>-е</code> 结尾，都是中性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"出租车\">таксі</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>",
+                "<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>",
+                "<span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"出租车\">таксі</span> 以 <code>-і</code> 结尾，看词尾看不出来，要记住它是中性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"名字\">ім'я</span>? (你的)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"名字\">ім'я</span> 是中性，用 <span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>。它和 <span class=\"uk-word\" data-def=\"家庭\">сім'я</span> 只差一个字母，性却不同。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"健康\">здоров'я</span> 是哪个性？",
+              "options": [
+                "阴性",
+                "中性",
+                "阳性"
+              ],
+              "answer": "中性",
+              "explanation": "和 <span class=\"uk-word\" data-def=\"名字\">ім'я</span> 一样是中性：<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"健康\">здоров'я</span>。"
+            },
+            {
+              "prompt": "哪个词和 <span class=\"uk-word\" data-def=\"菜单\">меню</span> 的性相同？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"餐厅\">ресторан</span>",
+                "<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>",
+                "<span class=\"uk-word\" data-def=\"灯\">лампа</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"菜单\">меню</span> 是中性，<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span> 以 <code>-е</code> 结尾，也是中性。<span class=\"uk-word\" data-def=\"餐厅\">ресторан</span> 是阳性，<span class=\"uk-word\" data-def=\"灯\">лампа</span> 是阴性。"
+            },
+            {
+              "prompt": "Де ____ <span class=\"uk-word\" data-def=\"小猫\">кошеня</span>? (你的)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"小猫\">кошеня</span> 指动物幼崽，是中性，不能因为以 <code>-я</code> 结尾就说 <s>твоя</s>。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "B 变一变",
+          "instruction": "按名词的性写出正确的形式。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>. (<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>, 我的)",
+              "answer": "моє",
+              "explanation": "<code>-нн-</code> 加 <code>-я</code>，<span class=\"uk-word\" data-def=\"任务；作业\">завдання</span> 是中性。",
+              "hints": [
+                "-я 前面的两个字母一样吗？"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span>? (<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>, 你的)",
+              "answer": "твоя",
+              "explanation": "<span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span> 以 <code>-ія</code> 结尾，前面没有双辅音，是阴性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"照片\">фото</span>? (<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>, 你的，指一张)",
+              "answer": "твоє",
+              "explanation": "<span class=\"uk-word\" data-def=\"照片\">фото</span> 以 <code>-о</code> 结尾，是中性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>? — ____ <span class=\"uk-word\" data-def=\"那里\">там</span>. (它)",
+              "answer": "воно",
+              "explanation": "<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span> 以 <code>-е</code> 结尾，是中性，「它」用 <span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span> <span class=\"uk-word\" data-def=\"问题\">питання</span>? — <span class=\"uk-word\" data-def=\"是的；对\">Так</span>, ____. (我的)",
+              "answer": "моє",
+              "explanation": "省掉的词是 <span class=\"uk-word\" data-def=\"问题\">питання</span>，中性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">Твій</span> <span class=\"uk-word\" data-def=\"餐厅\">ресторан</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>, <span class=\"uk-word\" data-def=\"而；（表对比）\">а</span> ____ <span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span> <span class=\"uk-word\" data-def=\"那里\">там</span>. (<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>, 我的)",
+              "answer": "моє",
+              "explanation": "<span class=\"uk-word\" data-def=\"餐厅\">ресторан</span> 是阳性，<span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span> 是中性，前后要各用各的。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">Моє</span> <span class=\"uk-word\" data-def=\"名字\">ім'я</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>, <span class=\"uk-word\" data-def=\"而；（表对比）\">а</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> ____ <span class=\"uk-word\" data-def=\"那里\">там</span>. (姓)",
+              "answer": "прізвище",
+              "explanation": "<span class=\"uk-word\" data-def=\"姓氏\">прізвище</span> 以 <code>-е</code> 结尾，和 <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> 对得上。",
+              "hints": [
+                "以 п 开头，以 е 结尾"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">Мій</span> <span class=\"uk-word\" data-def=\"猫\">кіт</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>, <span class=\"uk-word\" data-def=\"而；（表对比）\">а</span> <span class=\"uk-word\" data-def=\"在哪儿\">де</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> ____? (小猫)",
+              "answer": "кошеня",
+              "explanation": "成年的猫 <span class=\"uk-word\" data-def=\"猫\">кіт</span> 是阳性，小猫 <span class=\"uk-word\" data-def=\"小猫\">кошеня</span> 是中性。",
+              "hints": [
+                "以 к 开头，以 я 结尾"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____, <span class=\"uk-word\" data-def=\"夏天\">літо</span>! (它)",
+              "answer": "воно",
+              "explanation": "<span class=\"uk-word\" data-def=\"夏天\">літо</span> 以 <code>-о</code> 结尾，是中性。春天 <span class=\"uk-word\" data-def=\"春天\">весна</span> 是阴性，说 <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>；夏天要换成 <span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>。",
+              "hints": [
+                "看最后一个字母"
+              ]
+            }
+          ]
+        },
+        {
+          "style": "quiz",
+          "title": "C 辨一辨",
+          "instruction": "看清楚题目要你找对的还是错的。",
+          "questions": [
+            {
+              "prompt": "下面四句，哪一句说错了？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"生活；生命\">життя</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"地铁\">метро</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"任务；作业\">завдання</span> 是双辅音加 <code>-я</code>，是中性，要说 <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> ____, <span class=\"uk-word\" data-def=\"而；（表对比）\">а</span> <span class=\"uk-word\" data-def=\"这；这是\">це</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> ____. 两个空依次填什么？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"名字\">ім'я</span> … <span class=\"uk-word\" data-def=\"家庭\">сім'я</span>",
+                "<span class=\"uk-word\" data-def=\"健康\">здоров'я</span> … <span class=\"uk-word\" data-def=\"名字\">ім'я</span>",
+                "<span class=\"uk-word\" data-def=\"家庭\">сім'я</span> … <span class=\"uk-word\" data-def=\"名字\">ім'я</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"家庭\">сім'я</span> … <span class=\"uk-word\" data-def=\"名字\">ім'я</span>",
+              "explanation": "带撇号的三个词里只有 <span class=\"uk-word\" data-def=\"家庭\">сім'я</span> 是阴性。整句是「这是我的家人，这是我的名字」。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"塔拉斯（男名）\">Тарас</span> 站在路边说：<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"不；不是\">не</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>. <span class=\"uk-word\" data-def=\"我的（配中性名词）\">Моє</span> <span class=\"uk-word\" data-def=\"那里\">там</span>. 他在说什么？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"出租车\">таксі</span>",
+                "<span class=\"uk-word\" data-def=\"公交车\">автобус</span>",
+                "<span class=\"uk-word\" data-def=\"汽车\">машина</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"出租车\">таксі</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> 只能指中性名词。<span class=\"uk-word\" data-def=\"公交车\">автобус</span> 要说 <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>，<span class=\"uk-word\" data-def=\"汽车\">машина</span> 要说 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"问题\">питання</span> 是中性，<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 却是阴性，为什么？",
+              "options": [
+                "抽象的词都是中性",
+                "<code>-я</code> 前面，<span class=\"uk-word\" data-def=\"问题\">питання</span> 是双辅音 <code>нн</code>，<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 不是",
+                "<span class=\"uk-word\" data-def=\"问题\">питання</span> 是外来词"
+              ],
+              "answer": "<code>-я</code> 前面，<span class=\"uk-word\" data-def=\"问题\">питання</span> 是双辅音 <code>нн</code>，<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 不是",
+              "explanation": "抽象不抽象没有关系：<span class=\"uk-word\" data-def=\"工作\">робота</span>、<span class=\"uk-word\" data-def=\"历史；故事\">історія</span> 也抽象，都是阴性。<span class=\"uk-word\" data-def=\"问题\">питання</span> 也不是外来词。要看 <code>-я</code> 前面的辅音。"
+            },
+            {
+              "prompt": "哪个搭配是对的？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"电话；手机\">телефон</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"菜单\">меню</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"菜单\">меню</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"电话；手机\">телефон</span> 以辅音结尾，是阳性；<span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span> 以 <code>-о</code> 结尾，是中性。外来词也要看词尾，<span class=\"uk-word\" data-def=\"菜单\">меню</span> 则要单独记。"
+            }
+          ]
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "这是我的名字，这是我的姓。",
+              "reference": "Це моє ім'я, а це моє прізвище.",
+              "rubric": [
+                {
+                  "en": "我的名字",
+                  "ideal": "моє ім'я",
+                  "accept": [],
+                  "wrong": [
+                    "моя ім'я",
+                    "мій ім'я"
+                  ],
+                  "note": "ім'я 是中性，不要被 -я 带偏"
+                },
+                {
+                  "en": "我的姓",
+                  "ideal": "моє прізвище",
+                  "accept": [],
+                  "wrong": [
+                    "моя прізвище",
+                    "мій прізвище"
+                  ],
+                  "note": "прізвище 以 -е 结尾，是中性"
+                }
+              ]
+            },
+            {
+              "source": "菜单在哪儿？——喏，在这儿。",
+              "reference": "Де меню? — Ось воно.",
+              "rubric": [
+                {
+                  "en": "菜单在哪儿",
+                  "ideal": "де меню",
+                  "accept": [],
+                  "wrong": [],
+                  "note": "меню 不变形"
+                },
+                {
+                  "en": "喏，在这儿",
+                  "ideal": "ось воно",
+                  "accept": [
+                    "воно тут",
+                    "ось меню"
+                  ],
+                  "wrong": [
+                    "ось він",
+                    "ось вона"
+                  ],
+                  "note": "меню 是中性，用 воно"
+                }
+              ]
+            },
+            {
+              "source": "这不是我的小猫，我的在那儿。",
+              "reference": "Це не моє кошеня. Моє там.",
+              "rubric": [
+                {
+                  "en": "不是我的小猫",
+                  "ideal": "не моє кошеня",
+                  "accept": [],
+                  "wrong": [
+                    "не моя кошеня",
+                    "не мій кошеня"
+                  ],
+                  "note": "кошеня 是中性；не 放在 моє 前面"
+                },
+                {
+                  "en": "我的在那儿",
+                  "ideal": "моє там",
+                  "accept": [
+                    "там моє",
+                    "моє кошеня там"
+                  ],
+                  "wrong": [
+                    "моя там",
+                    "мій там"
+                  ],
+                  "note": "省掉的是 кошеня，仍用 моє"
+                }
+              ]
+            },
+            {
+              "source": "这是你的生活，不是我的。",
+              "reference": "Це твоє життя, а не моє.",
+              "rubric": [
+                {
+                  "en": "你的生活",
+                  "ideal": "твоє життя",
+                  "accept": [],
+                  "wrong": [
+                    "твоя життя",
+                    "твій життя"
+                  ],
+                  "note": "життя 是双辅音加 -я，中性"
+                },
+                {
+                  "en": "不是我的",
+                  "ideal": "не моє",
+                  "accept": [],
+                  "wrong": [
+                    "не моя",
+                    "не мій"
+                  ],
+                  "note": "省掉的是 життя，用 моє；前面加 а 表示对比"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "E 回炉",
+          "instruction": "第 1 周第 2 天和第 3 天的内容。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"学校\">школа</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____. (它)",
+              "answer": "вона",
+              "explanation": "<span class=\"uk-word\" data-def=\"学校\">школа</span> 以 <code>-а</code> 结尾，是阴性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"桌子\">стіл</span>? (<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>, 你的)",
+              "answer": "твій",
+              "explanation": "<span class=\"uk-word\" data-def=\"桌子\">стіл</span> 以辅音结尾，是阳性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"街道\">вулиця</span>. (<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>, 我的)",
+              "answer": "моя",
+              "explanation": "<span class=\"uk-word\" data-def=\"街道\">вулиця</span> 以单个辅音加 <code>-я</code> 结尾，是阴性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"谁\">Хто</span> <span class=\"uk-word\" data-def=\"这；这是\">це</span>? — <span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> ____ <span class=\"uk-word\" data-def=\"玛丽亚（女名）\">Марія</span>. (姐妹)",
+              "answer": "сестра",
+              "explanation": "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> 后面是阴性名词，<span class=\"uk-word\" data-def=\"玛丽亚（女名）\">Марія</span> 是女名。",
+              "hints": [
+                "以 с 开头，以 а 结尾"
+              ]
+            }
+          ]
+        }
+      ]
+    },
     {
       "type": "summary",
-      "heading": "3. 今日小结",
-      "html": "<ol><li><strong>中性名词有三种词尾</strong>：<strong>-о</strong>（最常见：<span class=\"uk-word\" data-def=\"窗户\">вікно</span>、<span class=\"uk-word\" data-def=\"单词\">слово</span>、<span class=\"uk-word\" data-def=\"身体\">тіло</span>）、<strong>-е</strong>（<span class=\"uk-word\" data-def=\"海\">море</span>、<span class=\"uk-word\" data-def=\"太阳\">сонце</span>、<span class=\"uk-word\" data-def=\"地方\">місце</span>）、<strong>-я</strong>（仅限 -ння/-ття/-ччя/-сся/-м'я 形式）。</li><li><strong>区分 -я 结尾的关键</strong>：「双辅中，单辅阴」——<span class=\"uk-word\" data-def=\"学习\">навчання</span>（双 нн → 中性） vs <span class=\"uk-word\" data-def=\"厨房\">кухня</span>（单 н → 阴性）；<span class=\"uk-word\" data-def=\"生命\">життя</span>（双 тт → 中性） vs <span class=\"uk-word\" data-def=\"希望\">надія</span>（元音 + -я → 阴性）。</li><li><strong>-ння 中性名词</strong>多由动词派生：<span class=\"uk-word\">навчати</span> → <span class=\"uk-word\" data-def=\"学习\">навчання</span>，<span class=\"uk-word\">читати</span> → <span class=\"uk-word\" data-def=\"阅读\">читання</span>。</li><li><strong>三性别完整规则</strong>：辅音 → 阳性，-а/-я（单辅音）→ 阴性，-о/-е/-ння/-ття → 中性。</li><li>本课新学 <strong>18 个中性名词</strong>。</li><li>明天将学习 <strong>-ь（软音符号）结尾</strong>的名词——它们可能是阳性也可能是阴性，需要特别注意。</li></ol>"
+      "heading": "小结",
+      "points": [
+        "<code>-о / -е</code> 结尾，中性：<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"姓氏\">прізвище</span>, <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"海\">море</span>。",
+        "双辅音加 <code>-я</code> 一般是中性：<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"问题\">питання</span>。前面不是双辅音，一般是阴性：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"街道\">вулиця</span>, <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"厨房\">кухня</span>。动物幼崽例外：<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"小猫\">кошеня</span>。",
+        "<span class=\"uk-word\" data-def=\"家庭\">сім'я</span> 阴性，<span class=\"uk-word\" data-def=\"名字\">ім'я</span>、<span class=\"uk-word\" data-def=\"健康\">здоров'я</span> 中性。",
+        "<span class=\"uk-word\" data-def=\"出租车\">таксі</span>、<span class=\"uk-word\" data-def=\"菜单\">меню</span> 和 <span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>、<span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span>、<span class=\"uk-word\" data-def=\"地铁\">метро</span>、<span class=\"uk-word\" data-def=\"照片\">фото</span> 是中性，而且从不变形。"
+      ],
+      "next": "第 1 周第 5 天，看词尾看不出性别的词：<span class=\"uk-word\" data-def=\"盐\">сіль</span>、<span class=\"uk-word\" data-def=\"白天；一天\">день</span>、<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>。"
     }
   ]
 }

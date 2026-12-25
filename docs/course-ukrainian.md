@@ -1,406 +1,201 @@
-# 乌克兰语语法课程 — 生成指令
+# 乌克兰语语法课程 — 编写规范
 
-本文档是乌克兰语语法课程的生成指令，面向中文母语者。课程按周推进，每周包含词汇预载、语法讲解和复习，配合 Vocabulary App 进行词汇管理。
+面向中文母语者的乌克兰语语法课。每个课时是一个 JSON 文件 `frontend/public/uk/wXdY.json`，由 `LessonRenderer.vue` 渲染。单词记忆由主站词本负责，课程只教语法，并用词本里的词来练。
 
-## 项目概述
+- 大纲（每课教什么、不教什么）：`courses/ukrainian/curriculum.md`
+- 词表：`courses/ukrainian/vocabulary/weekly-vocab.md`
+- 学习进度与薄弱点：`courses/ukrainian/progress.md`
+- 课时索引：`frontend/src/features/courses/data/lessons.ts`
 
-基于文件的乌克兰语学习系统。Claude Code 根据学习进度，为用户生成每日课程 **JSON 数据文件**，由 Vue 前端 `LessonRenderer` 组件渲染。
+## 学习者
 
-**本项目只负责语法课程**，单词学习通过 vocabulary_app（mieltsm.top）管理。两个项目联动：课程中的实词必须来自用户已添加到 vocabulary_app 的词汇。
+- 母语中文；多邻国学过 100+ 天；会读全部字母
+- 词本（source = `UKA`）约 670 词，常用名词、动词原形、数字、问候语都认识
+- 语法从零开始：不了解性、数、格
 
-## 用户画像
+含义：不要花篇幅教单词意思，把时间花在**形式**上；例子可以直接用生活里的词。
 
-- 在多邻国学习乌克兰语 100+ 天
-- 已掌握：全部字母发音、基础问候语、数字与时间、基础动词、生活类名词（食物/动物/颜色）
-- 语法基础：零（不了解词性、格变化等）
-- 母语：中文
+## 编写流程
 
-## Vocabulary App 联动
+1. 读 `progress.md`（当前位置、薄弱点）和 `curriculum.md` 里本课的条目
+2. 写 `frontend/public/uk/wXdY.json`，乌语词用简写 `{стіл|桌子}`
+3. 展开简写：`python3 scripts/expand_course_markup.py frontend/public/uk/wXdY.json`
+4. 校验（两个都必须退出码 0）：
+   ```bash
+   python3 scripts/validate_course_schema.py
+   python3 scripts/check_course_vocab.py wXdY   # 需 pip install pymorphy3 pymorphy3-dicts-uk
+   ```
+5. 对照本文「易错语言点」自查一遍
+6. 更新 `lessons.ts` 索引和 `progress.md`
 
-课程页面复用主站的 Supabase 登录会话（由 Vue 的 `useAuth` composable 管理），通过 `VocabPreloadSection.vue` 把单词写入 `words` 表。默认 source 为 `UKA`，用户可在页面下拉框中切换。
+第 1 天的词表改动时，同步更新 `weekly-vocab.md`。push 到 `main` 后自动部署。
 
-课程生成时，通过 Supabase REST API 获取用户已知词汇（需要 service key，见 `backend/.env` 中的 `SUPABASE_SERVICE_KEY`）。
+## 每课结构
 
-## 课程生成工作流
+一课只教一个新点，45 分钟左右能学完。讲解写短：规则一句话 + 一张对照表 + 一个最容易犯的错。
 
-每次用户请求生成课程时，按以下步骤执行：
+### 语法课（第 2–6 天）
 
-1. **读取进度**：先读取 `courses/ukrainian/progress.md`，了解当前所在周次、天数、薄弱点
-2. **获取已知词汇**：通过 Supabase REST API 获取用户已添加的乌克兰语单词（user_id 和 source 从课程上下文确定）
-3. **参考大纲**：对照 `courses/ukrainian/curriculum.md` 确定今天的教学内容
-4. **生成课程**：
-   - **词汇预载日（第1天）**：生成前，先读取所有往期词汇预载 JSON（`frontend/public/uk/w*d1.json`）了解已教过哪些词汇，并通过 API 查询背单词 App 中的已知词汇。确保新词汇不与已教内容重复。列出本周所有新单词（含中文释义）到 `sections[0]` 的 `vocab-preload` 类型。参考 `courses/ukrainian/vocabulary/weekly-vocab.md`
-   - **语法课程日（第2-6天）**：生成前，先读取本周的词汇预载 JSON（`frontend/public/uk/wXd1.json`）确认本周允许使用的词汇范围。在 `frontend/public/uk/` 目录下创建以周次天数命名的 `.json` 文件（如 `w3d5.json`）。**例句和练习中只使用已知词汇列表中的词**（语法功能词不受约束，详见下方"词汇约束规则"）。生成后对照 `courses/ukrainian/curriculum.md` 检查每道练习题是否超纲
-   - **复习日（第7天）**：巩固本周内容，不引入新语法
-5. **Schema 校验（强制）**：写完 JSON 立即执行 `python3 scripts/validate_course_schema.py`，退出码必须为 0。有违规项按"规范 JSON Schema"一节修复；若是历史格式批量违规，用 `python3 scripts/migrate_course_schema.py --write` 自动归一化后再校验。校验不过禁止提交
-6. **更新进度**：课程生成后更新 `courses/ukrainian/progress.md`（推进天数、记录完成的课程）
-7. **更新课时索引**：在 `frontend/src/features/courses/data/lessons.ts` 的 `ukrainianLessons` 数组中新增或更新对应条目
-8. **部署**：课程生成后 git commit && git push 即可自动部署（GitHub Actions 触发前端构建），访问 https://mieltsm.top/uk/
+| 顺序 | section | 要求 |
+|---|---|---|
+| 1 | `grammar`「先回忆」 | 2–3 行，点出今天要用到的旧知识，不重讲 |
+| 2 | `grammar`「今天的规则」 | 核心规则放 `grammar-box`；词形对照用 `table`；一个 `error-warn` 讲中文母语者最常犯的错 |
+| 3 | `examples` | 10–16 句，按场景分组，都是真会说的句子 |
+| 4 | `exercises` | 24–30 题，见下 |
+| 5 | `summary` | `points` 3–4 条 + `next` 下节预告 |
 
-## 词汇约束规则
+### 练习配比（语法课）
 
-### 核心原则
+从认出来，到写出来，再到说整句：
 
-课程中的**实词**（名词/动词/形容词/副词）必须来自 API 返回的已知词汇列表。
-
-### 语法功能词免检
-
-以下功能词不受词汇约束，课程中可自由使用：
-- 指示词：Це, тут, там, ось
-- 人称代词：я, ти, він, вона, воно, ми, ви, вони
-- 物主代词：мій/моя/моє, твій/твоя/твоє 等（按课程进度引入）
-- 连词：і, а, але, що, бо, або
-- 否定词：не, ні
-- 疑问词：хто, що, де, як, коли, чому, скільки
-- 介词：в/у, на, з/із, до, від, для, без, по, за, про, під, над, між
-- 助动词 / бути 的各种形式
-- 数词
-
-### 词形变化允许
-
-已知词汇的任何语法变体均可使用。例如：已知 книга → 可用 книги（复数）、книгу（宾格）、книзі（方位格）等变形。
-
-### 前置词汇提醒
-
-如果语法讲解需要特定类型的词但已知词汇中没有，在课程开头的 `<div class="objective">` 之后插入前置词汇提醒：
-
-```html
-<div class="note">
-  <strong>前置词汇：</strong>以下单词在本课中会用到，请先确认已添加到 vocabulary_app：
-  <span class="uk-word">词1</span>, <span class="uk-word">词2</span>, ...
-</div>
-```
-
-## 进度追踪
-
-课程完成进度通过 Vue 的 `CourseIndexPage` 的 checkbox 由用户手动标记，状态保存在 Supabase `course_progress` 表（跨设备同步）。
-
-`courses/ukrainian/progress.md` 仍然用于记录当前周次/天数、薄弱点、待复习内容，供 Claude 生成课程时参考。
-
-## 课程格式
-
-每个课时是一个独立的 JSON 文件，存储在 `frontend/public/uk/wXdY.json`，由 `LessonRenderer.vue` 组件解析渲染。**不需要**配套的 HTML 文件、薄壳、或任何 script 标签。
-
-## 规范 JSON Schema（强制）
-
-> 权威来源：`frontend/src/features/courses/types/lesson.ts`。本节与该文件冲突时以 `.ts` 为准。
-> 自动校验：`python3 scripts/validate_course_schema.py`（退出码 0/1，可纳入 CI）。
-> 自动迁移（历史格式→规范）：`python3 scripts/migrate_course_schema.py --write`。
-
-### 顶层
-
-```json
-{
-  "title": "第X周 第Y天 — 课程标题",
-  "objective": "本课学习目标（可选）",
-  "sections": [ /* Section[] */ ]
-}
-```
-
-### 7 种 Section（封闭集合，不得自创其它 `type`）
-
-| `type` | 必填字段 | 可选字段 | 禁用字段 |
+| 组 | style | 题数 | 内容 |
 |---|---|---|---|
-| `vocab-preload` | `groups[{heading?, words:[{word, def}]}]` | — | — |
-| `vocab-table` | `columns[], rows[][]` | `heading`, `intro`, `firstColWord` | `blocks` |
-| `grammar` | `blocks[]` | `heading` | — |
-| `examples` | `groups[{heading?, items:[{text, translation}]}]` | `heading`, `intro` | `blocks`（纯内容应改用 `grammar`） |
-| `exercises` | `groups[]` | `heading`, `blocks[]`（仅作引言段落） | 扁平的 `style`/`questions`/`items` |
-| `summary` | `html` 或 `points[]`（二选一） | `heading`, `title`, `next` | `blocks` |
-| `sentence-analysis` | `items[{title?, sentence, structure?, translation?}]` | `heading` | `blocks` |
+| A 认一认 | `quiz` | 6–8 | 判断、归类、选形式 |
+| B 变一变 | `fill-blank` | 8–10 | 写出正确词形 |
+| C 辨一辨 | `quiz` | 4–6 | 选对的句子、挑出说错的那句、易混对比 |
+| D 说一说 | `translation` | 3–4 | 中文 → 乌语整句 |
+| E 回炉 | `quiz` 或 `fill-blank` | 3–4 | 之前课时的内容（第 1 周第 2 天没有旧内容，可省） |
 
-### ExerciseGroup（`exercises.groups[]` 的元素）
+出题规则：
+
+- 同一个词在一课里不要考两次同样的东西；同一课不许有重复题
+- 选项里的干扰项必须是学习者真会犯的错，不要凑数；正确答案的位置要打散
+- 填空题答案必须唯一：括号里同时给乌语原形和中文，例如 `Це мої ____. (ключ, 钥匙)`；确实有两种正确写法时写进 `accept`
+- `explanation` 说明**为什么**，不要只重复答案
+- 有难度的题给 1–2 条 `hints`，由模糊到具体，不能写出答案
+- 翻译题必须有 `reference`，并写 `rubric`（AI 批改失败时本地兜底判分）；`source` 只写中文原句，必要的限定用括号注明，如「这是我的书。」「那位女医生…」
+
+### 第 1 天：词汇预载 + 热身
+
+1. `vocab-preload`：本周词表，按主题分组。**不要按性别或变化类型分组**，否则等于提前公布答案
+2. `grammar`「本周路线」：3–4 行说明这周学完能说什么；第 3 周起附「固定用法」表
+3. `exercises`「热身」：12–16 题，只考词义和拼写（中文选词、看义写词、归类），不涉及新语法
+4. `summary`
+
+学习者词本里通常已有这些词，页面会自动显示「已加入」，所以文案不要写成「必须先添加才能继续」。
+
+### 第 7 天：复习
+
+1. `grammar`「一页总结」：本周规则浓缩成 1–2 张表
+2. `exercises`：30–36 题，题型混排，不按课时顺序，一半以上是主动写（填空 + 翻译）
+3. `grammar`「错题对照」：表格列出「哪组/哪类错了 → 回看 wXdY 的哪一节」
+4. `summary`
+
+## 用词范围
+
+- 实词只能用本周及之前 `wNd1` 词表里的词，任意词形变化都可以
+- 功能词（代词、物主词、指示词、连词、介词、疑问词、数词 1–5）、语法术语和人名地名不受限，白名单在 `scripts/check_course_vocab.py`
+- 语法点不能超前：当天没教过的格、动词变位、形容词变化都不能出现在例句和题目里
+- 动词在第 5 周之前只用「我」的形式，当作固定搭配：`читаю, бачу, маю, люблю, купую, їм, п'ю, пишу, знаю, слухаю, шукаю`，第 4 周加 `хочу`
+
+## 标记约定
+
+| 写法 | 用途 |
+|---|---|
+| `{книгу\|书（宾格）}` | 可点击单词。讲解、表格、题干、选项、解析里的乌语都用它。变化后的词形，释义里注明语法信息 |
+| `<code>-ння</code>` `<code>стол-</code>` | 词尾、词干、字母、标重音的词形；不可点击，也不参与用词检查 |
+| `<s>кіта</s>` | 故意写错的形式；仅用于讲解和解析，不用于 quiz 错误选项（选项直接写错形） |
+| `<strong>` | 题目里要学习者关注的词，或规则关键词 |
+
+- `examples.text` 直接写整句乌语，不加标记（前端自动拆词，释义从全课程的标注里查）。因此例句里的每个词形，都必须在全课程某处用 `{词|释义}` 标过；`check_course_vocab.py` 会列出漏标的
+- 下列字段按纯文本渲染，**不能写任何标签或 `{}` 简写**：`hints`、`examples.translation`、词表的 `word`/`def`、`translation` 题的 `source`/`placeholder` 和 `rubric` 内各字段
+- 撇号统一用 ASCII `'`（`м'яч`）；中文引号用「」；不要混入拉丁字母 a/e/i/o/c/p/x
+- 复数或变格时重音移动的常用词，可以标出来：`<code>рука́ → ру́ки</code>`。重音要查词典，拿不准就不写
+- 表格一律用 `table` 块，不要在 html 里写 `<table>`，也不要用字符画
+
+## 文字风格
+
+写给一个聪明、时间不多的成年人看。直接、具体、口语化。
+
+- 不要：「揭开神秘面纱」「恭喜你」「太棒了」「好消息是」、感叹号堆叠、emoji、★、口号式口诀
+- 不要用「100%」「永远」「没有例外」这类话，除非真的没有例外
+- 中文没有复数，译文写「这些杯子」「几把刀」，不写「刀们」
+- 引用其他课时写「第 1 周第 5 天」，不写「昨天」「第 3 天」；引用后续内容时周次要与 `curriculum.md` 一致
+
+## 易错语言点（写之前先看）
+
+**性**
+
+- `гість` 是阳性。只有表示抽象性质的**后缀** `-ість` 才是阴性（`радість, новість, можливість`），不能说「以 -ість 结尾就是阴性」
+- `ніч, річ, подорож, любов, кров` 是**辅音结尾**的阴性词，不是 `-ь` 结尾
+- `собака` 标准语里是阳性（口语也有人当阴性用）；`людина, дитина` 是阴性，不管指男指女；`колега, суддя` 看具体指谁
+- `-ння, -ття, -ччя` 等双辅音 + `я` 是中性；`-'я` 不一定：`сім'я` 阴性，`ім'я, здоров'я` 中性
+- `кафе, кіно, метро, таксі, меню, фото, хобі` 中性、不变形
+
+**复数**
+
+- 阳性硬辅音 `-и`；`ж ч ш щ` 和软辅音之后 `-і`；`-й` → `-ї`（`музей → музеї`）；`лікар → лікарі`，但 `театр → театри, комп'ютер → комп'ютери`
+- 闭音节的 `і` 常变 `о`/`е`：`стіл → столи, кіт → коти, ніж → ножі, рік → роки, дім → доми, вечір → вечори, ніч → ночі, річ → речі, сіль → солі, осінь → осені, камінь → камені`；不变的：`хліб, сніг, ліс`
+- `новість → новості`：后缀 `-ість` 变 `-ості`
+- 阴性 `-а` 前是 `ж ч ш щ` 时用 `-і`：`площа → площі`
+- 中性 `плече → плечі, око → очі, ім'я → імена`；`вухо → вуха`；幼崽 `-ята/-ата`
+- `людина → люди, дитина → діти, друг → друзі`
+- 2、3、4 之后用复数主格；**5 及以上用复数属格**（第 7 周才学）。不能写「两个以上都用复数」
+
+**宾格**
+
+- 无生命阳性 = 主格；有生命阳性 `-а/-я`；阴性 `-у/-ю`，辅音或 `-ь` 结尾的阴性不变；中性不变
+- `тато → тата, батько → батька`；`суддя → суддю, колега → колегу, собака → собаку` 按 `-а/-я` 词尾变
+- `лист, ніж, олівець, м'яч` 等无生命词做宾语时，口语和标准语也允许 `-а` 形式（`пишу листа`）。课程只教「= 主格」；这类词出填空题时把 `-а` 形式写进 `accept`
+- 复数有生命名词的宾格 = 复数属格，第 7 周才学。第 4 周及以前**不要写** `бачу студентів / коти` 这类句子
+- 否定句里的宾语常用属格，第 7 周才学。之前不要写 `я не маю книгу`
+- `у мене є` 后面是主格（`у мене є кіт`），`я маю` 后面是宾格（`я маю кота`）
+
+**句子**
+
+- 现在时没有「是」：`Мій тато — лікар.`，两个名词之间写破折号；`Це мій тато.` 不写破折号
+- 「我喝汤」用 `їм суп`，不用 `п'ю`
+- 不定指时乌语没有冠词，中文译文按语境处理，不要硬加「一个」
+
+## JSON Schema
+
+权威定义在 `frontend/src/features/courses/types/lesson.ts`，与本节冲突时以它为准。
 
 ```json
 {
-  "style": "quiz | fill-blank | translation",   // 必填，仅限此 3 值
-  "title": "练习A：判断名词性别",                  // 可选
-  "instruction": "选择每个名词的正确性别。",         // 可选
-  "questions": [ /* 下面详述 */ ]                // 必填（不得写作 items）
+  "title": "第1周 第3天 — 阴性名词",
+  "objective": "一两句话：学完这课能做什么",
+  "sections": []
 }
 ```
 
-**禁止的别名**：组里不能用 `heading`（应写 `title`）、`intro`（应写 `instruction`）、`items`（应写 `questions`）。
+### Section（封闭集合）
 
-### 三种 Question
+| `type` | 必填 | 可选 |
+|---|---|---|
+| `vocab-preload` | `groups[{heading?, words:[{word, def}]}]` | — |
+| `vocab-table` | `columns[], rows[][]` | `heading`, `intro`, `firstColWord` |
+| `grammar` | `blocks[]` | `heading` |
+| `examples` | `groups[{heading?, items:[{text, translation}]}]` | `heading`, `intro` |
+| `exercises` | `groups[{style, title?, instruction?, questions[]}]` | `heading`, `blocks[]` |
+| `summary` | `points[]` 或 `html` | `heading`, `next`（仅与 `points` 搭配） |
+| `sentence-analysis` | `items[{title?, sentence, structure?: string[], translation?}]` | `heading` |
 
-```json
-// style: "quiz"
-{ "prompt": "...", "options": ["阳性", "阴性", "中性"], "answer": "阳性",
-  "explanation": "...", "hints": ["提示1", "提示2"] }
+### Block（`grammar.blocks` / `exercises.blocks`）
 
-// style: "fill-blank"  —— prompt 内用 4 个下划线 "____" 作占位
-{ "prompt": "Це ____. (桌子)", "answer": "стіл",
-  "accept": ["стіл"], "explanation": "...", "hints": [] }
-
-// style: "translation"
-{ "source": "...", "reference": "...", "placeholder": "...",
-  "rubric": [ { "en": "...", "ideal": "...", "accept": [...], "wrong": [...], "note": "..." } ] }
-```
-
-翻译题**禁止**再带 `dataSource`、`prompt`、`displayHtml` 等历史字段；`source` 即用于 AI 批改的唯一原文来源。
-
-### Block 类型（`grammar.blocks`、`exercises.blocks` 共用）
-
-允许的 `type` 值：`p | h3 | h4 | tip | note | error-warn | grammar-box | ul | ol | table | details`。
-
-**禁止使用 `h2`**——`h2` 永远是 section 的 `heading` 字段，不得作为块出现。如需在一段内切出 `h2` 级标题，请拆成两个独立 section。
-
-| Block `type` | 主字段 |
+| `type` | 字段 |
 |---|---|
-| `p` / `h3` / `h4` | `html` 或 `text` |
-| `tip` / `note` / `error-warn` / `grammar-box` | `html` 或 `text` |
-| `ul` / `ol` | `items: string[]` |
-| `table` | `headers?: string[]`, `rows: string[][]`, `firstColWord?: boolean` |
+| `p` `h3` `h4` `tip` `note` `error-warn` `grammar-box` | `html` 或 `text` |
+| `ul` `ol` | `items: string[]` |
+| `table` | `headers?: string[]`, `rows: string[][]` |
 | `details` | `summary?`, `html` |
 
-### 常见违规与修复
+不能用 `h2`（那是 section 的 `heading`）。
 
-- ❌ `exercises` 扁平 `{type, style, questions}` → ✅ 包到 `groups: [{style, questions}]`
-- ❌ `exercises.groups[].items/heading/intro` → ✅ `questions/title/instruction`
-- ❌ `vocab-table` 里 `blocks:[{type:"table"}]` → ✅ 直接 `columns` + `rows` 提到 section 顶层
-- ❌ `summary.blocks:[...]` → ✅ 序列化为 `html` 字符串，或用 `points[] + next`
-- ❌ `grammar.blocks` 里夹 `h2` → ✅ 按 `h2` 文本拆成新的 `grammar` section（`heading`）
-- ❌ `examples.blocks`（无 `groups`）→ ✅ 把 section `type` 改成 `grammar`
-
-**JSON 结构示例**（以语法课为例）：
+### 题目
 
 ```json
-{
-  "title": "第X周 第Y天 — 课程标题",
-  "objective": "本课学习目标描述",
-  "sections": [
-    {
-      "type": "grammar",
-      "heading": "1. 语法讲解",
-      "blocks": [
-        { "type": "h3", "text": "小标题" },
-        { "type": "p", "html": "段落，可含 <span class=\"uk-word\">乌克兰语</span>" },
-        { "type": "table", "headers": ["例词", "词尾", "性别"], "firstColWord": true, "rows": [...] },
-        { "type": "tip", "html": "<strong>记忆技巧：</strong>..." },
-        { "type": "note", "html": "注意事项..." },
-        { "type": "error-warn", "html": "<strong>常见错误：</strong>..." },
-        { "type": "grammar-box", "html": "规则总结..." },
-        { "type": "ul", "items": ["要点1", "要点2"] }
-      ]
-    },
-    {
-      "type": "examples",
-      "heading": "2. 例句",
-      "_comment": "可选 — 第1-2周不需要此环节，第3周起加入",
-      "groups": [
-        {
-          "heading": "分组标题",
-          "items": [
-            { "text": "乌克兰语句子", "translation": "中文翻译" }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "exercises",
-      "heading": "2. 练习题（无例句时编号前移）",
-      "groups": [
-        {
-          "style": "quiz",
-          "title": "练习A：判断名词性别（10题）",
-          "instruction": "说明文字",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"公园\">парк</span>",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "парк 以辅音 -к 结尾 → 阳性",
-              "hints": ["看词尾是辅音还是元音"]
-            }
-          ]
-        },
-        {
-          "style": "fill-blank",
-          "title": "练习B：填写正确形式",
-          "instruction": "根据语境填入正确的乌克兰语词形。",
-          "questions": [
-            {
-              "prompt": "Це ____. (桌子)",
-              "answer": "стіл",
-              "accept": ["стіл"],
-              "explanation": "стіл = 桌子（阳性，主格）",
-              "hints": ["这是一个阳性名词", "以辅音结尾"]
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "summary",
-      "heading": "4. 今日小结",
-      "html": "<p><strong>要点</strong></p><ol><li>...</li></ol><p><strong>下节预告：</strong>...</p>"
-    }
-  ]
-}
+{ "prompt": "{ніч|夜晚} — це ...", "options": ["{він|他}", "{вона|她}", "{воно|它}"],
+  "answer": "{вона|她}", "explanation": "...", "hints": ["..."] }
+
+{ "prompt": "Це мої ____. (ключ, 钥匙)", "answer": "ключі", "accept": [], "explanation": "...", "hints": ["..."] }
+
+{ "source": "这是我的书。", "reference": "Це моя книга.",
+  "rubric": [
+    { "en": "我的书", "ideal": "моя книга", "accept": [], "wrong": ["мій книга", "моє книга"], "note": "книга 是阴性，用 моя" }
+  ] }
 ```
 
-**JSON section types**：
-- `vocab-preload` — 词汇预载（d1 页面），含 `groups[].words[]`
-- `vocab-table` — 词汇表格（自定义列），含 `columns` + `rows`
-- `grammar` — 语法讲解，含 `blocks[]`（支持 p, h3, h4, table, ul, ol, tip, note, error-warn, grammar-box, details）
-- `examples` — 例句，含 `groups[].items[]`（text + translation）
-- `exercises` — 练习题，含 `groups[]`（style: quiz / fill-blank / translation）
-- `summary` — 小结
-
-**blocks 中的 html 字段**支持内联标签：`<span class="uk-word">`, `<strong>`, `<em>`, `<code>`。
-
-**所有 `.uk-word` 元素必须带 `data-def` 属性**，包含该词在当前语境下的中文释义。这是单词点击气泡显示释义的首选来源（兜底见下方"释义解析优先级"）。词形变化的释义应标注语法信息（如"桌子（与格）"）。示例：
-```html
-<span class="uk-word" data-def="桌子">стіл</span>
-<span class="uk-word" data-def="桌子（与格）">столу</span>
-```
-JSON 中的 html 字段同理：
-```json
-{ "type": "p", "html": "Це <span class=\"uk-word\" data-def=\"桌子\">стіл</span>" }
-```
-vocab-preload 的 JSON 数据中，`words[].def` 字段会由 `VocabPreloadSection.vue` 自动输出为 `data-def`，无需在 html 中重复标注。
-
-### 释义解析优先级（前端运行时）
-
-前端在课程页"点击单词"和"选中文本→添加"两条路径上，释义按以下顺序解析：
-
-1. **DOM 节点上的 `data-def`** —— 当前课时直接命中，最准确（语境特化的释义如词形变化在这里才有意义）
-2. **跨课程释义索引** —— `useCourseDefinitionLookup.ts` 在课时页加载时后台扫描同语言的所有课时 JSON（提取 `vocab-preload.words[].def` + 所有 html 里的 `<span class="uk-word" data-def="...">`），建成 `Map<normalize(word), def>`。当 DOM 缺 `data-def` 时按 normalize 后的文本（NFC + trim + lowercase）兜底匹配
-3. 都没有 → 进入空白创建态，由用户/释义爬取填写
-
-**索引不是放松规范的借口**：
-- 索引只覆盖"在至少一个课时里已被正确标注过 `data-def`"的词。**首次出现的新词必须显式标 `data-def`**，否则索引里也没有数据
-- 索引按精确文本匹配，词形变化（столу 之于 стіл）不会自动归并 —— 每个变体在 DOM 上仍要带自己的语境化 `data-def`
-- 索引是兜底机制，给已经存在但偶尔漏标的词补救；不是免标许可
-
-### 乌克兰语可点击标记规范
-
-**课程中出现的所有乌克兰语单词**都必须用 `<span class="uk-word" data-def="释义">` 包裹，使其可点击（弹出气泡：释义 + 发音 + 添加到单词库）。`data-def` 是释义的唯一来源，必须填写。包括但不限于：
-- 语法讲解正文中的例词（如"以辅音结尾的名词是阳性，如 `<span class="uk-word" data-def="桌子">стіл</span>`"）
-- 语法表格中的乌克兰语单元格
-- 练习题 `.quiz-prompt` 中的乌克兰语单词
-- 练习选项 `<label>` 中的乌克兰语单词
-- 提示框 `.tip` / `.note` / `.error-warn` 中的乌克兰语
-- `.grammar-box` 中的乌克兰语例词
-
-**词组 vs 单词规则**：
-- **词汇预载课（w*d1）中定义的词组**，在所有课时中都保持词组整体标记（如 `<span class="uk-word">чоловічий рід</span>`）
-- **不在 d1 词汇表中的词**，一律按单个单词标记（如 `<span class="uk-word">чоловічий</span> <span class="uk-word">рід</span>`）
-
-**例句处理**：`.uk-text` 包裹的完整例句由 `useCourseTts` 自动拆词为可点击单词，其内部不再嵌套 `.uk-word`。拆出的每个单词同样支持气泡交互。
-
-**练习题加粗规范**：quiz prompt 默认不加粗。如果练习说明（instruction）中提到"加粗的名词/单词"，必须在对应 prompt 中用 `<strong>` 标签显式包裹目标词，例如：`"prompt": "Це <strong><span class=\"uk-word\" data-def=\"桌子\">стіл</span></strong>."`。否则学生无法区分哪个词是需要关注的目标词。
-
-### 交互练习（JSON）
-
-每道 quiz 题包含 `prompt`（题目）、`options`（选项数组）、`answer`（正确答案，必须与某个选项完全匹配）、可选的 `explanation`（解析）和 `hints`（渐进提示数组）。`QuizExercise.vue` 自动处理判题逻辑和状态保存。
-
-```json
-{
-  "style": "quiz",
-  "title": "练习A：判断名词性别",
-  "instruction": "选择每个名词的正确性别。",
-  "questions": [
-    {
-      "prompt": "<span class=\"uk-word\" data-def=\"公园\">парк</span>",
-      "options": ["阳性", "阴性", "中性"],
-      "answer": "阳性",
-      "explanation": "以辅音 -к 结尾 → 阳性"
-    }
-  ]
-}
-```
-
-### 填空题格式（JSON）
-
-填空题要求学生主动回忆词形，比选择题记忆效果更好。`prompt` 中用 `____`（4 个下划线）标记填空位置。
-
-```json
-{
-  "style": "fill-blank",
-  "title": "练习B：填写正确形式",
-  "instruction": "根据语境填入正确的乌克兰语词形。",
-  "questions": [
-    {
-      "prompt": "Це ____. (桌子)",
-      "answer": "стіл",
-      "accept": ["стіл"],
-      "explanation": "стіл = 桌子（阳性，主格）",
-      "hints": ["这是一个阳性名词"]
-    },
-    {
-      "prompt": "____ книга тут. (这本)",
-      "answer": "Ця",
-      "accept": ["Ця", "ця"],
-      "explanation": "книга 是阴性名词，指示代词用 ця"
-    }
-  ]
-}
-```
-
-字段说明：
-- `prompt`：题目文本，`____` 处自动渲染为输入框。括号中的中文为提示（告知应填什么意思的词）
-- `answer`：标准答案
-- `accept`：可接受的替代答案数组（如大小写变体）
-- `explanation`：答案解析
-- `hints`（可选）：渐进提示数组
-
-判题逻辑：精确匹配（不区分大小写）+ 长词（>4 字符）允许 1 个字符偏差。
-
-### 渐进提示（hints）
-
-选择题和填空题均支持可选的 `hints` 数组。学生可在作答时点击「看提示」按钮逐条查看。
-
-```json
-{
-  "prompt": "<span class=\"uk-word\" data-def=\"公园\">парк</span> — 什么性别？",
-  "options": ["阳性", "阴性", "中性"],
-  "answer": "阳性",
-  "explanation": "парк 以辅音 -к 结尾 → 阳性",
-  "hints": ["看词尾是辅音还是元音", "辅音结尾的名词通常是哪个性别？"]
-}
-```
-
-提示编写原则：
-- 每题 1-2 条，由模糊到具体
-- 引导思考，不直接包含答案
-- 简单题可不加 hints
-- **JSON 中的引号**：JSON 值中不得出现未转义的双引号。中文引号改用 `「」`
-
-## 教学原则
-
-- **语言**：用中文讲解所有语法和说明
-- **时长**：每课内容量对应 **45-60 分钟**学习时间
-- **内容量要求**：
-  - 每课至少 **15-20 个例句**（第1-2周免除，第3周起适用）
-  - 每课至少 **25 道练习题**，**至少 2 种练习类型**（选择题 + 填空题），题型多样（性别判断、代词选择、找不同类、词形填空等）
-  - 每课至少 **5 道填空题**（主动回忆比选择题记忆效果翻倍）
-  - 较难题目须提供 `hints` 数组（1-2 条渐进提示）
-- **循序渐进**：严格按 `courses/ukrainian/curriculum.md` 的周次主题推进，不跳跃
-- **严格范围控制（最重要！）**：每周第2-7天课程中出现的实词，必须限定在**本周第1天词汇预载课 + 往期已教过的词汇**范围内（语法功能词免检，见上方"词汇约束规则"）。练习题**只能涉及当天及之前已教过的内容**，绝对不能出现还没学过的语法点。例如：第1周讲名词性别，练习就只能做性别判断，不能出现宾格变化（кашу/воду）、复数、格变化等后续才学的内容。生成前务必对照 `courses/ukrainian/curriculum.md` 检查每道题是否超纲
-- **例句环节按学习阶段决定是否包含**：名词阶段（第1-2周）只学性别和复数，可用句式极其有限（Це + 名词、名词 + тут/там），例句没有实际学习价值，**不需要例句环节**。从第3周（格变化）起，句式开始丰富，此时加入例句环节才有意义。具体规则：
-  - **第1-2周（名词性别 + 复数）**：不生成例句环节，课程结构为：语法讲解 → 练习题 → 小结
-  - **第3周起（格变化、动词等）**：加入例句环节，句式按 curriculum.md 逐步放开
-- **例句句式严格受限**（适用于包含例句的课程）：每周只能使用当前及之前已学过的句式
-- **复习优先**：每节新课开头简要回顾上节课的重点（3-5分钟内容）
-- **语法讲解要详细**：多举例、多对比、多解释"为什么"。不要只列规则，要用具体词汇演示规则，并解释例外情况
-- **记忆技巧**：每个重要规则配助记口诀或类比（如与中文/英文对比），帮助记忆
-- **实用导向**：例句和练习尽量使用日常对话场景
-- **发音辅助**：核心词汇提供拉丁转写发音提示，点击可听 TTS 发音
-- **错误预防**：标注中文母语者常犯的错误，用 `.error-warn` 框醒目提示
-
-## 进度管理规则
-
-- 每周安排 7 天：第1天词汇预载 + 5天新课（第2-6天） + 第7天复习
-- 第1天（词汇预载日）：列出本周所有新单词，提供一键添加到背单词App的按钮
-- 如果 `courses/ukrainian/progress.md` 中记录了薄弱点，在后续课程中增加相关练习
-- 复习日（每周第7天）集中巩固本周内容，不引入新知识点
-
-## 文件路径
-
-- 课程大纲：`courses/ukrainian/curriculum.md`
-- 学习进度：`courses/ukrainian/progress.md`
-- 每周推荐词汇：`courses/ukrainian/vocabulary/weekly-vocab.md`
-- **每日课程 JSON**：`frontend/public/uk/wXdY.json`（如 `w1d2.json` = 第1周第2天）
-- **课时索引数据**：`frontend/src/features/courses/data/lessons.ts`（`ukrainianLessons` 数组，新增课时须同步更新）
+- quiz：`answer` 去掉标签后必须与某个选项完全相同，选项不能重复
+- fill-blank：`prompt` 里恰好一个 `____`，`answer` 写纯文本。判题要求与答案一致（忽略大小写、首尾标点和撇号写法）；长词只差一个字母会显示「接近，注意词形」，但不算对
+- translation 的 `rubric[].en` 是得分点名称（写中文即可），`ideal/accept/wrong` 是在译文里按整词查找的片段（`актор` 不会命中 `актора`），`ideal` 必须原样出现在 `reference` 里

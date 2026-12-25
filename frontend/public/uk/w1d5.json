@@ -1,468 +1,523 @@
 {
-  "title": "第1周 第5天 — 软音符号(ь)结尾的名词",
-  "objective": "<strong>学习目标：</strong>掌握以软音符号(ь)结尾的名词的性别判断方法，了解阳性和阴性 -ь 结尾名词的常见模式，记住 -ість 结尾总是阴性的核心规则。",
+  "title": "第1周 第5天 — 看不出性别的词",
+  "objective": "知道哪些名词光看词尾会判断错，把 день、сіль、ніч 这类词和 мій / моя 连着记住。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "回顾",
+      "heading": "先回忆",
       "blocks": [
         {
           "type": "p",
-          "html": "前三天我们学习了名词性别的基本判断规则，来快速回顾一下："
-        },
-        {
-          "type": "grammar-box",
-          "html": "<pre>\n第1天 — 阳性（чоловічий рід）：\n  以辅音结尾 → <span class=\"uk-word\" data-def=\"桌子\">стіл</span>, <span class=\"uk-word\" data-def=\"公园\">парк</span>, <span class=\"uk-word\" data-def=\"公交车\">автобус</span>, <span class=\"uk-word\" data-def=\"电话\">телефон</span>\n\n第2天 — 阴性（жіночий рід）：\n  以 -а 结尾 → <span class=\"uk-word\" data-def=\"学校\">школа</span>, <span class=\"uk-word\" data-def=\"工作\">робота</span>, <span class=\"uk-word\" data-def=\"汽车\">машина</span>\n  以 -я 结尾（单辅音+-я）→ <span class=\"uk-word\" data-def=\"厨房\">кухня</span>, <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>, <span class=\"uk-word\" data-def=\"希望\">надія</span>\n\n第3天 — 中性（середній рід）：\n  以 -о 结尾 → <span class=\"uk-word\" data-def=\"窗户\">вікно</span>, <span class=\"uk-word\" data-def=\"单词\">слово</span>, <span class=\"uk-word\" data-def=\"湖\">озеро</span>\n  以 -е 结尾 → <span class=\"uk-word\" data-def=\"海\">море</span>, <span class=\"uk-word\" data-def=\"太阳\">сонце</span>, <span class=\"uk-word\" data-def=\"地方\">місце</span>\n  以 -ння/-ття 结尾 → <span class=\"uk-word\" data-def=\"作业\">завдання</span>, <span class=\"uk-word\" data-def=\"生命\">життя</span>（双辅音+-я → 中性）\n</pre>"
+          "html": "前几课大多看结尾就够用：辅音配 <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>，<code>-а / -я</code> 配 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>，<code>-о / -е</code> 和双辅音加 <code>-я</code> 配 <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>。"
         },
         {
           "type": "p",
-          "html": "到目前为止，我们可以根据词尾判断大多数名词的性别。但有一种情况我们还没处理——当名词以<strong>软音符号 <span class=\"uk-word\">ь</span></strong> 结尾时，它可能是阳性，也可能是阴性！这就是今天要攻克的难点。"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>为什么难？</strong>因为 -ь 不像 -а、-о、-е 那样能直接指向某个性别。以 -ь 结尾的名词，阳性和阴性都有，必须学会区分模式并记忆常见词。"
+          "html": "今天的词分两种：一种以软音符号 <code>ь</code> 结尾，这几条都套不上；另一种以辅音结尾，套上规则会得出错的答案。"
         }
       ]
     },
     {
       "type": "grammar",
-      "heading": "1. 语法讲解",
+      "heading": "今天的规则",
       "blocks": [
         {
-          "type": "h3",
-          "text": "1.1 什么是软音符号 ь？"
-        },
-        {
-          "type": "p",
-          "html": "<span class=\"uk-word\">ь</span>（软音符号）本身不发音，它的作用是让前面的辅音\"变软\"（即腭化）。比如："
-        },
-        {
-          "type": "ul",
-          "items": [
-            "<span class=\"uk-word\" data-def=\"天\">день</span>（白天）——末尾的 <strong>н</strong> 被软化，发音更柔和",
-            "<span class=\"uk-word\" data-def=\"盐\">сіль</span>（盐）——末尾的 <strong>л</strong> 被软化",
-            "<span class=\"uk-word\" data-def=\"石头\">камінь</span>（石头）——末尾的 <strong>н</strong> 被软化"
-          ]
-        },
-        {
-          "type": "p",
-          "html": "关键问题是：以 -ь 结尾的名词，<strong>怎么判断性别</strong>？"
-        },
-        {
-          "type": "h3",
-          "text": "1.2 -ь 结尾名词的性别分布"
-        },
-        {
           "type": "grammar-box",
-          "html": "<pre>\n以 -ь 结尾的名词性别判断：\n\n┌──────────┬─────────────────────────────────────────────────┐\n│  阳性     │  指人的男性角色、时间概念、自然界具体事物          │\n│  <span class=\"uk-word\">він</span>     │  <span class=\"uk-word\" data-def=\"老师\">вчитель</span>, <span class=\"uk-word\" data-def=\"客人\">гість</span>, <span class=\"uk-word\" data-def=\"天\">день</span>, <span class=\"uk-word\" data-def=\"月份\">місяць</span>                │\n├──────────┼─────────────────────────────────────────────────┤\n│  阴性     │  以 -ість 结尾的词、抽象情感/品质、部分自然现象    │\n│  <span class=\"uk-word\">вона</span>    │  <span class=\"uk-word\" data-def=\"喜悦\">радість</span>, <span class=\"uk-word\" data-def=\"爱\">любов</span>, <span class=\"uk-word\" data-def=\"夜晚\">ніч</span>, <span class=\"uk-word\" data-def=\"秋天\">осінь</span>                  │\n└──────────┴─────────────────────────────────────────────────┘\n</pre>"
-        },
-        {
-          "type": "error-warn",
-          "html": "<strong>核心难点：</strong>-ь 结尾名词没有像 -а→阴性、-о→中性 那样的一刀切规则。你需要掌握一些模式和常见词。好消息是，有一条<strong>100%可靠</strong>的规则可以帮你搞定很大一部分！"
-        },
-        {
-          "type": "h3",
-          "text": "1.3 黄金规则：-ість 结尾 → 总是阴性！"
-        },
-        {
-          "type": "p",
-          "html": "这是今天<strong>最重要的一条规则</strong>，务必牢记："
-        },
-        {
-          "type": "grammar-box",
-          "html": "<pre>\n★ 黄金规则 ★\n\n以 -ість 结尾的名词 → 100% 阴性（没有例外！）\n\n<span class=\"uk-word\" data-def=\"喜悦\">радість</span>（喜悦）     → 阴性\n<span class=\"uk-word\" data-def=\"可能性\">можливість</span>（可能性） → 阴性\n<span class=\"uk-word\" data-def=\"新闻\">новість</span>（新闻）     → 阴性\n<span class=\"uk-word\" data-def=\"速度\">швидкість</span>（速度）   → 阴性\n<span class=\"uk-word\" data-def=\"温柔\">ніжність</span>（温柔）    → 阴性\n<span class=\"uk-word\" data-def=\"青春\">молодість</span>（青春）   → 阴性\n</pre>"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>类比记忆：</strong>-ість 相当于英语的 <strong>-ness / -ity</strong> 后缀。比如：<br>possible → possibility（可能性）≈ <span class=\"uk-word\" data-def=\"可能性\">можливість</span><br>young → youth/youthfulness ≈ <span class=\"uk-word\" data-def=\"青春\">молодість</span>（青春）<br>quick → quickness ≈ <span class=\"uk-word\" data-def=\"速度\">швидкість</span>（速度）<br>这些抽象品质名词在乌克兰语中<strong>全部是阴性</strong>。"
-        },
-        {
-          "type": "note",
-          "html": "<strong>为什么这条规则这么有用？</strong>因为 -ість 结尾的名词数量极多！乌克兰语中大量表示品质、特征、状态的抽象名词都用 -ість 构成。记住这一条，你就能正确判断数百个词的性别。"
-        },
-        {
-          "type": "h3",
-          "text": "1.4 阴性 -ь 结尾的其他常见词"
-        },
-        {
-          "type": "p",
-          "html": "除了 -ість 之外，还有一些常见的阴性 -ь 结尾名词。它们没有统一的词尾模式，需要逐个记忆："
-        },
-        {
-          "type": "grammar-box",
-          "html": "<pre>\n阴性 -ь 结尾名词（非 -ість 类）：\n\n自然/时间类：\n  <span class=\"uk-word\" data-def=\"夜晚\">ніч</span>（夜晚）    <span class=\"uk-word\" data-def=\"秋天\">осінь</span>（秋天）    <span class=\"uk-word\" data-def=\"影子\">тінь</span>（影子）\n\n情感/抽象类：\n  <span class=\"uk-word\" data-def=\"爱\">любов</span>（爱）     <span class=\"uk-word\" data-def=\"血\">кров</span>（血）      <span class=\"uk-word\" data-def=\"死亡\">смерть</span>（死亡）\n\n已学过的：\n  <span class=\"uk-word\" data-def=\"回答\">відповідь</span>（回答）  <span class=\"uk-word\" data-def=\"盐\">сіль</span>（盐）      <span class=\"uk-word\" data-def=\"旅行\">подорож</span>（旅行）\n</pre>"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>助记口诀——\"夜、秋、影、爱、血、死\"都是阴性：</strong><br>想象一个场景：在一个<strong>秋天</strong>的<strong>夜晚</strong>，<strong>影子</strong>中有<strong>爱</strong>与<strong>血</strong>和<strong>死亡</strong>的故事……这些充满情感和自然意象的词，都是阴性。<br>中文口诀记：<strong>\"夜秋影，爱血死\"</strong>——六个阴性 -ь 结尾词。"
-        },
-        {
-          "type": "h3",
-          "text": "1.5 以 -ов 结尾的阴性名词"
-        },
-        {
-          "type": "p",
-          "html": "注意 <span class=\"uk-word\" data-def=\"爱\">любов</span>（爱）和 <span class=\"uk-word\" data-def=\"血\">кров</span>（血）这两个词，它们以 <strong>-ов</strong> 结尾。这类词很少，但都是阴性。记住这两个就够了。"
-        },
-        {
-          "type": "h3",
-          "text": "1.6 阳性 -ь 结尾名词的常见模式"
-        },
-        {
-          "type": "p",
-          "html": "接下来看阳性。以 -ь 结尾的阳性名词有几个比较明显的类别："
-        },
-        {
-          "type": "grammar-box",
-          "html": "<pre>\n阳性 -ь 结尾名词常见类别：\n\n① 以 -тель 结尾 → 表示\"做某事的人\"：\n  <span class=\"uk-word\" data-def=\"老师\">вчитель</span>（老师）— 来自\"教\"\n\n② 指男性的人：\n  <span class=\"uk-word\" data-def=\"客人\">гість</span>（客人）— 默认指男性客人\n\n③ 时间/天体：\n  <span class=\"uk-word\" data-def=\"天\">день</span>（白天/天）\n  <span class=\"uk-word\" data-def=\"月份\">місяць</span>（月份/月亮）\n\n④ 自然界具体事物：\n  <span class=\"uk-word\" data-def=\"石头\">камінь</span>（石头）\n  <span class=\"uk-word\" data-def=\"火\">вогонь</span>（火）\n</pre>"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>-тель 结尾 → 阳性！</strong><br>这是另一条非常实用的规则。-тель 结尾的词通常表示\"做某事的人\"，类似英语的 -er/-or。<br><span class=\"uk-word\" data-def=\"老师\">вчитель</span>（老师）= 教的人<br>这类词<strong>全部是阳性</strong>。"
-        },
-        {
-          "type": "h3",
-          "text": "1.7 -ь 结尾名词的性别判断流程"
-        },
-        {
-          "type": "p",
-          "html": "总结一个实用的判断流程："
-        },
-        {
-          "type": "grammar-box",
-          "html": "<pre>\n-ь 结尾名词性别判断流程：\n\n第一步：以 -ість 结尾？ → 阴性（100%可靠）\n   <span class=\"uk-word\" data-def=\"喜悦\">радість</span>, <span class=\"uk-word\" data-def=\"可能性\">можливість</span>, <span class=\"uk-word\" data-def=\"新闻\">новість</span>...\n\n第二步：以 -тель 结尾？ → 阳性（指人的男性角色）\n   <span class=\"uk-word\" data-def=\"老师\">вчитель</span>...\n\n第三步：都不是？ → 需要记忆常见词！\n\n常见阳性：<span class=\"uk-word\" data-def=\"天\">день</span>, <span class=\"uk-word\" data-def=\"客人\">гість</span>, <span class=\"uk-word\" data-def=\"月份\">місяць</span>, <span class=\"uk-word\" data-def=\"石头\">камінь</span>, <span class=\"uk-word\" data-def=\"火\">вогонь</span>\n常见阴性：<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>, <span class=\"uk-word\" data-def=\"盐\">сіль</span>, <span class=\"uk-word\" data-def=\"秋天\">осінь</span>, <span class=\"uk-word\" data-def=\"影子\">тінь</span>, <span class=\"uk-word\" data-def=\"爱\">любов</span>, <span class=\"uk-word\" data-def=\"血\">кров</span>, <span class=\"uk-word\" data-def=\"死亡\">смерть</span>, <span class=\"uk-word\" data-def=\"回答\">відповідь</span>, <span class=\"uk-word\" data-def=\"旅行\">подорож</span>\n</pre>"
-        },
-        {
-          "type": "h3",
-          "text": "1.8 阳性 vs 阴性 -ь 结尾对比"
-        },
-        {
-          "type": "p",
-          "html": "把阳性和阴性的 -ь 结尾名词放在一起对比："
+          "html": "1. 以 <code>-ь</code> 结尾：阳性、阴性都有，没有中性，要逐个记。<br>2. 带后缀 <code>-ість</code> 的抽象名词：阴性。<br>3. 有些阴性词以辅音结尾，词表里是这五个：<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>, <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>, <span class=\"uk-word\" data-def=\"旅行\">подорож</span>, <span class=\"uk-word\" data-def=\"爱\">любов</span>, <span class=\"uk-word\" data-def=\"血\">кров</span>。"
         },
         {
           "type": "table",
-          "headers": ["阳性 -ь（<span class=\"uk-word\">він</span>）", "阴性 -ь（<span class=\"uk-word\">вона</span>）"],
-          "firstColWord": false,
+          "headers": [
+            "",
+            "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> / <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>",
+            "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> / <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>"
+          ],
           "rows": [
-            ["<span class=\"uk-word\" data-def=\"天\">день</span>（白天）", "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>（夜晚）"],
-            ["<span class=\"uk-word\" data-def=\"老师\">вчитель</span>（老师）", "<span class=\"uk-word\" data-def=\"爱\">любов</span>（爱）"],
-            ["<span class=\"uk-word\" data-def=\"客人\">гість</span>（客人）", "<span class=\"uk-word\" data-def=\"秋天\">осінь</span>（秋天）"],
-            ["<span class=\"uk-word\" data-def=\"月份\">місяць</span>（月/月亮）", "<span class=\"uk-word\" data-def=\"影子\">тінь</span>（影子）"],
-            ["<span class=\"uk-word\" data-def=\"石头\">камінь</span>（石头）", "<span class=\"uk-word\" data-def=\"盐\">сіль</span>（盐）"],
-            ["<span class=\"uk-word\" data-def=\"火\">вогонь</span>（火）", "<span class=\"uk-word\" data-def=\"血\">кров</span>（血）"],
-            ["", "<span class=\"uk-word\" data-def=\"死亡\">смерть</span>（死亡）"],
-            ["", "<span class=\"uk-word\" data-def=\"喜悦\">радість</span>（喜悦）"],
-            ["", "<span class=\"uk-word\" data-def=\"可能性\">можливість</span>（可能性）"]
+            [
+              "以 <code>-ь</code> 结尾",
+              "<span class=\"uk-word\" data-def=\"白天；一天\">день</span>, <span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span>, <span class=\"uk-word\" data-def=\"石头\">камінь</span>, <span class=\"uk-word\" data-def=\"火\">вогонь</span>, <span class=\"uk-word\" data-def=\"老师\">вчитель</span>, <span class=\"uk-word\" data-def=\"客人\">гість</span>",
+              "<span class=\"uk-word\" data-def=\"盐\">сіль</span>, <span class=\"uk-word\" data-def=\"秋天\">осінь</span>, <span class=\"uk-word\" data-def=\"回答\">відповідь</span>"
+            ],
+            [
+              "后缀 <code>-ість</code>",
+              "",
+              "<span class=\"uk-word\" data-def=\"喜悦\">радість</span>, <span class=\"uk-word\" data-def=\"新闻；消息\">новість</span>, <span class=\"uk-word\" data-def=\"可能性；机会\">можливість</span>, <span class=\"uk-word\" data-def=\"速度\">швидкість</span>"
+            ],
+            [
+              "以辅音结尾",
+              "大多数：<span class=\"uk-word\" data-def=\"（一节）课\">урок</span>, <span class=\"uk-word\" data-def=\"桌子\">стіл</span>, <span class=\"uk-word\" data-def=\"面包\">хліб</span>",
+              "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>, <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>, <span class=\"uk-word\" data-def=\"旅行\">подорож</span>, <span class=\"uk-word\" data-def=\"爱\">любов</span>, <span class=\"uk-word\" data-def=\"血\">кров</span>"
+            ]
           ]
         },
         {
-          "type": "note",
-          "html": "<strong>观察：</strong>阴性 -ь 结尾名词的数量比阳性多得多。特别是加上所有 -ість 结尾的词，阴性阵营非常庞大。所以如果你拿不准一个 -ь 结尾名词的性别，猜阴性的正确概率更高——但最好还是记住具体的词！"
-        },
-        {
-          "type": "h3",
-          "text": "1.9 有趣的对比：день vs ніч"
+          "type": "p",
+          "html": "后缀 <code>-ість</code> 的作用接近中文的「……性」「……度」：<span class=\"uk-word\" data-def=\"可能性；机会\">можливість</span> 可能性，<span class=\"uk-word\" data-def=\"速度\">швидкість</span> 速度。见到这个后缀就可以放心用 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>。"
         },
         {
           "type": "p",
-          "html": "<span class=\"uk-word\" data-def=\"天\">день</span>（白天）是<strong>阳性</strong>，<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>（夜晚）是<strong>阴性</strong>。这对\"白天和黑夜\"恰好一阳一阴。"
-        },
-        {
-          "type": "tip",
-          "html": "<strong>联想记忆：</strong><br><span class=\"uk-word\" data-def=\"天\">день</span>（白天）→ 阳光 → <strong>阳</strong>性 → <span class=\"uk-word\">він</span><br><span class=\"uk-word\" data-def=\"夜晚\">ніч</span>（夜晚）→ 月光（柔和）→ <strong>阴</strong>性 → <span class=\"uk-word\">вона</span><br>\"<strong>阳光的白天，阴柔的夜晚</strong>\"——记住这对词。"
+          "html": "<span class=\"uk-word\" data-def=\"客人\">гість</span>（客人）只是碰巧长得像。去掉 <code>-ість</code>，只剩一个 <code>г</code>，说明那不是后缀。它指人，是阳性：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"客人\">гість</span>。"
         },
         {
           "type": "h3",
-          "text": "1.10 更新完整规则表"
+          "text": "怎么记"
         },
         {
           "type": "p",
-          "html": "加上今天学的内容，我们的性别判断规则表更完整了："
+          "html": "别背「<span class=\"uk-word\" data-def=\"白天；一天\">день</span>，阳性」，直接背一对对的短语。以后每学一个这样的词，都连着「我的」一起记。"
         },
         {
-          "type": "grammar-box",
-          "html": "<pre>\n乌克兰语名词性别判断 — 更新版：\n\n┌──────────┬───────────────────────────────────────────────────┐\n│  阳性     │  辅音结尾 → <span class=\"uk-word\" data-def=\"桌子\">стіл</span>, <span class=\"uk-word\" data-def=\"公园\">парк</span>, <span class=\"uk-word\" data-def=\"公交车\">автобус</span>                 │\n│  <span class=\"uk-word\">він</span>     │  -ь 结尾（部分） → <span class=\"uk-word\" data-def=\"天\">день</span>, <span class=\"uk-word\" data-def=\"老师\">вчитель</span>, <span class=\"uk-word\" data-def=\"客人\">гість</span>          │\n├──────────┼───────────────────────────────────────────────────┤\n│  阴性     │  -а 结尾 → <span class=\"uk-word\" data-def=\"学校\">школа</span>, <span class=\"uk-word\" data-def=\"工作\">робота</span>                         │\n│  <span class=\"uk-word\">вона</span>    │  -я 结尾（单辅音+-я） → <span class=\"uk-word\" data-def=\"厨房\">кухня</span>, <span class=\"uk-word\" data-def=\"希望\">надія</span>              │\n│          │  -ь 结尾（部分） → <span class=\"uk-word\" data-def=\"夜晚\">ніч</span>, <span class=\"uk-word\" data-def=\"爱\">любов</span>, <span class=\"uk-word\" data-def=\"喜悦\">радість</span>          │\n│          │  ★ -ість 结尾 → 100% 阴性！                       │\n├──────────┼───────────────────────────────────────────────────┤\n│  中性     │  -о 结尾 → <span class=\"uk-word\" data-def=\"窗户\">вікно</span>, <span class=\"uk-word\" data-def=\"单词\">слово</span>                           │\n│  <span class=\"uk-word\">воно</span>    │  -е 结尾 → <span class=\"uk-word\" data-def=\"海\">море</span>, <span class=\"uk-word\" data-def=\"太阳\">сонце</span>                            │\n│          │  -ння/-ття 结尾 → <span class=\"uk-word\" data-def=\"作业\">завдання</span>, <span class=\"uk-word\" data-def=\"生命\">життя</span>                │\n└──────────┴───────────────────────────────────────────────────┘\n</pre>"
+          "type": "table",
+          "headers": [
+            "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>",
+            "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"白天；一天\">день</span> 我的一天",
+              "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 我的夜晚"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"客人\">гість</span> 我的客人",
+              "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"新闻；消息\">новість</span> 我的消息"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"石头\">камінь</span> 我的石头",
+              "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"盐\">сіль</span> 我的盐"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"老师\">вчитель</span> 我的老师",
+              "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"回答\">відповідь</span> 我的回答"
+            ]
+          ]
+        },
+        {
+          "type": "error-warn",
+          "html": "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>、<span class=\"uk-word\" data-def=\"东西；事物\">річ</span>、<span class=\"uk-word\" data-def=\"旅行\">подорож</span> 以辅音结尾，按第 1 周第 2 天的规则会说成 <s>мій ніч</s>、<s>мій річ</s>。正确的是 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"夜晚\">ніч</span>, <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>, <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"旅行\">подорож</span>。<span class=\"uk-word\" data-def=\"爱\">любов</span> 和 <span class=\"uk-word\" data-def=\"血\">кров</span> 也一样：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"爱\">любов</span>。"
+        }
+      ]
+    },
+    {
+      "type": "examples",
+      "heading": "例句",
+      "groups": [
+        {
+          "heading": "家里和课上",
+          "items": [
+            {
+              "text": "Де сіль? — Ось вона.",
+              "translation": "盐在哪儿？——在这儿。"
+            },
+            {
+              "text": "Це твоя річ? — Ні, не моя.",
+              "translation": "这是你的东西吗？——不是我的。"
+            },
+            {
+              "text": "Хто це? — Це мій гість.",
+              "translation": "这是谁？——这是我的客人。"
+            },
+            {
+              "text": "Це мій вчитель Андрій.",
+              "translation": "这是我的老师安德里。"
+            },
+            {
+              "text": "Де твоя відповідь? — Ось вона.",
+              "translation": "你的答案在哪儿？——在这儿。"
+            }
+          ]
+        },
+        {
+          "heading": "在外面过夜",
+          "items": [
+            {
+              "text": "Де вогонь? — Він там.",
+              "translation": "火在哪儿？——在那边。"
+            },
+            {
+              "text": "Де місяць? — Ось він.",
+              "translation": "月亮在哪儿？——在那儿呢。"
+            },
+            {
+              "text": "Тут день, а там ніч.",
+              "translation": "这儿是白天，那边是夜里。"
+            },
+            {
+              "text": "Це не вогонь, це місяць!",
+              "translation": "那不是火，是月亮！"
+            }
+          ]
+        },
+        {
+          "heading": "聊自己",
+          "items": [
+            {
+              "text": "Це моя подорож: ось Львів, а ось Одеса.",
+              "translation": "这是我的旅行：这是利沃夫，这是敖德萨。"
+            },
+            {
+              "text": "Це моя новість. А де твоя?",
+              "translation": "这是我的新闻。你的呢？"
+            },
+            {
+              "text": "Це твоя можливість.",
+              "translation": "这是你的机会。"
+            },
+            {
+              "text": "Це мій день!",
+              "translation": "今天是我的日子！"
+            },
+            {
+              "text": "Ти моя радість.",
+              "translation": "你是我的开心果。"
+            }
+          ]
         }
       ]
     },
     {
       "type": "exercises",
-      "heading": "2. 练习题",
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习 A：-ь 结尾名词是阳性还是阴性？（8题）",
-          "instruction": "判断以下名词是<strong>阳性</strong>还是<strong>阴性</strong>。",
+          "title": "A 认一认",
+          "instruction": "拿不准时，先想想它平时和 <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> 还是 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> 一起出现。",
           "questions": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"天\">день</span>（白天）",
-              "options": ["阳性", "阴性"],
-              "answer": "阳性",
-              "explanation": "день（白天）是阳性。记忆：阳光的白天→阳性。"
+              "prompt": "哪一组三个词都是阴性？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"盐\">сіль</span>, <span class=\"uk-word\" data-def=\"白天；一天\">день</span>, <span class=\"uk-word\" data-def=\"新闻；消息\">новість</span>",
+                "<span class=\"uk-word\" data-def=\"秋天\">осінь</span>, <span class=\"uk-word\" data-def=\"石头\">камінь</span>, <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>",
+                "<span class=\"uk-word\" data-def=\"盐\">сіль</span>, <span class=\"uk-word\" data-def=\"秋天\">осінь</span>, <span class=\"uk-word\" data-def=\"速度\">швидкість</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"盐\">сіль</span>, <span class=\"uk-word\" data-def=\"秋天\">осінь</span>, <span class=\"uk-word\" data-def=\"速度\">швидкість</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"白天；一天\">день</span> 和 <span class=\"uk-word\" data-def=\"石头\">камінь</span> 是阳性：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"白天；一天\">день</span>, <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"石头\">камінь</span>。"
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"夜晚\">ніч</span>（夜晚）",
-              "options": ["阳性", "阴性"],
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"火\">вогонь</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>",
+                "<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>",
+                "<span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"火\">вогонь</span> 以 <code>-ь</code> 结尾，看不出来，要记：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"火\">вогонь</span>，用 <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> ____. 能放哪个词？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"新闻；消息\">новість</span>",
+                "<span class=\"uk-word\" data-def=\"客人\">гість</span>",
+                "<span class=\"uk-word\" data-def=\"爱\">любов</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"客人\">гість</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"客人\">гість</span> 的 <code>-ість</code> 不是后缀，它指人，是阳性。<span class=\"uk-word\" data-def=\"新闻；消息\">новість</span> 有后缀 <code>-ість</code>，<span class=\"uk-word\" data-def=\"爱\">любов</span> 是辅音结尾的阴性词。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> ____. 能放哪个词？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"旅行\">подорож</span>",
+                "<span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span>",
+                "<span class=\"uk-word\" data-def=\"老师\">вчитель</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"旅行\">подорож</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"旅行\">подорож</span> 以辅音结尾，但是阴性。<span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span> 和 <span class=\"uk-word\" data-def=\"老师\">вчитель</span> 都是阳性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"回答\">відповідь</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>",
+                "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>",
+                "<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"回答\">відповідь</span> 是阴性：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"回答\">відповідь</span>。以 <code>-ь</code> 结尾的词没有中性，<span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span> 可以先排除。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"喜悦\">радість</span> 是哪个性？",
+              "options": [
+                "阳性",
+                "阴性",
+                "中性"
+              ],
               "answer": "阴性",
-              "explanation": "ніч（夜晚）是阴性。记忆：阴柔的夜晚→阴性。"
+              "explanation": "后缀 <code>-ість</code> 构成的抽象名词是阴性：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"喜悦\">радість</span>。"
             },
             {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"喜悦\">радість</span>（喜悦）",
-              "options": ["阳性", "阴性"],
-              "answer": "阴性",
-              "explanation": "радість 以 -ість 结尾，100% 阴性！"
+              "prompt": "哪个词和 <span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 的性相同？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"白天；一天\">день</span>",
+                "<span class=\"uk-word\" data-def=\"时间\">час</span>",
+                "<span class=\"uk-word\" data-def=\"血\">кров</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"血\">кров</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"血\">кров</span> 和 <span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 一样，以辅音结尾却是阴性。<span class=\"uk-word\" data-def=\"白天；一天\">день</span> 和 <span class=\"uk-word\" data-def=\"时间\">час</span> 是阳性。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "B 变一变",
+          "instruction": "写出和名词搭配的形式。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"不；不是\">не</span> ____ <span class=\"uk-word\" data-def=\"白天；一天\">день</span>. (<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>, 我的)",
+              "answer": "мій",
+              "explanation": "<span class=\"uk-word\" data-def=\"白天；一天\">день</span> 是阳性，连着记：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"白天；一天\">день</span>。这句常用来说「今天真不顺」。"
             },
             {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"老师\">вчитель</span>（老师）",
-              "options": ["阳性", "阴性"],
-              "answer": "阳性",
-              "explanation": "вчитель 以 -тель 结尾，表示'做某事的人'，阳性。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>? (<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>, 你的)",
+              "answer": "твоя",
+              "explanation": "<span class=\"uk-word\" data-def=\"东西；事物\">річ</span> 以辅音 <code>ч</code> 结尾，但是阴性。",
+              "hints": [
+                "它是那五个特殊词之一"
+              ]
             },
             {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"爱\">любов</span>（爱）",
-              "options": ["阳性", "阴性"],
-              "answer": "阴性",
-              "explanation": "любов（爱）是阴性，-ов 结尾→阴性。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"老师\">вчитель</span>? (<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>, 你的)",
+              "answer": "твій",
+              "explanation": "<span class=\"uk-word\" data-def=\"老师\">вчитель</span> 指人，是阳性。"
             },
             {
-              "prompt": "6. <span class=\"uk-word\" data-def=\"客人\">гість</span>（客人）",
-              "options": ["阳性", "阴性"],
-              "answer": "阳性",
-              "explanation": "гість（客人）是阳性，需要记忆。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"速度\">швидкість</span>. (<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>, 我的)",
+              "answer": "моя",
+              "explanation": "后缀 <code>-ість</code>，阴性。"
             },
             {
-              "prompt": "7. <span class=\"uk-word\" data-def=\"秋天\">осінь</span>（秋天）",
-              "options": ["阳性", "阴性"],
-              "answer": "阴性",
-              "explanation": "осінь（秋天）是阴性。口诀'夜秋影'。"
+              "prompt": "<span class=\"uk-word\" data-def=\"客人\">Гість</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>? — <span class=\"uk-word\" data-def=\"是的；对\">Так</span>, <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">ось</span> ____. (他)",
+              "answer": "він",
+              "explanation": "<span class=\"uk-word\" data-def=\"客人\">гість</span> 指人，是阳性。这里的 <code>-ість</code> 不是后缀，别因为它用成 <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>。",
+              "hints": [
+                "它和 новість 只是结尾长得像"
+              ]
             },
             {
-              "prompt": "8. <span class=\"uk-word\" data-def=\"可能性\">можливість</span>（可能性）",
-              "options": ["阳性", "阴性"],
-              "answer": "阴性",
-              "explanation": "можливість 以 -ість 结尾，100% 阴性！"
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span> <span class=\"uk-word\" data-def=\"石头\">камінь</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____. (它)",
+              "answer": "він",
+              "explanation": "句子里的 <span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span> 已经说明 <span class=\"uk-word\" data-def=\"石头\">камінь</span> 是阳性。",
+              "hints": [
+                "看看「你的」用了哪个形式"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____, <span class=\"uk-word\" data-def=\"秋天\">осінь</span>! (它)",
+              "answer": "вона",
+              "explanation": "<span class=\"uk-word\" data-def=\"秋天\">осінь</span> 是阴性。四季里只有夏天 <span class=\"uk-word\" data-def=\"夏天\">літо</span> 是中性，其余三个都是阴性。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"不；不是\">не</span> <span class=\"uk-word\" data-def=\"白天；一天\">день</span>, <span class=\"uk-word\" data-def=\"这；这是\">це</span> ____! (夜晚，三个字母)",
+              "answer": "ніч",
+              "explanation": "结尾的 <code>ч</code> 后面没有 <code>ь</code>。<span class=\"uk-word\" data-def=\"白天；一天\">день</span> 是阳性，<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 是阴性，意思成对，性却不同。",
+              "hints": [
+                "以 н 开头，没有软音符号"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"不；不是\">не</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> ____. (血)",
+              "answer": "кров",
+              "explanation": "<span class=\"uk-word\" data-def=\"血\">кров</span> 是阴性，配 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>。",
+              "hints": [
+                "四个字母，以 к 开头"
+              ]
             }
           ]
         },
         {
           "style": "quiz",
-          "title": "练习 B：-ість 结尾名词性别判断（5题）",
-          "instruction": "以下都是以 -ість 结尾的名词。它们的性别是什么？（巩固黄金规则）",
+          "title": "C 辨一辨",
+          "instruction": "看清楚题目要你找对的还是错的。",
           "questions": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"新闻\">новість</span>（新闻）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "новість = 新闻，-ість 结尾→阴性。"
+              "prompt": "下面四句，哪一句说错了？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"火\">вогонь</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"盐\">сіль</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"可能性；机会\">можливість</span>.",
+                "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"秋天\">осінь</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"可能性；机会\">можливість</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"可能性；机会\">можливість</span> 带后缀 <code>-ість</code>，是阴性，要说 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"可能性；机会\">можливість</span>。"
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"温柔\">ніжність</span>（温柔）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "ніжність = 温柔，-ість 结尾→阴性。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"客人\">гість</span>, <span class=\"uk-word\" data-def=\"而；（表对比）\">а</span> <span class=\"uk-word\" data-def=\"这；这是\">це</span> ____ <span class=\"uk-word\" data-def=\"新闻；消息\">новість</span>. 两个空依次填什么？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> … <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> … <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> … <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> … <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>",
+              "explanation": "两个词都以 <code>-ість</code> 结尾。<span class=\"uk-word\" data-def=\"新闻；消息\">новість</span> 里它是后缀，阴性；<span class=\"uk-word\" data-def=\"客人\">гість</span> 里它是词本身的一部分，而且指人，阳性。"
             },
             {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"青春\">молодість</span>（青春）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "молодість = 青春，-ість 结尾→阴性。"
+              "prompt": "按「辅音结尾是阳性」去判断，哪个词会错？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（一节）课\">урок</span>",
+                "<span class=\"uk-word\" data-def=\"公园\">парк</span>",
+                "<span class=\"uk-word\" data-def=\"东西；事物\">річ</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"东西；事物\">річ</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"东西；事物\">річ</span> 是阴性：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>。<span class=\"uk-word\" data-def=\"（一节）课\">урок</span> 和 <span class=\"uk-word\" data-def=\"公园\">парк</span> 都守规则。"
             },
             {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"速度\">швидкість</span>（速度）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "швидкість = 速度，-ість 结尾→阴性。"
+              "prompt": "夜里，<span class=\"uk-word\" data-def=\"奥莲娜（女名）\">Олена</span> 抬头问：<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>? 她在找什么？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span>",
+                "<span class=\"uk-word\" data-def=\"旅行\">подорож</span>",
+                "<span class=\"uk-word\" data-def=\"回答\">відповідь</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span> 指阳性名词，三个词里只有 <span class=\"uk-word\" data-def=\"月份；月亮\">місяць</span> 是阳性。"
             },
             {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"喜悦\">радість</span>（喜悦）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "радість = 喜悦，-ість 结尾→阴性。"
+              "prompt": "— <span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span> <span class=\"uk-word\" data-def=\"爱\">любов</span>? — <span class=\"uk-word\" data-def=\"不；不是\">Ні</span>, <span class=\"uk-word\" data-def=\"这；这是\">це</span> ____ <span class=\"uk-word\" data-def=\"朋友（男）\">друг</span>.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>",
+              "explanation": "后面换成了 <span class=\"uk-word\" data-def=\"朋友（男）\">друг</span>，阳性，所以「我的」要用 <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>，和前面的 <span class=\"uk-word\" data-def=\"爱\">любов</span> 无关。"
             }
           ]
         },
         {
-          "style": "quiz",
-          "title": "练习 C：综合性别判断（10题）",
-          "instruction": "结合前四天所学的全部规则，判断以下名词的性别。",
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
           "questions": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"石头\">камінь</span>（石头）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "камінь 以 -ь 结尾，是需要记忆的阳性名词。"
+              "source": "盐在哪儿？——它在那儿。",
+              "reference": "Де сіль? — Вона там.",
+              "rubric": [
+                {
+                  "en": "盐在哪儿",
+                  "ideal": "де сіль",
+                  "accept": [],
+                  "wrong": [],
+                  "note": "сіль 别漏掉 ь"
+                },
+                {
+                  "en": "它在那儿",
+                  "ideal": "вона там",
+                  "accept": [
+                    "ось вона",
+                    "там вона"
+                  ],
+                  "wrong": [
+                    "він там",
+                    "воно там"
+                  ],
+                  "note": "сіль 是阴性，用 вона"
+                }
+              ]
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"窗户\">вікно</span>（窗户）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "вікно 以 -о 结尾，中性（第3天规则）。"
+              "source": "这是谁？——这是我的老师。（男老师）",
+              "reference": "Хто це? — Це мій вчитель.",
+              "rubric": [
+                {
+                  "en": "这是谁",
+                  "ideal": "хто це",
+                  "accept": [],
+                  "wrong": [
+                    "що це"
+                  ],
+                  "note": "问人用 хто"
+                },
+                {
+                  "en": "我的老师",
+                  "ideal": "мій вчитель",
+                  "accept": [],
+                  "wrong": [
+                    "моя вчитель",
+                    "моє вчитель"
+                  ],
+                  "note": "вчитель 是阳性"
+                }
+              ]
             },
             {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"影子\">тінь</span>（影子）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "тінь（影子）以 -ь 结尾，阴性。口诀'夜秋影'。"
+              "source": "你是我的爱。",
+              "reference": "Ти моя любов.",
+              "rubric": [
+                {
+                  "en": "你",
+                  "ideal": "ти",
+                  "accept": [],
+                  "wrong": [],
+                  "note": "现在时没有「是」，直接说 Ти …"
+                },
+                {
+                  "en": "我的爱",
+                  "ideal": "моя любов",
+                  "accept": [],
+                  "wrong": [
+                    "мій любов",
+                    "моє любов"
+                  ],
+                  "note": "любов 以辅音结尾，但是阴性"
+                }
+              ]
             },
             {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"学校\">школа</span>（学校）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "школа 以 -а 结尾，阴性（第2天规则）。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"火\">вогонь</span>（火）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "вогонь（火）以 -ь 结尾，阳性，需要记忆。"
-            },
-            {
-              "prompt": "6. <span class=\"uk-word\" data-def=\"作业\">завдання</span>（作业）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "завдання 以 -ння 结尾（双辅音），中性（第3天规则）。"
-            },
-            {
-              "prompt": "7. <span class=\"uk-word\" data-def=\"血\">кров</span>（血）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "кров（血）以 -ов 结尾，阴性。口诀'爱血死'。"
-            },
-            {
-              "prompt": "8. <span class=\"uk-word\" data-def=\"商店\">магазин</span>（商店）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "магазин 以辅音 -н 结尾，阳性（第1天规则）。"
-            },
-            {
-              "prompt": "9. <span class=\"uk-word\" data-def=\"死亡\">смерть</span>（死亡）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阴性",
-              "explanation": "смерть（死亡）以 -ь 结尾，阴性。口诀'爱血死'。"
-            },
-            {
-              "prompt": "10. <span class=\"uk-word\" data-def=\"海\">море</span>（海）",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "中性",
-              "explanation": "море 以 -е 结尾，中性（第3天规则）。"
+              "source": "这是我的旅行：这儿是利沃夫，那儿是敖德萨。（Львів, Одеса）",
+              "reference": "Це моя подорож: тут Львів, а там Одеса.",
+              "rubric": [
+                {
+                  "en": "我的旅行",
+                  "ideal": "моя подорож",
+                  "accept": [],
+                  "wrong": [
+                    "мій подорож",
+                    "моє подорож"
+                  ],
+                  "note": "подорож 以辅音结尾，但是阴性"
+                },
+                {
+                  "en": "这儿是利沃夫",
+                  "ideal": "тут львів",
+                  "accept": [
+                    "ось львів"
+                  ],
+                  "wrong": [],
+                  "note": "тут 后面直接跟地名"
+                },
+                {
+                  "en": "那儿是敖德萨",
+                  "ideal": "там одеса",
+                  "accept": [
+                    "ось одеса"
+                  ],
+                  "wrong": [],
+                  "note": "а 用来对比两处"
+                }
+              ]
             }
           ]
         },
         {
-          "style": "quiz",
-          "title": "练习 D：用代词替代名词（6题）",
-          "instruction": "用 <span class=\"uk-word\">він</span>（阳性）、<span class=\"uk-word\">вона</span>（阴性）或 <span class=\"uk-word\">воно</span>（中性）替代以下名词：",
+          "style": "fill-blank",
+          "title": "E 回炉",
+          "instruction": "第 1 周第 3 天和第 4 天的内容。",
           "questions": [
             {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"天\">День</span> — це _____.",
-              "options": ["<span class=\"uk-word\">він</span>", "<span class=\"uk-word\">вона</span>", "<span class=\"uk-word\">воно</span>"],
-              "answer": "<span class=\"uk-word\">він</span>",
-              "explanation": "день（白天）是阳性 → він。"
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> ____ <span class=\"uk-word\" data-def=\"任务；作业\">завдання</span>? (<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>, 你的)",
+              "answer": "твоє",
+              "explanation": "<span class=\"uk-word\" data-def=\"任务；作业\">завдання</span> 是双辅音加 <code>-я</code>，中性。"
             },
             {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"夜晚\">Ніч</span> — це _____.",
-              "options": ["<span class=\"uk-word\">він</span>", "<span class=\"uk-word\">вона</span>", "<span class=\"uk-word\">воно</span>"],
-              "answer": "<span class=\"uk-word\">вона</span>",
-              "explanation": "ніч（夜晚）是阴性 → вона。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____ <span class=\"uk-word\" data-def=\"厨房\">кухня</span>. (<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>, 我的)",
+              "answer": "моя",
+              "explanation": "<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 的 <code>-я</code> 前是两个不同的辅音，阴性。和上一题对比。"
             },
             {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"喜悦\">Радість</span> — це _____.",
-              "options": ["<span class=\"uk-word\">він</span>", "<span class=\"uk-word\">вона</span>", "<span class=\"uk-word\">воно</span>"],
-              "answer": "<span class=\"uk-word\">вона</span>",
-              "explanation": "радість 以 -ість 结尾，阴性 → вона。"
+              "prompt": "<span class=\"uk-word\" data-def=\"照片\">Фото</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>? — <span class=\"uk-word\" data-def=\"是的；对\">Так</span>, <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">ось</span> ____. (它，指一张)",
+              "answer": "воно",
+              "explanation": "<span class=\"uk-word\" data-def=\"照片\">фото</span> 以 <code>-о</code> 结尾，是不变形的外来词，中性。"
             },
             {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"月份\">Місяць</span> — це _____.",
-              "options": ["<span class=\"uk-word\">він</span>", "<span class=\"uk-word\">вона</span>", "<span class=\"uk-word\">воно</span>"],
-              "answer": "<span class=\"uk-word\">він</span>",
-              "explanation": "місяць（月亮）以 -ь 结尾，阳性 → він。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"爱\">Любов</span> — це _____.",
-              "options": ["<span class=\"uk-word\">він</span>", "<span class=\"uk-word\">вона</span>", "<span class=\"uk-word\">воно</span>"],
-              "answer": "<span class=\"uk-word\">вона</span>",
-              "explanation": "любов（爱）是阴性 → вона。"
-            },
-            {
-              "prompt": "6. <span class=\"uk-word\" data-def=\"老师\">Вчитель</span> — це _____.",
-              "options": ["<span class=\"uk-word\">він</span>", "<span class=\"uk-word\">вона</span>", "<span class=\"uk-word\">воно</span>"],
-              "answer": "<span class=\"uk-word\">він</span>",
-              "explanation": "вчитель 以 -тель 结尾，阳性 → він。"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 E：找出不同性别的词（5题）",
-          "instruction": "每组中有一个词的性别与其他三个不同，找出它。",
-          "questions": [
-            {
-              "prompt": "1. <span class=\"uk-word\" data-def=\"夜晚\">ніч</span> / <span class=\"uk-word\" data-def=\"天\">день</span> / <span class=\"uk-word\" data-def=\"秋天\">осінь</span> / <span class=\"uk-word\" data-def=\"影子\">тінь</span>",
-              "options": ["<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>", "<span class=\"uk-word\" data-def=\"天\">день</span>", "<span class=\"uk-word\" data-def=\"秋天\">осінь</span>", "<span class=\"uk-word\" data-def=\"影子\">тінь</span>"],
-              "answer": "<span class=\"uk-word\" data-def=\"天\">день</span>",
-              "explanation": "ніч、осінь、тінь 都是阴性（-ь 结尾），день 虽也以 -ь 结尾但是阳性。"
-            },
-            {
-              "prompt": "2. <span class=\"uk-word\" data-def=\"老师\">вчитель</span> / <span class=\"uk-word\" data-def=\"客人\">гість</span> / <span class=\"uk-word\" data-def=\"爱\">любов</span> / <span class=\"uk-word\" data-def=\"石头\">камінь</span>",
-              "options": ["<span class=\"uk-word\" data-def=\"老师\">вчитель</span>", "<span class=\"uk-word\" data-def=\"客人\">гість</span>", "<span class=\"uk-word\" data-def=\"爱\">любов</span>", "<span class=\"uk-word\" data-def=\"石头\">камінь</span>"],
-              "answer": "<span class=\"uk-word\" data-def=\"爱\">любов</span>",
-              "explanation": "вчитель、гість、камінь 都是阳性（-ь 结尾），любов 是阴性。"
-            },
-            {
-              "prompt": "3. <span class=\"uk-word\" data-def=\"喜悦\">радість</span> / <span class=\"uk-word\" data-def=\"新闻\">новість</span> / <span class=\"uk-word\" data-def=\"火\">вогонь</span> / <span class=\"uk-word\" data-def=\"可能性\">можливість</span>",
-              "options": ["<span class=\"uk-word\" data-def=\"喜悦\">радість</span>", "<span class=\"uk-word\" data-def=\"新闻\">новість</span>", "<span class=\"uk-word\" data-def=\"火\">вогонь</span>", "<span class=\"uk-word\" data-def=\"可能性\">можливість</span>"],
-              "answer": "<span class=\"uk-word\" data-def=\"火\">вогонь</span>",
-              "explanation": "радість、новість、можливість 都是阴性（-ість 结尾），вогонь 是阳性。"
-            },
-            {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"天\">день</span> / <span class=\"uk-word\" data-def=\"月份\">місяць</span> / <span class=\"uk-word\" data-def=\"太阳\">сонце</span> / <span class=\"uk-word\" data-def=\"客人\">гість</span>",
-              "options": ["<span class=\"uk-word\" data-def=\"天\">день</span>", "<span class=\"uk-word\" data-def=\"月份\">місяць</span>", "<span class=\"uk-word\" data-def=\"太阳\">сонце</span>", "<span class=\"uk-word\" data-def=\"客人\">гість</span>"],
-              "answer": "<span class=\"uk-word\" data-def=\"太阳\">сонце</span>",
-              "explanation": "день、місяць、гість 都是阳性，сонце 是中性（-е 结尾）。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"死亡\">смерть</span> / <span class=\"uk-word\" data-def=\"血\">кров</span> / <span class=\"uk-word\" data-def=\"公园\">парк</span> / <span class=\"uk-word\" data-def=\"秋天\">осінь</span>",
-              "options": ["<span class=\"uk-word\" data-def=\"死亡\">смерть</span>", "<span class=\"uk-word\" data-def=\"血\">кров</span>", "<span class=\"uk-word\" data-def=\"公园\">парк</span>", "<span class=\"uk-word\" data-def=\"秋天\">осінь</span>"],
-              "answer": "<span class=\"uk-word\" data-def=\"公园\">парк</span>",
-              "explanation": "смерть、кров、осінь 都是阴性，парк 是阳性（辅音结尾）。"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 F：规则判断（5题）",
-          "instruction": "根据今天学的规则回答以下问题。",
-          "questions": [
-            {
-              "prompt": "1. 以 -ість 结尾的名词是什么性别？",
-              "options": ["阳性", "阴性", "可能是阳性或阴性"],
-              "answer": "阴性",
-              "explanation": "以 -ість 结尾的名词100%是阴性，没有例外。"
-            },
-            {
-              "prompt": "2. 以 -тель 结尾的名词通常是什么性别？",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "以 -тель 结尾的名词表示'做某事的人'，是阳性。"
-            },
-            {
-              "prompt": "3. 以 -ь 结尾的名词是什么性别？",
-              "options": ["一定是阳性", "一定是阴性", "可能是阳性或阴性"],
-              "answer": "可能是阳性或阴性",
-              "explanation": "以 -ь 结尾的名词可能是阳性（如 день），也可能是阴性（如 ніч），需要具体记忆或使用 -ість/-тель 等子规则。"
-            },
-            {
-              "prompt": "4. <span class=\"uk-word\" data-def=\"天\">день</span>（白天）是什么性别？",
-              "options": ["阳性", "阴性", "中性"],
-              "answer": "阳性",
-              "explanation": "день（白天）是阳性，ніч（夜晚）是阴性。'阳光的白天，阴柔的夜晚'。"
-            },
-            {
-              "prompt": "5. <span class=\"uk-word\" data-def=\"可能性\">можливість</span> 用哪个代词指代？",
-              "options": ["<span class=\"uk-word\">він</span>", "<span class=\"uk-word\">вона</span>", "<span class=\"uk-word\">воно</span>"],
-              "answer": "<span class=\"uk-word\">вона</span>",
-              "explanation": "阴性名词用 вона 指代。-ість 结尾的名词是阴性 → вона。"
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"汽车\">машина</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____. (它)",
+              "answer": "вона",
+              "explanation": "<span class=\"uk-word\" data-def=\"汽车\">машина</span> 以 <code>-а</code> 结尾，是阴性。"
             }
           ]
         }
@@ -470,8 +525,14 @@
     },
     {
       "type": "summary",
-      "heading": "3. 今日小结",
-      "html": "<ol><li><strong>-ь 结尾名词可以是阳性或阴性</strong>，不能仅凭词尾一刀切判断，需要记忆或借助模式。</li><li><strong>黄金规则：-ість 结尾 → 100% 阴性</strong>（如 <span class=\"uk-word\" data-def=\"喜悦\">радість</span>、<span class=\"uk-word\" data-def=\"可能性\">можливість</span>、<span class=\"uk-word\" data-def=\"新闻\">новість</span>）。这条规则没有例外，可以放心使用。</li><li><strong>-тель 结尾 → 阳性</strong>（如 <span class=\"uk-word\" data-def=\"老师\">вчитель</span>），表示\"做某事的人\"。</li><li><strong>常见阳性 -ь 结尾词</strong>：<span class=\"uk-word\" data-def=\"天\">день</span>（白天）、<span class=\"uk-word\" data-def=\"客人\">гість</span>（客人）、<span class=\"uk-word\" data-def=\"月份\">місяць</span>（月）、<span class=\"uk-word\" data-def=\"石头\">камінь</span>（石头）、<span class=\"uk-word\" data-def=\"火\">вогонь</span>（火）。</li><li><strong>常见阴性 -ь 结尾词</strong>：<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>（夜）、<span class=\"uk-word\" data-def=\"秋天\">осінь</span>（秋天）、<span class=\"uk-word\" data-def=\"影子\">тінь</span>（影子）、<span class=\"uk-word\" data-def=\"爱\">любов</span>（爱）、<span class=\"uk-word\" data-def=\"血\">кров</span>（血）、<span class=\"uk-word\" data-def=\"死亡\">смерть</span>（死亡）。</li><li><strong>助记口诀</strong>：\"夜秋影，爱血死\"——六个阴性常见词。</li><li><strong>день vs ніч 对比</strong>：白天=阳性，夜晚=阴性。\"阳光的白天，阴柔的夜晚\"。</li><li>本课新学 <strong>18 个词汇</strong>（6 阳性 + 12 阴性）。</li><li>明天将学习<strong>常见例外与特殊名词</strong>（如 <span class=\"uk-word\" data-def=\"爸爸\">тато</span>、<span class=\"uk-word\" data-def=\"父亲\">батько</span> 等阳性特例）。</li></ol>"
+      "heading": "小结",
+      "points": [
+        "<code>-ь</code> 结尾的词要逐个记：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"白天；一天\">день</span>, <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"火\">вогонь</span>，但 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"盐\">сіль</span>, <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"秋天\">осінь</span>。",
+        "后缀 <code>-ість</code> 是阴性：<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"新闻；消息\">новість</span>。<span class=\"uk-word\" data-def=\"客人\">гість</span> 不带这个后缀，是阳性。",
+        "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span>, <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>, <span class=\"uk-word\" data-def=\"旅行\">подорож</span>, <span class=\"uk-word\" data-def=\"爱\">любов</span>, <span class=\"uk-word\" data-def=\"血\">кров</span> 以辅音结尾，却是阴性。",
+        "记新词时连着「我的」一起记，比单独背「阳性、阴性」管用。"
+      ],
+      "next": "第 1 周第 6 天，指人的词：为什么 <span class=\"uk-word\" data-def=\"爸爸\">тато</span> 是 <span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>，<span class=\"uk-word\" data-def=\"孩子\">дитина</span> 却总是 <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>。"
     }
   ]
 }

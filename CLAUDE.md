@@ -214,7 +214,7 @@ AI_DEFAULT_TTS_VOICE=alloy                    # TTS 声音（OpenAI: alloy 系�
 ```
 frontend/
   public/
-    uk/                 # 乌克兰语课时 JSON（21 个）
+    uk/                 # 乌克兰语课时 JSON（28 个，第 1–4 周）
   src/features/courses/
     components/         # LessonRenderer + sections/blocks/exercises/interactions
     composables/        # useLessonData / useCourseConfig / useCourseProgress / useExerciseState / useCourseExerciseSync / useCourseTts
@@ -225,7 +225,7 @@ frontend/
 
 courses/                # 仅保留学习资料，不再作为页面源
   ukrainian/
-    curriculum.md       # 12 周课程大纲
+    curriculum.md       # 14 周课程大纲
     progress.md         # 当前进度
     vocabulary/         # 推荐词汇表
 ```
@@ -267,7 +267,11 @@ courses/                # 仅保留学习资料，不再作为页面源
 ### 课程生成
 
 课程由 Claude Code 在本地生成，输出 JSON 到 `frontend/public/uk/wXdY.json`，详见：
-- **[乌克兰语课程生成指令](docs/course-ukrainian.md)**
+- **[乌克兰语课程编写规范](docs/course-ukrainian.md)**（结构、练习配比、标记约定、易错语言点）
+
+写完必须通过两个校验（退出码 0）：
+- `python3 scripts/validate_course_schema.py` — 结构、`data-def`、混入拉丁/俄语字母、重复题、提示泄题
+- `python3 scripts/check_course_vocab.py` — 超纲词、不存在的词形、点词查不到释义（需 `pip install pymorphy3 pymorphy3-dicts-uk`）
 
 新增课时需同步更新 `frontend/src/features/courses/data/lessons.ts` 的课时索引数据。
 

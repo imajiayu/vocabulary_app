@@ -10,7 +10,7 @@ const emptyState = () => reactive({
 })
 
 describe('FillBlankExercise', () => {
-  it('只差词尾时提示「接近，注意词尾」并给出答案，且不计入正确数', async () => {
+  it('只差词尾时提示「接近，注意词形」并给出答案，且不计入正确数', async () => {
     const wrapper = mount(FillBlankExercise, {
       props: {
         groupIndex: 0,
@@ -30,7 +30,7 @@ describe('FillBlankExercise', () => {
     await wrapper.find('.course-grade-btn').trigger('click')
 
     const results = wrapper.findAll('.course-fill-blank-result')
-    expect(results[0].text()).toContain('接近，注意词尾')
+    expect(results[0].text()).toContain('接近，注意词形')
     expect(results[0].text()).toContain('книгу')
     expect(results[1].text()).toContain('正确')
     expect(wrapper.find('.course-grade-btn').text()).toContain('1/2')

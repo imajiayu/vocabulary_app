@@ -761,3 +761,8 @@
 
   .course-quiz-options { flex-direction: column; }
 }
+
+/* 手机上 4–5 列的词形对照表：收紧单元格，避免把页面撑宽 */
+@media (max-width: 480px) {
+  .course-content th, .course-content td { padding: 8px 6px; }
+}

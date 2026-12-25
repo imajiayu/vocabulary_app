@@ -1,116 +1,545 @@
 {
-  "title": "第2周 第1天 — 本周词汇预载",
-  "objective": "本周主题：名词性别巩固 + 名词复数。本页列出第2周课程中将要用到的新增单词（第1周词汇继续使用）。请点击下方按钮一键添加到背单词 App。",
+  "title": "第2周 第1天 — 词汇预载与热身",
+  "objective": "认熟本周要用的词，拼得出来；再拿新词练一遍第 1 周的性。",
   "sections": [
     {
       "type": "vocab-preload",
       "groups": [
         {
-          "heading": "新增阳性名词",
+          "heading": "人",
           "words": [
-            { "word": "брат", "def": "兄弟" },
-            { "word": "друг", "def": "朋友" },
-            { "word": "студент", "def": "大学生" },
-            { "word": "вірш", "def": "诗" },
-            { "word": "гриб", "def": "蘑菇" },
-            { "word": "горіх", "def": "坚果" },
-            { "word": "зошит", "def": "笔记本" },
-            { "word": "ключ", "def": "钥匙" },
-            { "word": "куток", "def": "角落" },
-            { "word": "лікар", "def": "医生" },
-            { "word": "лист", "def": "信/叶子" },
-            { "word": "м'яч", "def": "球" },
-            { "word": "ніж", "def": "刀" },
-            { "word": "олівець", "def": "铅笔" },
-            { "word": "подарунок", "def": "礼物" },
-            { "word": "рюкзак", "def": "背包" },
-            { "word": "рік", "def": "年" },
-            { "word": "сніг", "def": "雪" },
-            { "word": "сусід", "def": "邻居" },
-            { "word": "учень", "def": "学生" },
-            { "word": "хлопчик", "def": "男孩" },
-            { "word": "будинок", "def": "建筑" },
-            { "word": "музей", "def": "博物馆" },
-            { "word": "готель", "def": "酒店" },
-            { "word": "театр", "def": "剧院" },
-            { "word": "вітер", "def": "风" },
-            { "word": "підручник", "def": "教科书/课本" }
+            {
+              "word": "хлопець",
+              "def": "小伙子；男孩"
+            },
+            {
+              "word": "хлопчик",
+              "def": "小男孩"
+            },
+            {
+              "word": "дівчина",
+              "def": "姑娘"
+            },
+            {
+              "word": "жінка",
+              "def": "女人"
+            },
+            {
+              "word": "чоловік",
+              "def": "男人；丈夫"
+            },
+            {
+              "word": "син",
+              "def": "儿子"
+            },
+            {
+              "word": "донька",
+              "def": "女儿"
+            },
+            {
+              "word": "бабуся",
+              "def": "奶奶；外婆"
+            },
+            {
+              "word": "сусід",
+              "def": "邻居"
+            },
+            {
+              "word": "студент",
+              "def": "大学生（男）"
+            },
+            {
+              "word": "студентка",
+              "def": "大学生（女）"
+            },
+            {
+              "word": "учень",
+              "def": "中小学生（男）"
+            },
+            {
+              "word": "учениця",
+              "def": "中小学生（女）"
+            },
+            {
+              "word": "лікар",
+              "def": "医生"
+            },
+            {
+              "word": "люди",
+              "def": "人们"
+            }
           ]
         },
         {
-          "heading": "新增阴性名词",
+          "heading": "家与物品",
           "words": [
-            { "word": "мама", "def": "妈妈" },
-            { "word": "сестра", "def": "姐妹" },
-            { "word": "бабуся", "def": "奶奶" },
-            { "word": "донька", "def": "女儿" },
-            { "word": "подруга", "def": "女性朋友" },
-            { "word": "учениця", "def": "女学生" },
-            { "word": "квітка", "def": "花" },
-            { "word": "нога", "def": "腿" },
-            { "word": "рука", "def": "手" },
-            { "word": "голова", "def": "头" },
-            { "word": "хмара", "def": "云" },
-            { "word": "ложка", "def": "勺子" },
-            { "word": "тарілка", "def": "盘子" },
-            { "word": "ручка", "def": "笔" },
-            { "word": "чашка", "def": "杯子" },
-            { "word": "виделка", "def": "叉子" },
-            { "word": "парасолька", "def": "雨伞" },
-            { "word": "хустка", "def": "头巾" },
-            { "word": "іграшка", "def": "玩具" },
-            { "word": "лампа", "def": "灯" },
-            { "word": "стіна", "def": "墙" },
-            { "word": "сукня", "def": "裙子" },
-            { "word": "кімната", "def": "房间" },
-            { "word": "весна", "def": "春天" },
-            { "word": "зима", "def": "冬天" },
-            { "word": "качка", "def": "鸭子" }
+            {
+              "word": "будинок",
+              "def": "楼房"
+            },
+            {
+              "word": "кімната",
+              "def": "房间"
+            },
+            {
+              "word": "стіна",
+              "def": "墙"
+            },
+            {
+              "word": "крісло",
+              "def": "扶手椅"
+            },
+            {
+              "word": "стілець",
+              "def": "椅子"
+            },
+            {
+              "word": "дзеркало",
+              "def": "镜子"
+            },
+            {
+              "word": "ключ",
+              "def": "钥匙"
+            },
+            {
+              "word": "сумка",
+              "def": "包"
+            },
+            {
+              "word": "рюкзак",
+              "def": "背包"
+            },
+            {
+              "word": "подарунок",
+              "def": "礼物"
+            },
+            {
+              "word": "квітка",
+              "def": "花"
+            },
+            {
+              "word": "іграшка",
+              "def": "玩具"
+            },
+            {
+              "word": "м'яч",
+              "def": "球"
+            },
+            {
+              "word": "колесо",
+              "def": "轮子"
+            }
           ]
         },
         {
-          "heading": "新增中性名词",
+          "heading": "餐具与文具",
           "words": [
-            { "word": "дзеркало", "def": "镜子" },
-            { "word": "колесо", "def": "轮子" },
-            { "word": "весло", "def": "桨" },
-            { "word": "відро", "def": "桶" },
-            { "word": "ліжко", "def": "床" },
-            { "word": "число", "def": "数字" },
-            { "word": "перо", "def": "羽毛" },
-            { "word": "гніздо", "def": "巢" },
-            { "word": "крило", "def": "翅膀" },
-            { "word": "вухо", "def": "耳朵" },
-            { "word": "око", "def": "眼睛" },
-            { "word": "плече", "def": "肩膀" },
-            { "word": "коліно", "def": "膝盖" },
-            { "word": "пиво", "def": "啤酒" },
-            { "word": "пальто", "def": "大衣" },
-            { "word": "оголошення", "def": "公告/通知" }
+            {
+              "word": "ніж",
+              "def": "刀"
+            },
+            {
+              "word": "ложка",
+              "def": "勺子"
+            },
+            {
+              "word": "виделка",
+              "def": "叉子"
+            },
+            {
+              "word": "тарілка",
+              "def": "盘子"
+            },
+            {
+              "word": "чашка",
+              "def": "杯子"
+            },
+            {
+              "word": "зошит",
+              "def": "练习本"
+            },
+            {
+              "word": "ручка",
+              "def": "笔；把手"
+            },
+            {
+              "word": "олівець",
+              "def": "铅笔"
+            },
+            {
+              "word": "лист",
+              "def": "信；叶子"
+            },
+            {
+              "word": "вірш",
+              "def": "诗"
+            },
+            {
+              "word": "сторінка",
+              "def": "页"
+            }
           ]
         },
         {
-          "heading": "新增幼仔名词（-я/-а 结尾）",
+          "heading": "城市与自然",
           "words": [
-            { "word": "кошеня", "def": "小猫" },
-            { "word": "цуценя", "def": "小狗" },
-            { "word": "теля", "def": "小牛" },
-            { "word": "лоша", "def": "小马" },
-            { "word": "каченя", "def": "小鸭" },
-            { "word": "козеня", "def": "小山羊" },
-            { "word": "курча", "def": "小鸡" },
-            { "word": "порося", "def": "小猪" },
-            { "word": "маля", "def": "婴儿" },
-            { "word": "дитина", "def": "孩子" },
-            { "word": "людина", "def": "人" },
-            { "word": "плем'я", "def": "部落" }
+            {
+              "word": "музей",
+              "def": "博物馆"
+            },
+            {
+              "word": "театр",
+              "def": "剧院"
+            },
+            {
+              "word": "готель",
+              "def": "酒店"
+            },
+            {
+              "word": "площа",
+              "def": "广场"
+            },
+            {
+              "word": "річка",
+              "def": "河"
+            },
+            {
+              "word": "гриб",
+              "def": "蘑菇"
+            },
+            {
+              "word": "дощ",
+              "def": "雨"
+            },
+            {
+              "word": "місце",
+              "def": "地方；座位"
+            }
+          ]
+        },
+        {
+          "heading": "身体",
+          "words": [
+            {
+              "word": "голова",
+              "def": "头"
+            },
+            {
+              "word": "рука",
+              "def": "手；手臂"
+            },
+            {
+              "word": "нога",
+              "def": "脚；腿"
+            },
+            {
+              "word": "око",
+              "def": "眼睛"
+            },
+            {
+              "word": "вухо",
+              "def": "耳朵"
+            },
+            {
+              "word": "плече",
+              "def": "肩膀"
+            },
+            {
+              "word": "коліно",
+              "def": "膝盖"
+            },
+            {
+              "word": "палець",
+              "def": "手指"
+            }
+          ]
+        },
+        {
+          "heading": "时间与数量",
+          "words": [
+            {
+              "word": "рік",
+              "def": "年"
+            },
+            {
+              "word": "вечір",
+              "def": "晚上"
+            },
+            {
+              "word": "число",
+              "def": "数字；日期"
+            }
+          ]
+        },
+        {
+          "heading": "动物幼崽",
+          "words": [
+            {
+              "word": "цуценя",
+              "def": "小狗"
+            },
+            {
+              "word": "теля",
+              "def": "小牛"
+            },
+            {
+              "word": "курча",
+              "def": "小鸡"
+            }
+          ]
+        },
+        {
+          "heading": "只有复数的词",
+          "words": [
+            {
+              "word": "гроші",
+              "def": "钱"
+            },
+            {
+              "word": "окуляри",
+              "def": "眼镜"
+            },
+            {
+              "word": "шахи",
+              "def": "国际象棋"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "grammar",
+      "heading": "本周路线",
+      "blocks": [
+        {
+          "type": "p",
+          "html": "上周说的都是一样东西：<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span> <span class=\"uk-word\" data-def=\"书\">книга</span>. 这周开始说几样东西：这些钥匙、我的眼镜、两个杯子。"
+        },
+        {
+          "type": "ul",
+          "items": [
+            "第 2 周第 2 天：「这个 / 这些」「我们的」「他的 / 她的」",
+            "第 2 周第 3、4 天：阳性词的复数。先学只换词尾的，再学词干也跟着变的",
+            "第 2 周第 5 天：阴性词的复数，加上数字 2、3、4",
+            "第 2 周第 6 天：中性词的复数，和一批不按规则来的词"
+          ]
+        },
+        {
+          "type": "p",
+          "html": "学完能说：<span class=\"uk-word\" data-def=\"这些\">Ці</span> <span class=\"uk-word\" data-def=\"钥匙（复数）\">ключі</span> <span class=\"uk-word\" data-def=\"我的（配复数名词）\">мої</span>.（这些钥匙是我的。）<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"杯子（复数）\">чашки</span>.（这儿有两个杯子。）"
+        }
+      ]
+    },
+    {
+      "type": "exercises",
+      "heading": "热身",
+      "groups": [
+        {
+          "style": "quiz",
+          "title": "一、看清楚再选",
+          "instruction": "这几组词长得像，容易看串。",
+          "questions": [
+            {
+              "prompt": "哪个是「勺子」？",
+              "options": [
+                "ложка",
+                "ліжко",
+                "виделка",
+                "лист"
+              ],
+              "answer": "ложка",
+              "explanation": "<span class=\"uk-word\" data-def=\"勺子\">ложка</span> 是勺子，<span class=\"uk-word\" data-def=\"床\">ліжко</span> 是床：一个是 <code>о</code>，一个是 <code>і</code>。<span class=\"uk-word\" data-def=\"叉子\">виделка</span> 是叉子。"
+            },
+            {
+              "prompt": "哪个是「椅子」？",
+              "options": [
+                "стіна",
+                "стілець",
+                "стіл",
+                "сторінка"
+              ],
+              "answer": "стілець",
+              "explanation": "<span class=\"uk-word\" data-def=\"椅子\">стілець</span> 是椅子，<span class=\"uk-word\" data-def=\"桌子\">стіл</span> 是桌子，<span class=\"uk-word\" data-def=\"墙\">стіна</span> 是墙。"
+            },
+            {
+              "prompt": "哪个是「页」？",
+              "options": [
+                "річка",
+                "стіна",
+                "сторінка",
+                "ручка"
+              ],
+              "answer": "сторінка",
+              "explanation": "<span class=\"uk-word\" data-def=\"页\">сторінка</span> 是书或本子的一页。<span class=\"uk-word\" data-def=\"河\">річка</span> 是河，<span class=\"uk-word\" data-def=\"笔；把手\">ручка</span> 是笔。"
+            },
+            {
+              "prompt": "哪个是「膝盖」？",
+              "options": [
+                "колесо",
+                "коліно",
+                "палець",
+                "плече"
+              ],
+              "answer": "коліно",
+              "explanation": "<span class=\"uk-word\" data-def=\"膝盖\">коліно</span> 是膝盖，<span class=\"uk-word\" data-def=\"轮子\">колесо</span> 是轮子，<span class=\"uk-word\" data-def=\"肩膀\">плече</span> 是肩膀，<span class=\"uk-word\" data-def=\"手指\">палець</span> 是手指。"
+            }
+          ]
+        },
+        {
+          "style": "quiz",
+          "title": "二、归类",
+          "instruction": "想想这些词各是什么。",
+          "questions": [
+            {
+              "prompt": "一个上小学的男孩，用哪个词称呼？",
+              "options": [
+                "студент",
+                "вчитель",
+                "учениця",
+                "учень"
+              ],
+              "answer": "учень",
+              "explanation": "<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span> 指中小学的男生，<span class=\"uk-word\" data-def=\"中小学生（女）\">учениця</span> 指女生。<span class=\"uk-word\" data-def=\"大学生（男）\">студент</span> 只指大学生。"
+            },
+            {
+              "prompt": "哪个<strong>不是</strong>身体部位？",
+              "options": [
+                "число",
+                "око",
+                "плече",
+                "вухо"
+              ],
+              "answer": "число",
+              "explanation": "<span class=\"uk-word\" data-def=\"数字；日期\">число</span> 是数字，也指日期。其他三个是眼睛、肩膀、耳朵。"
+            },
+            {
+              "prompt": "想找个地方过夜，去哪儿？",
+              "options": [
+                "музей",
+                "театр",
+                "готель",
+                "площа"
+              ],
+              "answer": "готель",
+              "explanation": "<span class=\"uk-word\" data-def=\"酒店\">готель</span> 是酒店。<span class=\"uk-word\" data-def=\"剧院\">театр</span> 是剧院，<span class=\"uk-word\" data-def=\"博物馆\">музей</span> 是博物馆，<span class=\"uk-word\" data-def=\"广场\">площа</span> 是广场。"
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "三、看义写词",
+          "instruction": "括号里给了中文和第一个字母。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____. (礼物，п…)",
+              "answer": "подарунок",
+              "explanation": "<span class=\"uk-word\" data-def=\"礼物\">подарунок</span> 是礼物。重音在 <code>у</code> 上：<code>подару́нок</code>。",
+              "hints": [
+                "一共 9 个字母",
+                "最后三个字母和 будинок（楼房）一样"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span> ____. (钥匙，к…)",
+              "answer": "ключ",
+              "explanation": "<span class=\"uk-word\" data-def=\"钥匙\">ключ</span> 是钥匙。<code>л</code> 后面写 <code>ю</code>，不写 <code>у</code>：这里的 <code>л</code> 读软音。",
+              "hints": [
+                "一共 4 个字母，只有一个元音"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> <span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> ____. (镜子，д…)",
+              "answer": "дзеркало",
+              "explanation": "<span class=\"uk-word\" data-def=\"镜子\">дзеркало</span> 是镜子，开头 <code>дз</code> 读成一个音。",
+              "hints": [
+                "一共 8 个字母，前两个合起来读一个音"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这；这是\">Це</span> ____. (姑娘，д…)",
+              "answer": "дівчина",
+              "explanation": "<span class=\"uk-word\" data-def=\"姑娘\">дівчина</span> 是年轻姑娘；<span class=\"uk-word\" data-def=\"女人\">жінка</span> 是成年女人。",
+              "hints": [
+                "一共 7 个字母",
+                "第二个字母是 і，不是 и"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"白天；一天\">День</span> і ____. (晚上，в…)",
+              "answer": "вечір",
+              "explanation": "<span class=\"uk-word\" data-def=\"晚上\">вечір</span> 是晚上，<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 是夜里。",
+              "hints": [
+                "一共 5 个字母",
+                "两个元音：前一个是 е，后一个是 і"
+              ]
+            }
+          ]
+        },
+        {
+          "style": "quiz",
+          "title": "四、用新词复习性",
+          "instruction": "规则还是第 1 周的，只是换成了新词。",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"广场\">площа</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>",
+                "<span class=\"uk-word\" data-def=\"他；它（指阳性名词）\">він</span>",
+                "<span class=\"uk-word\" data-def=\"它（指中性名词）\">воно</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"广场\">площа</span> 以 <code>-а</code> 结尾，阴性，用 <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>。"
+            },
+            {
+              "prompt": "____ <span class=\"uk-word\" data-def=\"博物馆\">музей</span> (我的博物馆)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"博物馆\">музей</span> 以 <code>-й</code> 结尾。<code>й</code> 是辅音，所以是阳性：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"博物馆\">музей</span>。",
+              "hints": [
+                "й 算元音还是辅音？"
+              ]
+            },
+            {
+              "prompt": "____ <span class=\"uk-word\" data-def=\"小狗\">цуценя</span> (你的小狗)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配阴性名词）\">твоя</span>",
+                "<span class=\"uk-word\" data-def=\"你的（配阳性名词）\">твій</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"小狗\">цуценя</span> 和 <span class=\"uk-word\" data-def=\"小猫\">кошеня</span> 一样，是动物幼崽，中性，不能看到 <code>-я</code> 就当阴性。",
+              "hints": [
+                "想想第 1 周的「小猫」是什么性"
+              ]
+            },
+            {
+              "prompt": "____ <span class=\"uk-word\" data-def=\"耳朵\">вухо</span> (我的耳朵)",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>",
+                "<span class=\"uk-word\" data-def=\"我的（配阴性名词）\">моя</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"耳朵\">вухо</span> 以 <code>-о</code> 结尾，中性：<span class=\"uk-word\" data-def=\"我的（配中性名词）\">моє</span> <span class=\"uk-word\" data-def=\"耳朵\">вухо</span>。"
+            }
           ]
         }
       ]
     },
     {
       "type": "summary",
-      "html": "<p><strong>本周新增约 80 个单词。</strong>添加完毕后即可进入第2天的课程，巩固性别判断并开始学习名词复数形式。</p><p>本周课程中会同时使用第1周和第2周的词汇。点击任意单词可以听发音。</p>"
+      "heading": "小结",
+      "points": [
+        "形近词分清：<span class=\"uk-word\" data-def=\"勺子\">ложка</span>（勺子）和 <span class=\"uk-word\" data-def=\"床\">ліжко</span>（床），<span class=\"uk-word\" data-def=\"椅子\">стілець</span>（椅子）和 <span class=\"uk-word\" data-def=\"桌子\">стіл</span>（桌子），<span class=\"uk-word\" data-def=\"河\">річка</span>（河）和 <span class=\"uk-word\" data-def=\"笔；把手\">ручка</span>（笔）。",
+        "<span class=\"uk-word\" data-def=\"中小学生（男）\">учень</span> 是中小学生，<span class=\"uk-word\" data-def=\"大学生（男）\">студент</span> 是大学生。",
+        "<code>-й</code> 结尾的词是阳性：<span class=\"uk-word\" data-def=\"我的（配阳性名词）\">мій</span> <span class=\"uk-word\" data-def=\"博物馆\">музей</span>。幼崽 <span class=\"uk-word\" data-def=\"小狗\">цуценя</span>、<span class=\"uk-word\" data-def=\"小牛\">теля</span>、<span class=\"uk-word\" data-def=\"小鸡\">курча</span> 是中性。",
+        "<span class=\"uk-word\" data-def=\"钱\">гроші</span>（钱）、<span class=\"uk-word\" data-def=\"眼镜\">окуляри</span>（眼镜）、<span class=\"uk-word\" data-def=\"国际象棋\">шахи</span>（国际象棋）只有复数，第 2 周第 2 天就会用上。"
+      ],
+      "next": "第 2 周第 2 天，「这个包」和「这是包」怎么说，「这些」又怎么说。"
     }
   ]
 }

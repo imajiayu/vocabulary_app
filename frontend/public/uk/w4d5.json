@@ -1,369 +1,554 @@
 {
-  "title": "第4周 第5天 — 宾格综合（无生命）",
-  "objective": "把第3周宾格的「无生命阳性 = 主格」「阴性 а→у / я→ю / ь 不变」「中性 = 主格」混合训练。今天只处理无生命名词，明天专攻有生命阳性 + 飘忽元音难点。",
+  "title": "第4周 第5天 — 吃喝与购物",
+  "objective": "点菜、买东西、说一本书讲什么，宾语的词尾都变对。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "1. 宾格速查（无生命）",
+      "heading": "先回忆：东西做宾语",
       "blocks": [
-        { "type": "h3", "text": "宾格 — 一张表收齐三性无生命变化" },
         {
           "type": "table",
-          "headers": ["性别 / 词尾", "宾格变化", "举例"],
-          "firstColWord": false,
+          "headers": [
+            "名词",
+            "单数宾格",
+            "复数宾格 = 复数主格"
+          ],
           "rows": [
-            ["阳性辅音（无生命）", "宾格 = 主格", "<span class=\"uk-word\" data-def=\"红菜汤\">борщ</span> → <span class=\"uk-word\" data-def=\"红菜汤（宾）\">борщ</span>"],
-            ["阳性 ь / -й（无生命）", "宾格 = 主格", "<span class=\"uk-word\" data-def=\"船\">корабель</span> → <span class=\"uk-word\" data-def=\"船（宾）\">корабель</span>"],
-            ["阴性 -а", "-а → -у", "<span class=\"uk-word\" data-def=\"地址\">адреса</span> → <span class=\"uk-word\" data-def=\"地址（宾）\">адресу</span>"],
-            ["阴性 -я", "-я → -ю", "<span class=\"uk-word\" data-def=\"星期日\">неділя</span> → <span class=\"uk-word\" data-def=\"星期日（宾）\">неділю</span>"],
-            ["阴性 ь / -ість", "不变", "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> → <span class=\"uk-word\" data-def=\"夜晚（宾）\">ніч</span>；<span class=\"uk-word\" data-def=\"喜悦\">радість</span> → <span class=\"uk-word\" data-def=\"喜悦（宾）\">радість</span>"],
-            ["中性 -о / -е / -ння", "宾格 = 主格", "<span class=\"uk-word\" data-def=\"窗户\">вікно</span> → <span class=\"uk-word\" data-def=\"窗户（宾）\">вікно</span>；<span class=\"uk-word\" data-def=\"作业\">завдання</span> → <span class=\"uk-word\" data-def=\"作业（宾）\">завдання</span>"],
-            ["不变外来词", "永远不变", "<span class=\"uk-word\" data-def=\"出租车\">таксі</span>、<span class=\"uk-word\" data-def=\"地铁\">метро</span>、<span class=\"uk-word\" data-def=\"钢琴\">піаніно</span>"],
-            ["无生命复数（任何性别）", "宾格 = 主格", "<span class=\"uk-word\" data-def=\"书（复）\">книги</span> → <span class=\"uk-word\" data-def=\"书（宾复）\">книги</span>"]
+            [
+              "阳性（东西）",
+              "不变：<span class=\"uk-word\" data-def=\"三明治\">бутерброд</span>, <span class=\"uk-word\" data-def=\"甜点\">десерт</span>",
+              "<span class=\"uk-word\" data-def=\"三明治（复数）\">бутерброди</span>, <span class=\"uk-word\" data-def=\"甜点（复数）\">десерти</span>"
+            ],
+            [
+              "中性",
+              "不变：<span class=\"uk-word\" data-def=\"鸡蛋\">яйце</span>, <span class=\"uk-word\" data-def=\"照片\">фото</span>",
+              "<span class=\"uk-word\" data-def=\"鸡蛋（复数）\">яйця</span>, <span class=\"uk-word\" data-def=\"照片\">фото</span>"
+            ],
+            [
+              "阴性 <code>-а</code>",
+              "<code>-у</code>：<span class=\"uk-word\" data-def=\"衬衫\">сорочка</span> → <span class=\"uk-word\" data-def=\"衬衫（宾格）\">сорочку</span>, <span class=\"uk-word\" data-def=\"T 恤\">футболка</span> → <span class=\"uk-word\" data-def=\"T 恤（宾格）\">футболку</span>",
+              "<span class=\"uk-word\" data-def=\"衬衫（复数）\">сорочки</span>, <span class=\"uk-word\" data-def=\"T 恤（复数）\">футболки</span>"
+            ],
+            [
+              "阴性 <code>-я</code>",
+              "<code>-ю</code>：<span class=\"uk-word\" data-def=\"连衣裙\">сукня</span> → <span class=\"uk-word\" data-def=\"连衣裙（宾格）\">сукню</span>, <span class=\"uk-word\" data-def=\"晚餐\">вечеря</span> → <span class=\"uk-word\" data-def=\"晚餐（宾格）\">вечерю</span>",
+              "<span class=\"uk-word\" data-def=\"连衣裙（复数）\">сукні</span>"
+            ],
+            [
+              "阴性，<code>-ь</code> 或辅音结尾",
+              "不变：<span class=\"uk-word\" data-def=\"盐\">сіль</span>, <span class=\"uk-word\" data-def=\"东西；事物\">річ</span>",
+              "<span class=\"uk-word\" data-def=\"东西；事物（复数）\">речі</span>"
+            ],
+            [
+              "平时用复数的",
+              "",
+              "<span class=\"uk-word\" data-def=\"蔬菜\">овочі</span>, <span class=\"uk-word\" data-def=\"意面\">макарони</span>, <span class=\"uk-word\" data-def=\"短裤\">шорти</span>"
+            ]
           ]
         },
-        { "type": "tip", "html": "<strong>核心规律：</strong>无生命名词中只有<strong>阴性 -а/-я</strong> 在宾格中真的换了衣服（→ -у/-ю）。其他情况都和主格长得一模一样 —— 抓住这一条，无生命宾格基本不会错。" },
-
-        { "type": "h3", "text": "宾格出现在哪里？" },
-        { "type": "p", "html": "宾格回答 <span class=\"uk-word\" data-def=\"谁\">кого?</span>（谁）/ <span class=\"uk-word\" data-def=\"什么\">що?</span>（什么），出现在两类位置：" },
-        { "type": "grammar-box", "html": "<p><strong>① 直接宾语</strong> —— 动词后表示「把谁 / 把什么」。第3周我们已经学过 5 个动词的「我 + 宾格」结构：<br><span class=\"uk-text\">Я <span class=\"uk-word\" data-def=\"我读\">читаю</span> / <span class=\"uk-word\" data-def=\"我写\">пишу</span> / <span class=\"uk-word\" data-def=\"我看\">бачу</span> / <span class=\"uk-word\" data-def=\"我买\">купую</span> / <span class=\"uk-word\" data-def=\"我爱\">люблю</span> + 宾格名词</span>。</p><p><strong>② 介词宾语</strong> —— 某些介词（про / на / в / у）后面接宾格。常见用法：</p><ul><li><strong>про + 宾格</strong> = 关于… → <span class=\"uk-text\">писати про <span class=\"uk-word\" data-def=\"音乐（宾）\">музику</span></span>（写关于音乐的事）</li><li><strong>в / у + 宾格</strong> = 进入…（运动） → <span class=\"uk-text\">іти в <span class=\"uk-word\" data-def=\"商店（宾）\">магазин</span></span>（去商店）</li><li><strong>на + 宾格</strong> = 到…上去（运动） → <span class=\"uk-text\">іти на <span class=\"uk-word\" data-def=\"火车（宾）\">потяг</span></span>（去搭火车）</li></ul>" },
-        { "type": "note", "html": "<strong>区分动作和位置：</strong><span class=\"uk-text\">в магазин</span>（去商店 — 宾格，方向）vs <span class=\"uk-text\">в магазині</span>（在商店 — 方位格，位置）。今天先练宾格 = 方向 / 直接对象，方位格放第10周。" },
-
-        { "type": "h3", "text": "阴性变化 — 三组对比" },
-        { "type": "p", "html": "把已学的阴性词分三组细看 —— 这是无生命宾格唯一会变形的部分：" },
         {
-          "type": "table",
-          "headers": ["类型", "示例（主格 → 宾格）", "判断方法"],
-          "firstColWord": false,
-          "rows": [
-            ["-а → -у", "<span class=\"uk-word\" data-def=\"水（主）\">вода</span> → <span class=\"uk-word\" data-def=\"水（宾）\">воду</span>；<span class=\"uk-word\" data-def=\"奶牛（主）\">корова</span> → <span class=\"uk-word\" data-def=\"奶牛（宾）\">корову</span>；<span class=\"uk-word\" data-def=\"夹克（主）\">куртка</span> → <span class=\"uk-word\" data-def=\"夹克（宾）\">куртку</span>", "硬辅音 + -а"],
-            ["-я → -ю", "<span class=\"uk-word\" data-def=\"厨房（主）\">кухня</span> → <span class=\"uk-word\" data-def=\"厨房（宾）\">кухню</span>；<span class=\"uk-word\" data-def=\"星期日（主）\">неділя</span> → <span class=\"uk-word\" data-def=\"星期日（宾）\">неділю</span>；<span class=\"uk-word\" data-def=\"梦想（主）\">мрія</span> → <span class=\"uk-word\" data-def=\"梦想（宾）\">мрію</span>", "软辅音 + -я"],
-            ["ь / 软辅音", "<span class=\"uk-word\" data-def=\"夜晚（主）\">ніч</span> → <span class=\"uk-word\" data-def=\"夜晚（宾）\">ніч</span>；<span class=\"uk-word\" data-def=\"喜悦（主）\">радість</span> → <span class=\"uk-word\" data-def=\"喜悦（宾）\">радість</span>；<span class=\"uk-word\" data-def=\"盐（主）\">сіль</span> → <span class=\"uk-word\" data-def=\"盐（宾）\">сіль</span>", "ь / 软辅音 → 不变"]
-          ]
+          "type": "p",
+          "html": "所以买东西、点菜时，真正要动手改的只有 <code>-а / -я</code> 结尾的阴性单数。"
         },
-        { "type": "tip", "html": "<strong>记忆口诀：</strong>「-а 改 -у、-я 改 -ю、ь 不变」。三个动作配三种词尾，节奏感很强 —— 多读几遍就能形成肌肉记忆。" },
-
-        { "type": "h3", "text": "中文母语者的常见误区" },
-        { "type": "error-warn", "html": "<ol><li><strong>不要把所有阴性词都加 -у</strong>。-я 结尾 → -ю（不是 -у）；ь 结尾 → 不变（不是加 -у）。<br>错误：<span class=\"uk-text\">Я люблю кухну.</span>（错）→ 正确：<span class=\"uk-text\">Я люблю <span class=\"uk-word\" data-def=\"厨房（宾）\">кухню</span>.</span><br>错误：<span class=\"uk-text\">Я люблю нічу.</span>（错）→ 正确：<span class=\"uk-text\">Я люблю <span class=\"uk-word\" data-def=\"夜晚（宾）\">ніч</span>.</span></li><li><strong>不要给阳性 / 中性无生命名词加变化</strong>。<br>错误：<span class=\"uk-text\">Я читаю борща.</span>（错；这是「有生命」结构）→ 正确：<span class=\"uk-text\">Я читаю <span class=\"uk-word\" data-def=\"杂志（宾）\">журнал</span>.</span><br>错误：<span class=\"uk-text\">Я бачу вікну.</span>（错）→ 正确：<span class=\"uk-text\">Я бачу <span class=\"uk-word\" data-def=\"窗户（宾）\">вікно</span>.</span></li><li><strong>外来不变词永远不变</strong> —— 即使在宾格也不变：<span class=\"uk-text\">Я купую <span class=\"uk-word\" data-def=\"出租车票（宾）\">таксі</span>.</span></li></ol>" }
+        {
+          "type": "error-warn",
+          "html": "一口气点好几样时，容易只改第一个：<s>Хочу каву, вода й піца</s>。清单里每一样都是宾语，都要变：<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"咖啡（宾格）\">каву</span>, <span class=\"uk-word\" data-def=\"水（宾格）\">воду</span> й <span class=\"uk-word\" data-def=\"披萨（宾格）\">піцу</span>."
+        },
+        {
+          "type": "note",
+          "html": "在当地你会听到 <span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"水（属格，第 7 周学）\">води</span>、<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"茶（属格，第 7 周学）\">чаю</span>，意思是「来点水、来点茶」，用的是第 7 周要学的属格。说 <span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"水（宾格）\">воду</span> 也没问题。"
+        }
       ]
     },
-
+    {
+      "type": "grammar",
+      "heading": "про：关于……",
+      "blocks": [
+        {
+          "type": "grammar-box",
+          "html": "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> + 宾格<br><span class=\"uk-word\" data-def=\"（我）读；看（书报）\">Читаю</span> <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> <span class=\"uk-word\" data-def=\"音乐（宾格）\">музику</span>. 我在读讲音乐的文章。<br><span class=\"uk-word\" data-def=\"（我）写\">Пишу</span> <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> <span class=\"uk-word\" data-def=\"敖德萨（城市，宾格）\">Одесу</span>. 我在写敖德萨。"
+        },
+        {
+          "type": "p",
+          "html": "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> 后面的名词怎么变，和动词后面完全一样。它也能直接用来问答："
+        },
+        {
+          "type": "table",
+          "headers": [
+            "问",
+            "答"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">Про</span> <span class=\"uk-word\" data-def=\"什么\">що</span> <span class=\"uk-word\" data-def=\"这个（配阳性名词）\">цей</span> <span class=\"uk-word\" data-def=\"电影\">фільм</span>? 这部电影讲什么？",
+              "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">Про</span> <span class=\"uk-word\" data-def=\"夏天\">літо</span> й <span class=\"uk-word\" data-def=\"海\">море</span>. 讲夏天和海。"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">Про</span> <span class=\"uk-word\" data-def=\"什么\">що</span> <span class=\"uk-word\" data-def=\"这个（配阴性名词）\">ця</span> <span class=\"uk-word\" data-def=\"书\">книга</span>? 这本书讲什么？",
+              "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">Про</span> <span class=\"uk-word\" data-def=\"历史；故事（宾格）\">історію</span>. 讲历史。"
+            ]
+          ]
+        }
+      ]
+    },
     {
       "type": "examples",
-      "heading": "2. 例句",
+      "heading": "例句：三段场景",
+      "intro": "留意每个宾语的词尾动没动。里面有几个小词：<span class=\"uk-word\" data-def=\"为什么\">чому</span> 为什么，<span class=\"uk-word\" data-def=\"因为\">бо</span> 因为，<span class=\"uk-word\" data-def=\"很；非常\">дуже</span> 很，<span class=\"uk-word\" data-def=\"也\">також</span> 也、还。",
       "groups": [
         {
-          "heading": "动词 + 阴性宾格（变化最大）",
+          "heading": "买菜",
           "items": [
-            { "text": "Я люблю каву.", "translation": "我喜欢咖啡。（кава → каву）" },
-            { "text": "Я купую куртку.", "translation": "我买夹克。（куртка → куртку）" },
-            { "text": "Я читаю книгу.", "translation": "我读书。（книга → книгу）" },
-            { "text": "Я пишу адресу.", "translation": "我写地址。（адреса → адресу）" },
-            { "text": "Я бачу неділю на календарі.", "translation": "我在日历上看到星期日。（неділя → неділю）" },
-            { "text": "Я люблю історію.", "translation": "我喜欢历史。（історія → історію）" },
-            { "text": "Я купую сіль.", "translation": "我买盐。（сіль → 不变）" }
+            {
+              "text": "Ось магазин. Купую сніданок і вечерю.",
+              "translation": "商店到了。我来买早饭和晚饭。"
+            },
+            {
+              "text": "Хочу овочі: картоплю, моркву й капусту.",
+              "translation": "我要买蔬菜：土豆、胡萝卜和卷心菜。"
+            },
+            {
+              "text": "Також купую рибу, бо дуже люблю рибу.",
+              "translation": "还买鱼，因为我很爱吃鱼。"
+            },
+            {
+              "text": "А де фрукти? Ось вони.",
+              "translation": "水果在哪儿？在这儿。"
+            },
+            {
+              "text": "Яка ціна? Ось мої гроші.",
+              "translation": "多少钱？给，这是钱。"
+            }
           ]
         },
         {
-          "heading": "动词 + 阳性 / 中性无生命（不变）",
+          "heading": "在餐厅",
           "items": [
-            { "text": "Я читаю журнал.", "translation": "我读杂志。（журнал → 不变）" },
-            { "text": "Я купую велосипед.", "translation": "我买自行车。（велосипед → 不变）" },
-            { "text": "Я люблю борщ.", "translation": "我喜欢红菜汤。（борщ → 不变）" },
-            { "text": "Я бачу вікно.", "translation": "我看到窗户。（вікно → 不变）" },
-            { "text": "Я люблю літо.", "translation": "我喜欢夏天。（літо → 不变）" },
-            { "text": "Я купую таксі.", "translation": "我（叫）了出租车。（外来不变）" }
+            {
+              "text": "— Ось меню. — Хочу борщ і вареники.",
+              "translation": "——这是菜单。——我要红菜汤和饺子。"
+            },
+            {
+              "text": "— А салат? — Так, і салат.",
+              "translation": "——沙拉要吗？——要，沙拉也来一份。"
+            },
+            {
+              "text": "— А що пити? — Хочу воду й каву.",
+              "translation": "——喝点什么？——我要水和咖啡。"
+            },
+            {
+              "text": "— А десерт? — Люблю десерти! Хочу торт.",
+              "translation": "——甜点呢？——我爱吃甜点，来个蛋糕。"
+            },
+            {
+              "text": "— Де наш рахунок? — Ось він.",
+              "translation": "——我们的账单呢？——在这儿。"
+            }
           ]
         },
         {
-          "heading": "介词 про / в / на + 宾格",
+          "heading": "准备旅行",
           "items": [
-            { "text": "Я пишу про музику.", "translation": "我写关于音乐的事。（музика → музику）" },
-            { "text": "Я читаю про подорож.", "translation": "我读关于旅行的事。（подорож ь 结尾 → 不变）" },
-            { "text": "Я іду в магазин.", "translation": "我去商店。（магазин 阳无生命 → 不变）" },
-            { "text": "Я іду на роботу.", "translation": "我去上班。（робота → роботу）" }
-          ]
-        },
-        {
-          "heading": "复数无生命宾格 = 复数主格",
-          "items": [
-            { "text": "Я купую яблука.", "translation": "我买苹果（复）。（яблука → 不变）" },
-            { "text": "Я люблю книги.", "translation": "我喜欢书（复）。（книги → 不变）" },
-            { "text": "Я читаю газети.", "translation": "我读报纸（复）。（газети → 不变）" }
+            {
+              "text": "— Про що ця книга? — Про Одесу.",
+              "translation": "——这本书讲什么？——讲敖德萨。"
+            },
+            {
+              "text": "— Чому Одеса? — Бо я люблю море й літо.",
+              "translation": "——为什么是敖德萨？——因为我喜欢海，喜欢夏天。"
+            },
+            {
+              "text": "Маю білет і номер.",
+              "translation": "票有了，房间也有了。"
+            },
+            {
+              "text": "Купую сукню, шорти й футболку.",
+              "translation": "我在买连衣裙、短裤和 T 恤。"
+            },
+            {
+              "text": "А туфлі? Шукаю туфлі.",
+              "translation": "皮鞋呢？还在找。"
+            }
           ]
         }
       ]
     },
-
     {
       "type": "exercises",
-      "heading": "3. 练习题",
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习 A：选出正确的宾格形式（10题）",
-          "instruction": "下面每题给出一个动词后接的宾语，选出正确的宾格形式。",
+          "title": "A 认一认：点菜和购物",
           "questions": [
             {
-              "prompt": "Я читаю ____ (книга).",
-              "options": ["книга", "книгу", "книги"],
-              "answer": "книгу",
-              "explanation": "阴性 -а → -у。",
-              "hints": ["阴性 -а 在宾格中改 -у"]
-            },
-            {
-              "prompt": "Я люблю ____ (літо).",
-              "options": ["літа", "літі", "літо"],
-              "answer": "літо",
-              "explanation": "中性 -о 无生命 → 宾格 = 主格 = літо。"
-            },
-            {
-              "prompt": "Я купую ____ (велосипед).",
-              "options": ["велосипеда", "велосипед", "велосипеду"],
-              "answer": "велосипед",
-              "explanation": "阳性辅音无生命 → 宾格 = 主格 = велосипед。",
-              "hints": ["велосипед 是无生命物品"]
-            },
-            {
-              "prompt": "Я бачу ____ (адреса).",
-              "options": ["адреси", "адресу", "адреса"],
-              "answer": "адресу",
-              "explanation": "阴性 -а → -у → адресу。"
-            },
-            {
-              "prompt": "Я люблю ____ (музика).",
-              "options": ["музика", "музикі", "музику"],
-              "answer": "музику",
-              "explanation": "阴性 -а → -у → музику。"
-            },
-            {
-              "prompt": "Я люблю ____ (неділя).",
-              "options": ["неділю", "неділі", "неділя"],
-              "answer": "неділю",
-              "explanation": "阴性 -я → -ю → неділю。",
-              "hints": ["软辅音后的 -я 改成 -ю，不是 -у"]
-            },
-            {
-              "prompt": "Я бачу ____ (ніч).",
-              "options": ["ніч", "ночу", "ночі"],
-              "answer": "ніч",
-              "explanation": "阴性 ь / 软辅音结尾 → 宾格不变。",
-              "hints": ["注意 ь 结尾的阴性词在宾格里不变"]
-            },
-            {
-              "prompt": "Я купую ____ (таксі).",
-              "options": ["таксі", "таксію", "таксіу"],
-              "answer": "таксі",
-              "explanation": "外来不变词 → 永远是 таксі。"
-            },
-            {
-              "prompt": "Я люблю ____ (історія).",
-              "options": ["історію", "історії", "історія"],
-              "answer": "історію",
-              "explanation": "阴性 -ія → -ію。"
-            },
-            {
-              "prompt": "Я бачу ____ (місто).",
-              "options": ["місто", "міста", "місту"],
-              "answer": "місто",
-              "explanation": "中性 -о 无生命 → 宾格 = 主格。"
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 B：哪句话用对了宾格？（5题）",
-          "instruction": "在下面每组的两个句子中，选出宾格形式用得正确的那个。",
-          "questions": [
-            {
-              "prompt": "「我喜欢护士」",
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> ____ і ____.",
               "options": [
-                "Я люблю медсестра.",
-                "Я люблю медсестру.",
-                "Я люблю медсестри."
+                "суп … риба",
+                "супа … рибу",
+                "суп … рибу"
               ],
-              "answer": "Я люблю медсестру.",
-              "explanation": "медсестра 阴性 -а → -у → медсестру。注意：如果指有生命的护士，宾格阴性还是用 -у（阴性宾格不区分生命/无生命，明天会重申）。"
+              "answer": "суп … рибу",
+              "explanation": "<span class=\"uk-word\" data-def=\"汤\">суп</span> 是东西，阳性，宾格不变；<span class=\"uk-word\" data-def=\"鱼\">риба</span> 是阴性，变 <span class=\"uk-word\" data-def=\"鱼（宾格）\">рибу</span>。"
             },
             {
-              "prompt": "「我读关于音乐的事」",
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> ____. 哪个词放进去<strong>不用变</strong>？",
               "options": [
-                "Я читаю про музика.",
-                "Я читаю про музику.",
-                "Я читаю про музиці."
+                "<span class=\"uk-word\" data-def=\"黄油\">масло</span>",
+                "<span class=\"uk-word\" data-def=\"洋葱\">цибуля</span>",
+                "<span class=\"uk-word\" data-def=\"香肠\">ковбаса</span>",
+                "<span class=\"uk-word\" data-def=\"衬衫\">сорочка</span>"
               ],
-              "answer": "Я читаю про музику.",
-              "explanation": "про + 宾格；музика → музику。",
-              "hints": ["про 后面接宾格，注意 -а → -у"]
+              "answer": "<span class=\"uk-word\" data-def=\"黄油\">масло</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"黄油\">масло</span> 是中性，宾格和主格一样。另外三个要变成 <span class=\"uk-word\" data-def=\"洋葱（宾格）\">цибулю</span>、<span class=\"uk-word\" data-def=\"香肠（宾格）\">ковбасу</span>、<span class=\"uk-word\" data-def=\"衬衫（宾格）\">сорочку</span>。"
             },
             {
-              "prompt": "「我买椅子」（注意：单数）",
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）喝\">П'ю</span> ____.",
               "options": [
-                "Я купую стілець.",
-                "Я купую стільця.",
-                "Я купую стільцю."
+                "<span class=\"uk-word\" data-def=\"红菜汤\">борщ</span>",
+                "<span class=\"uk-word\" data-def=\"果汁\">сік</span>",
+                "<span class=\"uk-word\" data-def=\"乌克兰饺子\">вареники</span>",
+                "<span class=\"uk-word\" data-def=\"汤\">суп</span>"
               ],
-              "answer": "Я купую стілець.",
-              "explanation": "стілець 阳性无生命 → 宾格 = 主格 = стілець。",
-              "hints": ["椅子是无生命，宾格不变", "明天才会用 стільця 形式（有生命才用）"]
+              "answer": "<span class=\"uk-word\" data-def=\"果汁\">сік</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"（我）喝\">п'ю</span> 只管饮料。汤类在乌语里是「吃」的：<span class=\"uk-word\" data-def=\"（我）吃\">їм</span> <span class=\"uk-word\" data-def=\"红菜汤\">борщ</span>、<span class=\"uk-word\" data-def=\"（我）吃\">їм</span> <span class=\"uk-word\" data-def=\"汤\">суп</span>。"
             },
             {
-              "prompt": "「我喜欢秋天」",
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> ____.（两件衬衫）",
               "options": [
-                "Я люблю осінь.",
-                "Я люблю осіню.",
-                "Я люблю осіні."
+                "<span class=\"uk-word\" data-def=\"二；两\">два</span> <span class=\"uk-word\" data-def=\"衬衫\">сорочки</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">дві</span> <span class=\"uk-word\" data-def=\"衬衫\">сорочку</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">дві</span> <span class=\"uk-word\" data-def=\"衬衫\">сорочки</span>"
               ],
-              "answer": "Я люблю осінь.",
-              "explanation": "осінь 阴性 ь 结尾 → 宾格不变 → осінь。"
+              "answer": "<span class=\"uk-word\" data-def=\"二；两\">дві</span> <span class=\"uk-word\" data-def=\"衬衫\">сорочки</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"衬衫\">сорочка</span> 是阴性，用 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>；2 后面用复数 <span class=\"uk-word\" data-def=\"衬衫（复数）\">сорочки</span>。复数的东西做宾语，形式不再变。",
+              "hints": [
+                "先定性别，再定单复数，最后看宾格"
+              ]
             },
             {
-              "prompt": "「我看几本书」",
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">Читаю</span> <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> ____.",
               "options": [
-                "Я бачу книгу.",
-                "Я бачу книги.",
-                "Я бачу книгів."
+                "література",
+                "літературу",
+                "літературю"
               ],
-              "answer": "Я бачу книги.",
-              "explanation": "复数无生命 → 宾格 = 复数主格 = книги。",
-              "hints": ["复数无生命名词宾格不变"]
+              "answer": "літературу",
+              "explanation": "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> 后面用宾格：<span class=\"uk-word\" data-def=\"文学（宾格）\">літературу</span>。硬辅音加 <code>-а</code> 的词变 <code>-у</code>，<code>-ю</code> 留给 <code>-я</code> 结尾的词。"
+            },
+            {
+              "prompt": "— <span class=\"uk-word\" data-def=\"关于（后接宾格）\">Про</span> <span class=\"uk-word\" data-def=\"什么\">що</span> <span class=\"uk-word\" data-def=\"这个（配阴性名词）\">ця</span> <span class=\"uk-word\" data-def=\"歌曲\">пісня</span>? — <span class=\"uk-word\" data-def=\"关于（后接宾格）\">Про</span> ____.",
+              "options": [
+                "любов",
+                "любову",
+                "любовю"
+              ],
+              "answer": "любов",
+              "explanation": "<span class=\"uk-word\" data-def=\"爱\">любов</span> 是辅音结尾的阴性词，宾格不变，和 <span class=\"uk-word\" data-def=\"夜晚\">ніч</span>、<span class=\"uk-word\" data-def=\"东西；事物\">річ</span> 一样。"
+            },
+            {
+              "prompt": "— <span class=\"uk-word\" data-def=\"什么样的；多少（配阴性名词）\">Яка</span> ____? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span>.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"价格\">ціну</span>",
+                "<span class=\"uk-word\" data-def=\"价格\">ціна</span>",
+                "<span class=\"uk-word\" data-def=\"价格\">ціни</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"价格\">ціна</span>",
+              "explanation": "这一句没有动词，<span class=\"uk-word\" data-def=\"价格\">ціна</span> 是主语，用主格。答句的 <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span> 说明是单数。",
+              "hints": [
+                "先找动词。没有动词，就没有宾语"
+              ]
             }
           ]
         },
         {
           "style": "fill-blank",
-          "title": "练习 C：写出正确的宾格（8题）",
-          "instruction": "根据括号里的中文提示，把名词写成正确的宾格形式。",
+          "title": "B 变一变：购物清单",
+          "instruction": "写出括号里名词的正确形式。没写「复数」的，都是一个或不可数。",
           "questions": [
             {
-              "prompt": "Я люблю ____. (奶牛)",
-              "answer": "корову",
-              "accept": ["корову", "Корову"],
-              "explanation": "корова → корову（-а → -у）。即便 корова 是有生命动物，阴性宾格仍然是 -у。",
-              "hints": ["阴性词不分生命 / 无生命，统一用 -у"]
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> ____. (робота, 工作)",
+              "answer": "роботу",
+              "explanation": "阴性 <code>-а</code> 变 <code>-у</code>：<span class=\"uk-word\" data-def=\"工作（宾格）\">роботу</span>。<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> <span class=\"uk-word\" data-def=\"工作（宾格）\">роботу</span> 就是「我在找工作」。"
             },
             {
-              "prompt": "Я бачу ____. (机场)",
-              "answer": "аеропорт",
-              "accept": ["аеропорт", "Аеропорт"],
-              "explanation": "аеропорт 阳性辅音无生命 → 宾格 = 主格。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）吃\">Їм</span> <span class=\"uk-word\" data-def=\"鱼（宾格）\">рибу</span> і ____. (<span class=\"uk-word\" data-def=\"土豆\">картопля</span>, 土豆)",
+              "answer": "картоплю",
+              "explanation": "阴性 <code>-я</code> 变 <code>-ю</code>：<span class=\"uk-word\" data-def=\"土豆（宾格）\">картоплю</span>。"
             },
             {
-              "prompt": "Я купую ____. (面包)",
-              "answer": "хліб",
-              "accept": ["хліб", "Хліб"],
-              "explanation": "хліб 阳性辅音无生命 → 宾格 = 主格。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> ____. (<span class=\"uk-word\" data-def=\"半身裙\">спідниця</span>, 半身裙)",
+              "answer": "спідницю",
+              "explanation": "词尾是 <code>-я</code>，变 <code>-ю</code>：<span class=\"uk-word\" data-def=\"半身裙（宾格）\">спідницю</span>。",
+              "hints": [
+                "看清楚词尾是 -а 还是 -я"
+              ]
             },
             {
-              "prompt": "Я пишу про ____. (历史)",
-              "answer": "історію",
-              "accept": ["історію", "Історію"],
-              "explanation": "історія → історію。про + 宾格。",
-              "hints": ["-ія 是阴性 -я 的子类型，宾格 → -ію"]
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> ____. (<span class=\"uk-word\" data-def=\"西装\">костюм</span>, 西装)",
+              "answer": "костюм",
+              "accept": [
+                "костюма"
+              ],
+              "explanation": "<span class=\"uk-word\" data-def=\"西装\">костюм</span> 是东西，阳性，宾格不变。第 3 周第 3 天说过，这类词有的也能加 <code>-а</code>：<span class=\"uk-word\" data-def=\"西装（宾格的另一种形式）\">костюма</span>、<span class=\"uk-word\" data-def=\"毛衣（宾格的另一种形式）\">светра</span>、<span class=\"uk-word\" data-def=\"蛋糕（宾格的另一种形式）\">торта</span>，听得懂就行，自己说用不变的。",
+              "hints": [
+                "它是人、动物，还是东西？"
+              ]
             },
             {
-              "prompt": "Я читаю ____. (报纸)",
-              "answer": "газету",
-              "accept": ["газету", "Газету"],
-              "explanation": "газета → газету（-а → -у）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> ____. (<span class=\"uk-word\" data-def=\"三明治\">бутерброд</span>, 三明治)",
+              "answer": "бутерброди",
+              "explanation": "2 后面用复数：<span class=\"uk-word\" data-def=\"三明治（复数）\">бутерброди</span>。复数的东西做宾语，形式和主格一样。"
             },
             {
-              "prompt": "Я люблю ____. (盐)",
-              "answer": "сіль",
-              "accept": ["сіль", "Сіль"],
-              "explanation": "сіль 阴性 ь 结尾 → 宾格不变。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"四\">чотири</span> ____. (<span class=\"uk-word\" data-def=\"鸡蛋\">яйце</span>, 鸡蛋)",
+              "answer": "яйця",
+              "explanation": "中性 <code>-е</code> 变 <code>-я</code>：<span class=\"uk-word\" data-def=\"鸡蛋（复数）\">яйця</span>。它是复数，不要再改成 <code>-ю</code>。",
+              "hints": [
+                "4 后面用复数"
+              ]
             },
             {
-              "prompt": "Я бачу ____. (湖)",
-              "answer": "озеро",
-              "accept": ["озеро", "Озеро"],
-              "explanation": "озеро 中性 -о 无生命 → 宾格 = 主格。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">Читаю</span> <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> ____. (<span class=\"uk-word\" data-def=\"旅行\">подорож</span>, 旅行)",
+              "answer": "подорож",
+              "explanation": "<span class=\"uk-word\" data-def=\"旅行\">подорож</span> 是辅音结尾的阴性词，宾格不变。",
+              "hints": [
+                "先想它是什么性",
+                "和 річ 是同一类"
+              ]
             },
             {
-              "prompt": "Я купую ____. (披萨)",
-              "answer": "піцу",
-              "accept": ["піцу", "Піцу"],
-              "explanation": "піца → піцу（-а → -у）。"
-            }
-          ]
-        },
-        {
-          "style": "fill-blank",
-          "title": "练习 D：复数宾格（4题）",
-          "instruction": "无生命复数的宾格 = 主格。请把括号里的单数词换成正确的复数宾格形式。",
-          "questions": [
-            {
-              "prompt": "Я люблю ____. (苹果，复数 = 苹果们)",
-              "answer": "яблука",
-              "accept": ["яблука", "Яблука"],
-              "explanation": "яблуко 中性 -о → 复数 -а → яблука；无生命宾格 = 主格 → яблука。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）听\">Слухаю</span> ____. (<span class=\"uk-word\" data-def=\"歌曲\">пісня</span>, 歌，复数)",
+              "answer": "пісні",
+              "explanation": "复数是 <span class=\"uk-word\" data-def=\"歌曲（复数）\">пісні</span>，做宾语也用它。单数才是 <span class=\"uk-word\" data-def=\"歌曲（宾格）\">пісню</span>。"
             },
             {
-              "prompt": "Я читаю ____. (杂志，复数)",
-              "answer": "журнали",
-              "accept": ["журнали", "Журнали"],
-              "explanation": "журнал → 复数 журнали；无生命宾格 = 主格 → журнали。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）有\">Маю</span> ____. (<span class=\"uk-word\" data-def=\"会面\">зустріч</span>, 会面，一次)",
+              "answer": "зустріч",
+              "explanation": "<span class=\"uk-word\" data-def=\"会面\">зустріч</span> 是辅音结尾的阴性词，宾格不变。<span class=\"uk-word\" data-def=\"（我）有\">Маю</span> <span class=\"uk-word\" data-def=\"会面\">зустріч</span> 就是「我约了人、有个会」。"
             },
             {
-              "prompt": "Я купую ____. (书，复数)",
-              "answer": "книги",
-              "accept": ["книги", "Книги"],
-              "explanation": "книга → 复数 книги（后舌音 -г + -и）；宾格 = 主格 → книги。",
-              "hints": ["阴性 -а 复数 → -и/-і"]
-            },
-            {
-              "prompt": "Я бачу ____. (城市，复数)",
-              "answer": "міста",
-              "accept": ["міста", "Міста"],
-              "explanation": "місто → 复数 міста（中性 -о → -а）；宾格 = 主格 → міста。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> ____. (2 + <span class=\"uk-word\" data-def=\"夹克\">куртка</span>, 两件夹克)",
+              "answer": "дві куртки",
+              "explanation": "<span class=\"uk-word\" data-def=\"夹克\">куртка</span> 是阴性，用 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>，后面用复数 <span class=\"uk-word\" data-def=\"夹克（复数）\">куртки</span>。",
+              "hints": [
+                "两个词都要写"
+              ]
             }
           ]
         },
         {
           "style": "quiz",
-          "title": "练习 E：判断对错（5题）",
-          "instruction": "下面的句子是否合乎语法（宾格用对了吗）？",
+          "title": "C 辨一辨",
           "questions": [
             {
-              "prompt": "Я читаю книга.",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "应改为 Я читаю книгу（阴性 -а → -у）。"
+              "prompt": "哪一句说<strong>错</strong>了？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"水果\">фрукти</span> й <span class=\"uk-word\" data-def=\"洋葱\">цибулю</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"肉\">м'ясо</span> й <span class=\"uk-word\" data-def=\"胡萝卜\">моркву</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span> й <span class=\"uk-word\" data-def=\"包\">сумку</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"衬衫\">сорочку</span> й <span class=\"uk-word\" data-def=\"帽子\">шапка</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（我）买\">Купую</span> <span class=\"uk-word\" data-def=\"衬衫\">сорочку</span> й <span class=\"uk-word\" data-def=\"帽子\">шапка</span>.",
+              "explanation": "第二样东西也是宾语，要说 <span class=\"uk-word\" data-def=\"衬衫（宾格）\">сорочку</span> й <span class=\"uk-word\" data-def=\"帽子（宾格）\">шапку</span>。"
             },
             {
-              "prompt": "Я купую велосипед.",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "велосипед 阳性无生命 → 宾格 = 主格，正确。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____. <span class=\"uk-word\" data-def=\"（我）吃\">Їм</span> ____.（卷心菜）",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"卷心菜\">капуста</span> … <span class=\"uk-word\" data-def=\"卷心菜\">капусту</span>",
+                "<span class=\"uk-word\" data-def=\"卷心菜\">капусту</span> … <span class=\"uk-word\" data-def=\"卷心菜\">капусту</span>",
+                "<span class=\"uk-word\" data-def=\"卷心菜\">капуста</span> … <span class=\"uk-word\" data-def=\"卷心菜\">капуста</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"卷心菜\">капуста</span> … <span class=\"uk-word\" data-def=\"卷心菜\">капусту</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">ось</span> 后面用主格，<span class=\"uk-word\" data-def=\"（我）吃\">їм</span> 后面用宾格。同一个词在两句里形式不同。"
             },
             {
-              "prompt": "Я люблю кухну.",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "кухня → 宾格应是 кухню（-я → -ю，不是 -у）。"
+              "prompt": "У <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є ____. <span class=\"uk-word\" data-def=\"也\">Також</span> <span class=\"uk-word\" data-def=\"（我）有\">маю</span> ____.",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"汽车\">машину</span> … <span class=\"uk-word\" data-def=\"公寓\">квартиру</span>",
+                "<span class=\"uk-word\" data-def=\"汽车\">машина</span> … <span class=\"uk-word\" data-def=\"公寓\">квартиру</span>",
+                "<span class=\"uk-word\" data-def=\"汽车\">машина</span> … <span class=\"uk-word\" data-def=\"公寓\">квартира</span>",
+                "<span class=\"uk-word\" data-def=\"汽车\">машину</span> … <span class=\"uk-word\" data-def=\"公寓\">квартира</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"汽车\">машина</span> … <span class=\"uk-word\" data-def=\"公寓\">квартиру</span>",
+              "explanation": "у <span class=\"uk-word\" data-def=\"我（用于 у мене є，我有）\">мене</span> є 后面用主格 <span class=\"uk-word\" data-def=\"汽车\">машина</span>，<span class=\"uk-word\" data-def=\"（我）有\">маю</span> 后面用宾格 <span class=\"uk-word\" data-def=\"公寓（宾格）\">квартиру</span>。两种说法意思都是「我有」。"
             },
             {
-              "prompt": "Я бачу вікну.",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "вікно 中性无生命 → 宾格不变 → 应为 Я бачу вікно。"
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）想要\">Хочу</span> <span class=\"uk-word\" data-def=\"茶\">чай</span>, <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"披萨（宾格）\">піцу</span> й <span class=\"uk-word\" data-def=\"沙拉\">салат</span>. 你想要两份披萨，哪个词要改？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"茶\">чай</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">дві</span>",
+                "<span class=\"uk-word\" data-def=\"沙拉\">салат</span>",
+                "<span class=\"uk-word\" data-def=\"披萨\">піцу</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"披萨\">піцу</span>",
+              "explanation": "2 后面用复数，要说 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"披萨（复数）\">піци</span>。<span class=\"uk-word\" data-def=\"披萨（宾格）\">піцу</span> 是单数宾格。<span class=\"uk-word\" data-def=\"茶\">чай</span> 和 <span class=\"uk-word\" data-def=\"沙拉\">салат</span> 是阳性的东西，本来就不变。"
             },
             {
-              "prompt": "Я люблю радість.",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "радість 阴性 ь 结尾 → 宾格不变。",
-              "hints": ["-ість 阴性宾格不变"]
+              "prompt": "「我在找皮鞋和衬衫。」（衬衫只有一件）",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> <span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span> й <span class=\"uk-word\" data-def=\"衬衫\">сорочка</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> <span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span> й <span class=\"uk-word\" data-def=\"衬衫\">сорочку</span>.",
+                "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> <span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span> й <span class=\"uk-word\" data-def=\"衬衫\">сорочки</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"（我）找\">Шукаю</span> <span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span> й <span class=\"uk-word\" data-def=\"衬衫\">сорочку</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"皮鞋\">туфлі</span> 是复数，做宾语不变；<span class=\"uk-word\" data-def=\"衬衫\">сорочка</span> 单数要变 <span class=\"uk-word\" data-def=\"衬衫（宾格）\">сорочку</span>。<span class=\"uk-word\" data-def=\"衬衫（复数）\">сорочки</span> 是好几件。"
+            }
+          ],
+          "instruction": "看清楚题目要你找对的还是错的。"
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "我想要意面和鱼。",
+              "reference": "Хочу макарони й рибу.",
+              "rubric": [
+                {
+                  "en": "我想要",
+                  "ideal": "хочу",
+                  "note": "хотіти 的「我」形式"
+                },
+                {
+                  "en": "意面",
+                  "ideal": "макарони",
+                  "note": "只用复数，宾格不变"
+                },
+                {
+                  "en": "鱼",
+                  "ideal": "рибу",
+                  "wrong": [
+                    "риба"
+                  ],
+                  "note": "阴性单数，-а 变 -у"
+                }
+              ]
+            },
+            {
+              "source": "我喝咖啡，吃蛋糕。",
+              "reference": "П'ю каву і їм торт.",
+              "rubric": [
+                {
+                  "en": "喝咖啡",
+                  "ideal": "п'ю каву",
+                  "accept": [
+                    "каву п'ю"
+                  ],
+                  "wrong": [
+                    "п'ю кава"
+                  ],
+                  "note": "кава 变 каву"
+                },
+                {
+                  "en": "吃蛋糕",
+                  "ideal": "їм торт",
+                  "accept": [
+                    "торт їм",
+                    "їм торта"
+                  ],
+                  "note": "торт 是东西，阳性不变"
+                }
+              ]
+            },
+            {
+              "source": "我在买衬衫和毛衣。（各一件）",
+              "reference": "Купую сорочку й светр.",
+              "rubric": [
+                {
+                  "en": "买衬衫",
+                  "ideal": "сорочку",
+                  "wrong": [
+                    "сорочка",
+                    "сорочки"
+                  ],
+                  "note": "阴性单数变 -у"
+                },
+                {
+                  "en": "毛衣",
+                  "ideal": "светр",
+                  "accept": [
+                    "светра"
+                  ],
+                  "note": "阳性的东西不变"
+                }
+              ]
+            },
+            {
+              "source": "这部电影讲什么？——讲爱情和音乐。",
+              "reference": "Про що цей фільм? — Про любов і музику.",
+              "rubric": [
+                {
+                  "en": "讲什么",
+                  "ideal": "про що",
+                  "note": "问「关于什么」用 про що"
+                },
+                {
+                  "en": "这部电影",
+                  "ideal": "цей фільм",
+                  "wrong": [
+                    "ця фільм",
+                    "це фільм"
+                  ],
+                  "note": "фільм 是阳性"
+                },
+                {
+                  "en": "讲爱情",
+                  "ideal": "про любов",
+                  "wrong": [
+                    "про любову"
+                  ],
+                  "note": "любов 宾格不变"
+                },
+                {
+                  "en": "音乐",
+                  "ideal": "музику",
+                  "wrong": [
+                    "музика"
+                  ],
+                  "note": "про 管着后面两个词，музика 也要变"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "E 回炉：主格的句子",
+          "questions": [
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> ____ — <span class=\"uk-word\" data-def=\"大学生（复数）\">студенти</span>. (<span class=\"uk-word\" data-def=\"服务员（男）\">офіціант</span>, 服务员)",
+              "answer": "офіціанти",
+              "explanation": "主语用主格，<span class=\"uk-word\" data-def=\"这些\">ці</span> 后面用复数：<span class=\"uk-word\" data-def=\"服务员（男，复数）\">офіціанти</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____ <span class=\"uk-word\" data-def=\"地方；座位\">місце</span>. (你的)",
+              "answer": "твоє",
+              "explanation": "<span class=\"uk-word\" data-def=\"地方；座位\">місце</span> 是中性，用 <span class=\"uk-word\" data-def=\"你的（配中性名词）\">твоє</span>。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> ____. (<span class=\"uk-word\" data-def=\"账单；账户\">рахунок</span>, 账单)",
+              "answer": "рахунки",
+              "explanation": "2 后面用复数，<code>-нок</code> 里的 <code>о</code> 掉了：<span class=\"uk-word\" data-def=\"账单；账户（复数）\">рахунки</span>。",
+              "hints": [
+                "有个元音会掉"
+              ]
             }
           ]
         }
       ]
     },
-
     {
       "type": "summary",
-      "heading": "4. 今日小结",
-      "html": "<p><strong>今天的核心收获：</strong></p><ol><li><strong>无生命名词的宾格</strong>：阳性、中性、ь 结尾阴性、外来词 —— 全部不变。<strong>只有阴性 -а / -я 改成 -у / -ю</strong>。</li><li><strong>阴性宾格不分生命与否</strong> —— 即使是 жінка / корова 这种有生命的阴性词，宾格仍然是 -у（这一点比阳性简单很多，记住就好）。</li><li><strong>复数无生命宾格 = 复数主格</strong>。</li><li><strong>介词 про / в / на + 宾格</strong>：写关于、去某地等结构里都是宾格。</li></ol><p><strong>下节预告：</strong>明天我们攻克<strong>有生命阳性宾格</strong> —— 这是整个第3-4周最难的一个点。除了「-а / -я」的标准变化外，还有飘忽元音 8 兄弟（кота / пса / коня / учня / ведмедя / зайця / стільця 中的 стільця 是无生命特例 / хлопця / продавця）需要稳固训练。</p>"
+      "heading": "小结",
+      "points": [
+        "东西做宾语，只有 <code>-а / -я</code> 结尾的阴性单数要变：<span class=\"uk-word\" data-def=\"衬衫（宾格）\">сорочку</span>, <span class=\"uk-word\" data-def=\"连衣裙（宾格）\">сукню</span>。其余都和主格一样。",
+        "清单里有几样就检查几样，别只改第一个。",
+        "<span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> 后面也用宾格：<span class=\"uk-word\" data-def=\"（我）读；看（书报）\">Читаю</span> <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span> <span class=\"uk-word\" data-def=\"音乐（宾格）\">музику</span>.",
+        "句子里没有动词、也没有 <span class=\"uk-word\" data-def=\"关于（后接宾格）\">про</span>，名词就用主格：<span class=\"uk-word\" data-def=\"什么样的；多少（配阴性名词）\">Яка</span> <span class=\"uk-word\" data-def=\"价格\">ціна</span>? <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"卷心菜\">капуста</span>."
+      ],
+      "next": "第 4 周第 6 天，家人和动物：人和动物做宾语，阳性也要变，有的连词干一起变。"
     }
   ]
 }

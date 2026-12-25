@@ -16,11 +16,12 @@
        · fill-blank: prompt 必须恰好包含一个 "____"（FillBlankExercise 按 "____" 切分，
                   但只校验一个 answer；0 个则无法作答，>1 个则多出的输入框无判题）
        · translation: 必须有 source（AI 批改的唯一原文来源）
+       · 同一课时内不得出现两道一样的题；填空题的提示不得直接写出答案
+  3) 文本层 —— 逐字符串检查：缺 data-def 的 .uk-word、未展开的 {词|释义} 简写、
+     拉丁/西里尔字母混写、俄语字母、字符画表格、html 里内嵌 <table>、纯文本字段里的标签
 
-另统计缺 data-def 的 .uk-word，只作警告：存量较多，点击时会退回跨课程释义索引查询。
-
-用法：python3 scripts/validate_course_schema.py
-退出码：0 = 全部通过（可能有警告），1 = 有违规项
+用法：python3 scripts/validate_course_schema.py [w1d2 w1d3 ...]   # 不带参数检查全部
+退出码：0 = 全部通过，1 = 有违规项
 """
 from __future__ import annotations
 
@@ -55,26 +56,62 @@ def strip_html(s: str) -> str:
     return _TAG_RE.sub('', s).strip()
 
 
-def iter_strings(node: object):
-    """深度遍历 JSON，产出所有字符串值。"""
-    if isinstance(node, str):
-        yield node
-    elif isinstance(node, dict):
-        for v in node.values():
-            yield from iter_strings(v)
-    elif isinstance(node, list):
-        for v in node:
-            yield from iter_strings(v)
+# 不经过 v-html 的字段：写标签会原样显示出来
+PLAIN_TEXT_KEYS = {'hints', 'translation', 'def', 'word', 'placeholder', 'source',
+                   'ideal', 'accept', 'wrong', 'note', 'en'}
+_CYR = 'А-Яа-яІіЇїЄєҐґ'
+_MIXED_RE = re.compile(rf'[{_CYR}][A-Za-z]|[A-Za-z][{_CYR}]')
+_RUSSIAN_RE = re.compile(r'[ыэъёЫЭЪЁ]')
+_BOX_RE = re.compile(r'[│┌┐└┘├┤─═★]')
+_MARKUP_RE = re.compile(r'\{[^{}]*\|[^{}]*\}')
 
 
-def count_missing_defs(path: Path) -> tuple[int, int]:
-    """返回 (缺 data-def 的 .uk-word 数, .uk-word 总数)。"""
-    tags = [
-        tag
-        for text in iter_strings(json.loads(path.read_text(encoding='utf-8')))
-        for tag in _UK_WORD_TAG_RE.findall(text)
-    ]
-    return sum('data-def=' not in tag for tag in tags), len(tags)
+def _check_text(node: object, where: str, key: str, errors: list[str]) -> None:
+    if isinstance(node, dict):
+        for k, v in node.items():
+            _check_text(v, f'{where}.{k}', k, errors)
+        return
+    if isinstance(node, list):
+        for i, v in enumerate(node):
+            _check_text(v, f'{where}[{i}]', key, errors)
+        return
+    if not isinstance(node, str):
+        return
+
+    text = _TAG_RE.sub('\n', node)
+    if _MARKUP_RE.search(node):
+        errors.append(f'{where}: unexpanded {{word|def}} markup — run scripts/expand_course_markup.py')
+    if any('data-def=' not in tag for tag in _UK_WORD_TAG_RE.findall(node)):
+        errors.append(f'{where}: .uk-word without data-def')
+    if m := _MIXED_RE.search(text):
+        errors.append(f'{where}: Latin/Cyrillic mixed near {text[max(0, m.start() - 8):m.end() + 8]!r}')
+    if m := _RUSSIAN_RE.search(text):
+        errors.append(f'{where}: Russian letter {m[0]!r}')
+    if _BOX_RE.search(text):
+        errors.append(f'{where}: box-drawing characters — use a table block')
+    if '<table' in node:
+        errors.append(f'{where}: inline <table> in html — use a table block')
+    if key in PLAIN_TEXT_KEYS and _TAG_RE.search(node):
+        errors.append(f'{where}: {key} is rendered as plain text, tags not allowed')
+
+
+def _check_questions(data: dict, rel: str, errors: list[str]) -> None:
+    """跨题检查：重复题、提示泄露答案。"""
+    seen: dict[tuple, str] = {}
+    for si, s in enumerate(data['sections']):
+        for gi, g in enumerate(s.get('groups') or []):
+            for qi, q in enumerate(g.get('questions') or []):
+                qid = f'{rel} sections[{si}].groups[{gi}].questions[{qi}]'
+                key = (strip_html(str(q.get('prompt') or q.get('source') or '')),
+                       tuple(sorted(strip_html(str(o)) for o in q.get('options') or [])))
+                if key in seen:
+                    errors.append(f'{qid}: same question as {seen[key]}')
+                seen[key] = qid
+                answer = strip_html(str(q.get('answer') or '')).lower()
+                if g.get('style') == 'fill-blank' and answer:
+                    for hint in q.get('hints') or []:
+                        if re.search(rf"(?<![{_CYR}'\-]){re.escape(answer)}(?![{_CYR}'])", hint.lower()):
+                            errors.append(f'{qid}: hint reveals the answer {answer!r}')
 
 
 def validate_file(path: Path, errors: list[str]) -> None:
@@ -91,6 +128,9 @@ def validate_file(path: Path, errors: list[str]) -> None:
 
     if not isinstance(data.get('title'), str) or not data['title'].strip():
         errors.append(f'{rel}: missing/empty top-level "title"')
+
+    _check_text(data, rel, '', errors)
+    _check_questions(data, rel, errors)
 
     for i, s in enumerate(data.get('sections', [])):
         t = s.get('type')
@@ -218,6 +258,8 @@ def _check_exercise_group(g: dict, gid: str, errors: list[str]) -> None:
                     errors.append(f'{qid}: fill-blank prompt has {n} "____" placeholders (need exactly 1)')
             if not q.get('answer'):
                 errors.append(f'{qid}: fill-blank missing answer')
+            elif _TAG_RE.search(str(q['answer'])):
+                errors.append(f'{qid}: fill-blank answer must be plain text')
 
         elif style == 'translation':
             if not q.get('source'):
@@ -247,7 +289,7 @@ def _check_blocks(blocks: list[dict], sid: str, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    files = [f for d in COURSE_DIRS for f in sorted(d.glob('*.json'))]
+    files = [f for d in COURSE_DIRS for f in sorted(d.glob('*.json')) if not sys.argv[1:] or f.stem in sys.argv[1:]]
     for f in files:
         validate_file(f, errors)
     if errors:
@@ -255,15 +297,6 @@ def main() -> int:
         for e in errors:
             print(f'  {e}')
         return 1
-
-    missing = {f.stem: count_missing_defs(f) for f in files}
-    total_missing = sum(m for m, _ in missing.values())
-    if total_missing:
-        total = sum(n for _, n in missing.values())
-        print(f'WARN — {total_missing}/{total} .uk-word 缺 data-def：')
-        for stem, (m, n) in missing.items():
-            if m:
-                print(f'  {stem}: {m}/{n}')
 
     print(f'OK — all {len(files)} course JSON files conform to canonical schema.')
     return 0

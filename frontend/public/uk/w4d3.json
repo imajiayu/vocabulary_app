@@ -1,386 +1,596 @@
 {
-  "title": "第4周 第3天 — 复数综合",
-  "objective": "把第2周「名词复数」的所有规则做一次完整复盘 —— 三性各自的常规变化、ь 结尾词的特殊变化、飘忽元音词的复数（вечір → вечори、заєць → зайці），以及必须背熟的不规则复数。",
+  "title": "第4周 第3天 — 在城里",
+  "objective": "用 Тут є… 说出一座城市里有什么、有几个，也能听懂别人给你指路。",
   "sections": [
     {
       "type": "grammar",
-      "heading": "1. 复数规则速查",
+      "heading": "先回忆：复数怎么变",
       "blocks": [
-        { "type": "h3", "text": "三性复数 —— 一张表全记住" },
         {
           "type": "table",
-          "headers": ["性别", "单数词尾", "复数词尾", "举例"],
-          "firstColWord": false,
+          "headers": [
+            "名词",
+            "复数",
+            "例子"
+          ],
           "rows": [
-            ["阳性", "辅音", "-и", "<span class=\"uk-word\" data-def=\"桌子\">стіл</span> → <span class=\"uk-word\" data-def=\"桌子（复）\">столи</span>"],
-            ["阳性", "-к / -г / -х （后舌音）", "-и", "<span class=\"uk-word\" data-def=\"公园\">парк</span> → <span class=\"uk-word\" data-def=\"公园（复）\">парки</span>"],
-            ["阳性", "ь / -й", "-і", "<span class=\"uk-word\" data-def=\"老师（阳）\">вчитель</span> → <span class=\"uk-word\" data-def=\"老师们\">вчителі</span>"],
-            ["阴性", "-а", "-и", "<span class=\"uk-word\" data-def=\"书\">книга</span> → <span class=\"uk-word\" data-def=\"书（复）\">книги</span>"],
-            ["阴性", "-я", "-і", "<span class=\"uk-word\" data-def=\"厨房\">кухня</span> → <span class=\"uk-word\" data-def=\"厨房（复）\">кухні</span>"],
-            ["阴性", "ь / -ість", "-і", "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> → <span class=\"uk-word\" data-def=\"夜晚（复）\">ночі</span>；<span class=\"uk-word\" data-def=\"喜悦\">радість</span> → <span class=\"uk-word\" data-def=\"喜悦（复）\">радості</span>"],
-            ["中性", "-о", "-а", "<span class=\"uk-word\" data-def=\"窗户\">вікно</span> → <span class=\"uk-word\" data-def=\"窗户（复）\">вікна</span>"],
-            ["中性", "-е", "-я", "<span class=\"uk-word\" data-def=\"心脏\">серце</span> → <span class=\"uk-word\" data-def=\"心脏（复）\">серця</span>"],
-            ["中性", "-ння / -ття", "-ння (不变)", "<span class=\"uk-word\" data-def=\"作业\">завдання</span> → <span class=\"uk-word\" data-def=\"作业（复）\">завдання</span>（拼写不变，重音可能移动）"]
+            [
+              "阳性，辅音结尾",
+              "<code>-и</code>",
+              "<span class=\"uk-word\" data-def=\"银行\">банк</span> → <span class=\"uk-word\" data-def=\"银行（复数）\">банки</span>, <span class=\"uk-word\" data-def=\"公园\">парк</span> → <span class=\"uk-word\" data-def=\"公园（复数）\">парки</span>, <span class=\"uk-word\" data-def=\"餐厅\">ресторан</span> → <span class=\"uk-word\" data-def=\"餐厅（复数）\">ресторани</span>, <span class=\"uk-word\" data-def=\"游客\">турист</span> → <span class=\"uk-word\" data-def=\"游客（复数）\">туристи</span>"
+            ],
+            [
+              "阳性，<code>ж ч ш щ</code>、<code>-ь</code>、<span class=\"uk-word\" data-def=\"医生\">лікар</span>（单独记）",
+              "<code>-і</code>",
+              "<span class=\"uk-word\" data-def=\"翻译\">перекладач</span> → <span class=\"uk-word\" data-def=\"翻译（复数）\">перекладачі</span>, <span class=\"uk-word\" data-def=\"酒店\">готель</span> → <span class=\"uk-word\" data-def=\"酒店（复数）\">готелі</span>"
+            ],
+            [
+              "阳性 <code>-й</code>",
+              "<code>-ї</code>",
+              "<span class=\"uk-word\" data-def=\"有轨电车\">трамвай</span> → <span class=\"uk-word\" data-def=\"有轨电车（复数）\">трамваї</span>, <span class=\"uk-word\" data-def=\"博物馆\">музей</span> → <span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span>"
+            ],
+            [
+              "阴性 <code>-а</code>",
+              "<code>-и</code>；<code>ж ч ш щ</code> 后面 <code>-і</code>",
+              "<span class=\"uk-word\" data-def=\"邮局\">пошта</span> → <span class=\"uk-word\" data-def=\"邮局（复数）\">пошти</span>, <span class=\"uk-word\" data-def=\"地址\">адреса</span> → <span class=\"uk-word\" data-def=\"地址（复数）\">адреси</span>, <span class=\"uk-word\" data-def=\"老鼠\">миша</span> → <span class=\"uk-word\" data-def=\"老鼠（复数）\">миші</span>"
+            ],
+            [
+              "阴性 <code>-я / -ія</code>",
+              "<code>-і / -ії</code>",
+              "<span class=\"uk-word\" data-def=\"街道\">вулиця</span> → <span class=\"uk-word\" data-def=\"街道（复数）\">вулиці</span>, <span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span> → <span class=\"uk-word\" data-def=\"（火车/地铁）站（复数）\">станції</span>"
+            ],
+            [
+              "阴性，辅音或 <code>-ь</code> 结尾",
+              "<code>-і</code>",
+              "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> → <span class=\"uk-word\" data-def=\"夜晚（复数）\">ночі</span>, <span class=\"uk-word\" data-def=\"会面\">зустріч</span> → <span class=\"uk-word\" data-def=\"会面（复数）\">зустрічі</span>"
+            ],
+            [
+              "中性 <code>-о / -е</code>",
+              "<code>-а / -я</code>",
+              "<span class=\"uk-word\" data-def=\"湖\">озеро</span> → <span class=\"uk-word\" data-def=\"湖（复数）\">озера</span>, <span class=\"uk-word\" data-def=\"海\">море</span> → <span class=\"uk-word\" data-def=\"海（复数）\">моря</span>"
+            ],
+            [
+              "不变的外来词",
+              "不变",
+              "<span class=\"uk-word\" data-def=\"地铁\">метро</span>, <span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>, <span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span>"
+            ]
           ]
         },
-        { "type": "tip", "html": "<strong>速记诀：</strong>「<strong>阳辅 -и、阳ь -і；阴 -а -и、阴 -я -і；中 -о -а、中 -е -я」</strong>。后舌音（к/г/х）属于阳性，但走 -и 的路。" },
-
-        { "type": "h3", "text": "ь 结尾词的复数 —— 注意软音的位置" },
-        { "type": "p", "html": "ь 结尾词变复数时，ь 会消失，换成 -і（因为 -і 本身就是软元音）。看几组对比：" },
         {
-          "type": "table",
-          "headers": ["单数", "性别", "复数", "中文"],
-          "firstColWord": true,
-          "rows": [
-            ["вчитель", "阳", "<span class=\"uk-word\" data-def=\"老师们\">вчителі</span>", "老师们"],
-            ["учитель", "阳", "<span class=\"uk-word\" data-def=\"教师们\">учителі</span>", "教师们"],
-            ["день", "阳", "<span class=\"uk-word\" data-def=\"日子\">дні</span>", "日子（注意：飘忽元音 е 消失）"],
-            ["камінь", "阳", "<span class=\"uk-word\" data-def=\"石头（复）\">камені</span>", "石头们（飘忽元音 і → е）"],
-            ["звір", "阳", "<span class=\"uk-word\" data-def=\"野兽（复）\">звірі</span>", "野兽们"],
-            ["ніч", "阴", "<span class=\"uk-word\" data-def=\"夜晚（复）\">ночі</span>", "夜晚（复）"],
-            ["осінь", "阴", "<span class=\"uk-word\" data-def=\"秋天（复）\">осені</span>", "秋天（复，少用）"],
-            ["сіль", "阴", "<span class=\"uk-word\" data-def=\"盐（复）\">солі</span>", "盐（复，飘忽元音 і → о）"],
-            ["новість", "阴", "<span class=\"uk-word\" data-def=\"新闻（复）\">новини</span> ⚠️", "新闻 — <strong>不规则！</strong>请直接背"]
-          ]
+          "type": "p",
+          "html": "有些词除了换词尾，词干也会动："
         },
-        { "type": "error-warn", "html": "<strong>新闻是不规则词！</strong><span class=\"uk-word\" data-def=\"新闻（单）\">новина</span> 才是 -а 结尾的常规阴性，复数 <span class=\"uk-word\" data-def=\"新闻（复）\">новини</span>。<span class=\"uk-word\" data-def=\"新闻\">новість</span> 是带 -ість 后缀的同义词，复数也写作 <span class=\"uk-word\" data-def=\"新闻（复）\">новини</span> 或 <span class=\"uk-word\" data-def=\"新闻（复）\">новості</span>。日常优先用 новина / новини 这一对。" },
-
-        { "type": "h3", "text": "飘忽元音 —— 复数中的 е/о 消失术" },
-        { "type": "p", "html": "有一类阳性词，单数里在词尾前有一个「飘忽」的元音 е 或 о —— 一旦词尾发生变化（变复数、变格），这个元音就消失。本周 d1 词汇表里有几个这样的词：" },
         {
-          "type": "table",
-          "headers": ["单数（主格）", "复数", "宾格（之后会用）", "中文"],
-          "firstColWord": true,
-          "rows": [
-            ["вечір", "<span class=\"uk-word\" data-def=\"傍晚（复）\">вечори</span>", "<span class=\"uk-word\" data-def=\"傍晚（宾）\">вечір</span>（无生命=主格）", "傍晚 — і 飘忽 → 复数变 е → о"],
-            ["заєць", "<span class=\"uk-word\" data-def=\"兔子们\">зайці</span>", "<span class=\"uk-word\" data-def=\"兔子（宾）\">зайця</span>", "兔子 — е 消失 + є → й"],
-            ["стілець", "<span class=\"uk-word\" data-def=\"椅子们\">стільці</span>", "<span class=\"uk-word\" data-def=\"椅子（宾，无生命=主）\">стілець</span>", "椅子 — е 消失"],
-            ["палець", "<span class=\"uk-word\" data-def=\"手指（复）\">пальці</span>", "—（无生命）", "手指 — е 消失"],
-            ["хлопець", "<span class=\"uk-word\" data-def=\"男孩们\">хлопці</span>", "<span class=\"uk-word\" data-def=\"男孩（宾）\">хлопця</span>", "男孩 — е 消失"],
-            ["продавець", "<span class=\"uk-word\" data-def=\"售货员们\">продавці</span>", "<span class=\"uk-word\" data-def=\"售货员（宾）\">продавця</span>", "售货员 — е 消失"],
-            ["олівець", "<span class=\"uk-word\" data-def=\"铅笔（复）\">олівці</span>", "—（无生命）", "铅笔 — е 消失"],
-            ["учень", "<span class=\"uk-word\" data-def=\"学生们\">учні</span>", "<span class=\"uk-word\" data-def=\"学生（宾）\">учня</span>", "学生 — е 消失"]
+          "type": "ul",
+          "items": [
+            "<code>і</code> 变 <code>о</code>：<span class=\"uk-word\" data-def=\"房子；家\">дім</span> → <span class=\"uk-word\" data-def=\"房子；家（复数）\">доми</span>, <span class=\"uk-word\" data-def=\"晚上\">вечір</span> → <span class=\"uk-word\" data-def=\"晚上（复数）\">вечори</span>",
+            "<code>е</code> 掉了：<span class=\"uk-word\" data-def=\"小伙子；男孩\">хлопець</span> → <span class=\"uk-word\" data-def=\"小伙子；男孩（复数）\">хлопці</span>, <span class=\"uk-word\" data-def=\"白天；一天\">день</span> → <span class=\"uk-word\" data-def=\"白天；天（复数）\">дні</span>",
+            "<code>о</code> 掉了：<span class=\"uk-word\" data-def=\"账单；账户\">рахунок</span> → <span class=\"uk-word\" data-def=\"账单；账户（复数）\">рахунки</span>, <span class=\"uk-word\" data-def=\"火\">вогонь</span> → <span class=\"uk-word\" data-def=\"灯火；火（复数）\">вогні</span>"
           ]
-        },
-        { "type": "tip", "html": "<strong>记忆技巧：</strong>看到 <strong>-ець / -ень / -ір</strong> 结尾的阳性词，自动启动「飘忽元音」雷达 —— 90% 的情况是变复数 / 变格时这个 е 或 і 会消失。" },
-
-        { "type": "h3", "text": "必须背熟的不规则复数" },
-        {
-          "type": "table",
-          "headers": ["单数", "复数", "中文", "备注"],
-          "firstColWord": true,
-          "rows": [
-            ["людина", "<span class=\"uk-word\" data-def=\"人们\">люди</span>", "人 → 人们", "「人」整体换词"],
-            ["дитина", "<span class=\"uk-word\" data-def=\"孩子们\">діти</span>", "孩子 → 孩子们", "「孩子」整体换词"],
-            ["друг", "<span class=\"uk-word\" data-def=\"朋友们\">друзі</span>", "朋友 → 朋友们", "辅音 г → з + -і"],
-            ["око", "<span class=\"uk-word\" data-def=\"眼睛（复）\">очі</span>", "眼睛", "整体换词"],
-            ["вухо", "<span class=\"uk-word\" data-def=\"耳朵（复）\">вуха</span>", "耳朵", "走中性 -о → -а 的常规路（不算很不规则）"],
-            ["ім'я", "<span class=\"uk-word\" data-def=\"名字（复）\">імена</span>", "名字", "中性 -я 类异常"],
-            ["плем'я", "<span class=\"uk-word\" data-def=\"部落（复）\">племена</span>", "部落", "同 ім'я 类型"],
-            ["мати", "<span class=\"uk-word\" data-def=\"妈妈们\">матері</span>", "母亲", "整体换词"],
-            ["брат", "<span class=\"uk-word\" data-def=\"兄弟们\">брати</span>", "兄弟（复）", "常规阳性 -и，但读音重音变化"]
-          ]
-        },
-        { "type": "note", "html": "<strong>幼仔名词的复数</strong>（кошеня / цуценя / теля 等 -еня/-я 结尾）走特殊路径，加 -т-：<span class=\"uk-word\" data-def=\"小猫们\">кошенята</span>、<span class=\"uk-word\" data-def=\"小狗们\">цуценята</span>、<span class=\"uk-word\" data-def=\"小牛们\">телята</span>。本周不强练，知道有这回事即可。" }
+        }
       ]
     },
-
+    {
+      "type": "grammar",
+      "heading": "Тут є… 这里有……",
+      "blocks": [
+        {
+          "type": "grammar-box",
+          "html": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є + 主格：<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"银行\">банк</span>. 这里有家银行。<br>有好几样就排下去，最后一样前面加 <code>і</code> 或 <code>й</code>：<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"银行\">банк</span>, <span class=\"uk-word\" data-def=\"邮局\">пошта</span> й <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"咖啡馆\">кафе</span>."
+        },
+        {
+          "type": "p",
+          "html": "<code>є</code> 不跟着数量变，后面一个、三个都是它：<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"博物馆\">музей</span>. <span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"三\">три</span> <span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span>."
+        },
+        {
+          "type": "p",
+          "html": "有没有 <code>є</code>，侧重不一样。<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"银行\">банк</span> 是告诉别人「这里有家银行」；<span class=\"uk-word\" data-def=\"这里\">Тут</span> <span class=\"uk-word\" data-def=\"银行\">банк</span> 是指着说「银行在这儿」。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "数",
+            "配谁",
+            "例子"
+          ],
+          "rows": [
+            [
+              "<span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span>",
+              "阳性、中性",
+              "<span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"火车站（复数）\">вокзали</span>, <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"湖（复数）\">озера</span>"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>",
+              "阴性",
+              "<span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"学校（复数）\">школи</span>, <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> <span class=\"uk-word\" data-def=\"（公交）站（复数）\">зупинки</span>"
+            ],
+            [
+              "<span class=\"uk-word\" data-def=\"三\">три</span>, <span class=\"uk-word\" data-def=\"四\">чотири</span>",
+              "三种性都行",
+              "<span class=\"uk-word\" data-def=\"三\">три</span> <span class=\"uk-word\" data-def=\"酒店（复数）\">готелі</span>, <span class=\"uk-word\" data-def=\"四\">чотири</span> <span class=\"uk-word\" data-def=\"街道（复数）\">вулиці</span>"
+            ]
+          ]
+        },
+        {
+          "type": "error-warn",
+          "html": "中文「两家银行」里的「银行」不变，所以容易写成 <s>два банк</s>。乌语的 2、3、4 后面名词要用复数：<span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> <span class=\"uk-word\" data-def=\"银行（复数）\">банки</span>。五个及以上是另一种形式，第 7 周再学。"
+        }
+      ]
+    },
     {
       "type": "examples",
-      "heading": "2. 例句",
+      "heading": "例句：三段场景",
+      "intro": "第一段介绍城市，第二段在海边，第三段问路。",
       "groups": [
         {
-          "heading": "三性复数对比",
+          "heading": "我们的城市",
           "items": [
-            { "text": "Це столи.", "translation": "这是几张桌子。（阳 -и）" },
-            { "text": "Це парки.", "translation": "这是公园（复）。（阳后舌音 -и）" },
-            { "text": "Це вчителі.", "translation": "这是老师们。（阳 ь → -і）" },
-            { "text": "Це книги.", "translation": "这是书（复）。（阴 -а → -и）" },
-            { "text": "Це кухні.", "translation": "这是厨房（复）。（阴 -я → -і）" },
-            { "text": "Це ночі.", "translation": "这是夜晚（复）。（阴 ь → -і）" },
-            { "text": "Це вікна.", "translation": "这是窗户（复）。（中 -о → -а）" },
-            { "text": "Це серця.", "translation": "这是心脏（复）。（中 -е → -я）" }
+            {
+              "text": "Наше місто — Київ.",
+              "translation": "我们的城市是基辅。"
+            },
+            {
+              "text": "Тут є вокзал, аеропорт і метро.",
+              "translation": "这里有火车站、机场和地铁。"
+            },
+            {
+              "text": "Ось площа, а там банк і два готелі.",
+              "translation": "这是广场，那边是银行和两家酒店。"
+            },
+            {
+              "text": "Там також є університет, бібліотека й три школи.",
+              "translation": "那边还有大学、图书馆和三所学校。"
+            },
+            {
+              "text": "А ось наш стадіон і чотири парки.",
+              "translation": "这边是我们的体育场和四座公园。"
+            }
           ]
         },
         {
-          "heading": "飘忽元音 + 不规则复数",
+          "heading": "海边的傍晚",
           "items": [
-            { "text": "Хлопці там.", "translation": "男孩们在那里。（飘忽 е 消失）" },
-            { "text": "Учні тут.", "translation": "学生们在这里。（飘忽 е 消失）" },
-            { "text": "Зайці там.", "translation": "兔子们在那里。（飘忽 е，є→й）" },
-            { "text": "Діти тут.", "translation": "孩子们在这里。（不规则）" },
-            { "text": "Люди — друзі.", "translation": "人们是朋友。（两个不规则复数同时出现）" },
-            { "text": "Очі — це вікно душі.", "translation": "眼睛是心灵的窗户。（очі 不规则；душі 暂不强求）" },
-            { "text": "Імена — там.", "translation": "名字（们）在那里。（ім'я → імена 不规则）" }
+            {
+              "text": "А це Одеса.",
+              "translation": "这里是敖德萨。"
+            },
+            {
+              "text": "Тут море, а там кораблі.",
+              "translation": "这边是海，那边是船。"
+            },
+            {
+              "text": "Ці будинки — готелі, ресторани й кафе.",
+              "translation": "这些楼是酒店、餐厅和咖啡馆。"
+            },
+            {
+              "text": "Туристи тут, а автобуси там.",
+              "translation": "游客在这边，大巴在那边。"
+            },
+            {
+              "text": "Вечір. Люди, музика, вогні.",
+              "translation": "傍晚。人群、音乐、灯火。"
+            }
+          ]
+        },
+        {
+          "heading": "问路",
+          "items": [
+            {
+              "text": "— Де тут метро? — Там є дві станції.",
+              "translation": "——这儿的地铁在哪儿？——那边有两个站。"
+            },
+            {
+              "text": "— А трамваї тут є? — Так, ось зупинка.",
+              "translation": "——这儿有有轨电车吗？——有，车站就在这儿。"
+            },
+            {
+              "text": "— Це банк? — Ні, це пошта. Банки там, де площа.",
+              "translation": "——这是银行吗？——不，这是邮局。银行都在广场那边。"
+            },
+            {
+              "text": "— А ці будинки? — Це офіси.",
+              "translation": "——那这些楼呢？——是写字楼。"
+            },
+            {
+              "text": "— А музеї тут є? — Так, два музеї. Ось адреси.",
+              "translation": "——这儿有博物馆吗？——有，两座。地址在这儿。"
+            }
           ]
         }
       ]
     },
-
     {
       "type": "exercises",
-      "heading": "3. 练习题",
+      "heading": "练习",
       "groups": [
         {
           "style": "quiz",
-          "title": "练习 A：三性复数选择（10题）",
-          "instruction": "选出每个名词的正确复数形式。",
+          "title": "A 认一认：看懂路牌",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"桌子\">стіл</span> 的复数是？",
-              "options": ["столи", "столі", "стола"],
-              "answer": "столи",
-              "explanation": "阳性辅音结尾 → -и。",
-              "hints": ["阳性常规规则"]
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> є <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> ____.",
+              "options": [
+                "літак",
+                "літакі",
+                "літаки"
+              ],
+              "answer": "літаки",
+              "explanation": "2 后面用复数。<span class=\"uk-word\" data-def=\"飞机\">літак</span> 以硬辅音 <code>-к</code> 结尾，加 <code>-и</code>：<span class=\"uk-word\" data-def=\"飞机（复数）\">літаки</span>。<code>к</code> 后面不写 <code>-і</code>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"老师（阳）\">вчитель</span> 的复数是？",
-              "options": ["вчители", "вчителі", "вчителя"],
-              "answer": "вчителі",
-              "explanation": "阳性 ь / -й 结尾 → -і。"
+              "prompt": "哪一组说「两个」时都用 <strong><span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span></strong>？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"银行\">банк</span>, <span class=\"uk-word\" data-def=\"公园\">парк</span>, <span class=\"uk-word\" data-def=\"办公室\">офіс</span>",
+                "<span class=\"uk-word\" data-def=\"邮局\">пошта</span>, <span class=\"uk-word\" data-def=\"街道\">вулиця</span>, <span class=\"uk-word\" data-def=\"广场\">площа</span>",
+                "<span class=\"uk-word\" data-def=\"城市\">місто</span>, <span class=\"uk-word\" data-def=\"村庄\">село</span>, <span class=\"uk-word\" data-def=\"湖\">озеро</span>",
+                "<span class=\"uk-word\" data-def=\"火车站\">вокзал</span>, <span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span>, <span class=\"uk-word\" data-def=\"酒店\">готель</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"邮局\">пошта</span>, <span class=\"uk-word\" data-def=\"街道\">вулиця</span>, <span class=\"uk-word\" data-def=\"广场\">площа</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> 只配阴性。最后一组里只有 <span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span> 是阴性，<span class=\"uk-word\" data-def=\"火车站\">вокзал</span> 和 <span class=\"uk-word\" data-def=\"酒店\">готель</span> 要用 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"公园\">парк</span> 的复数是？",
-              "options": ["парки", "паркі", "парка"],
-              "answer": "парки",
-              "explanation": "阳性后舌音 -к 结尾 → -и（拼写规则要求 к 后只能跟 -и 不能跟 -і）。",
-              "hints": ["к/г/х 后舌音的拼写规则"]
+              "prompt": "<span class=\"uk-word\" data-def=\"船\">корабель</span> 的复数是……",
+              "options": [
+                "кораблі",
+                "корабелі",
+                "корабли"
+              ],
+              "answer": "кораблі",
+              "explanation": "词尾前的 <code>е</code> 掉了，<code>-ь</code> 换成 <code>-і</code>：<span class=\"uk-word\" data-def=\"船（复数）\">кораблі</span>。重音移到最后：<code>корабе́ль → кораблі́</code>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"书\">книга</span> 的复数是？",
-              "options": ["книгі", "книги", "книгу"],
-              "answer": "книги",
-              "explanation": "阴性 -а 结尾 + 后舌音 г → -и（书面规则）。"
+              "prompt": "哪个词的复数以 <code>-ї</code> 结尾？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"酒店\">готель</span>",
+                "<span class=\"uk-word\" data-def=\"火车站\">вокзал</span>",
+                "<span class=\"uk-word\" data-def=\"广场\">площа</span>",
+                "<span class=\"uk-word\" data-def=\"有轨电车\">трамвай</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"有轨电车\">трамвай</span>",
+              "explanation": "<code>-й</code> 结尾的词变 <code>-ї</code>：<span class=\"uk-word\" data-def=\"有轨电车（复数）\">трамваї</span>，和 <span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span> 一样。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"厨房\">кухня</span> 的复数是？",
-              "options": ["кухни", "кухні", "кухня"],
-              "answer": "кухні",
-              "explanation": "阴性 -я 结尾 → -і。"
+              "prompt": "哪个词单数、复数写法一样？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"城市\">місто</span>",
+                "<span class=\"uk-word\" data-def=\"地铁\">метро</span>",
+                "<span class=\"uk-word\" data-def=\"海\">море</span>",
+                "<span class=\"uk-word\" data-def=\"地方；座位\">місце</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"地铁\">метро</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"地铁\">метро</span> 是外来词，不变形。另外三个是普通中性词：<span class=\"uk-word\" data-def=\"城市（复数）\">міста</span>, <span class=\"uk-word\" data-def=\"海（复数）\">моря</span>, <span class=\"uk-word\" data-def=\"地方；座位（复数）\">місця</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 的复数是？",
-              "options": ["ночи", "ночі", "ніча"],
-              "answer": "ночі",
-              "explanation": "阴性 ь / 软辅音结尾 → -і。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є ____ <span class=\"uk-word\" data-def=\"博物馆（复数）\">музеї</span>. 哪个数词<strong>放不进去</strong>？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"三\">три</span>",
+                "<span class=\"uk-word\" data-def=\"四\">чотири</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">дві</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">два</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"二；两\">дві</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"博物馆\">музей</span> 是阳性，不能配 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>。<span class=\"uk-word\" data-def=\"三\">три</span> 和 <span class=\"uk-word\" data-def=\"四\">чотири</span> 不分性。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"窗户\">вікно</span> 的复数是？",
-              "options": ["вікна", "вікни", "вікнє"],
-              "answer": "вікна",
-              "explanation": "中性 -о → -а。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"心脏\">серце</span> 的复数是？",
-              "options": ["серца", "серцє", "серця"],
-              "answer": "серця",
-              "explanation": "中性 -е → -я。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"出租车\">таксі</span> 的复数是？",
-              "options": ["таксі", "таксіи", "таксіа"],
-              "answer": "таксі",
-              "explanation": "外来不变词 — 单复数同形不变。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"地铁\">метро</span> 的复数是？",
-              "options": ["метро", "метра", "метри"],
-              "answer": "метро",
-              "explanation": "外来不变词 — 不变。",
-              "hints": ["外来词不参与变格 / 变数"]
-            }
-          ]
-        },
-        {
-          "style": "quiz",
-          "title": "练习 B：飘忽元音 / ь 结尾词的复数（6题）",
-          "instruction": "这些词在变复数时词尾前的元音会改变或消失，请选出正确答案。",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"男孩\">хлопець</span> 的复数是？",
-              "options": ["хлопеці", "хлопці", "хлопця"],
-              "answer": "хлопці",
-              "explanation": "-ець 结尾 → 复数 е 消失 + 加 -і → хлопці。",
-              "hints": ["飘忽元音 е 消失"]
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"学生（阳）\">учень</span> 的复数是？",
-              "options": ["учени", "учні", "ученя"],
-              "answer": "учні",
-              "explanation": "-ень 结尾 → 复数 е 消失 + -і → учні。",
-              "hints": ["飘忽元音 е 消失，剩 уч + ні"]
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"傍晚\">вечір</span> 的复数是？",
-              "options": ["вечіри", "вечори", "вечеря"],
-              "answer": "вечори",
-              "explanation": "вечір → вечори。-ір 中的 і 是飘忽元音，复数变成 о。同类：вітер → вітри。",
-              "hints": ["і → о 的飘忽元音变化"]
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"风\">вітер</span> 的复数是？",
-              "options": ["вітери", "вітри", "ветер"],
-              "answer": "вітри",
-              "explanation": "вітер → вітри。е 是飘忽元音，复数消失。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"喜悦\">радість</span> 的复数是？",
-              "options": ["радості", "радости", "радоста"],
-              "answer": "радості",
-              "explanation": "-ість 阴性 → 复数 -ості。规律稳定。"
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"日子\">день</span> 的复数是？",
-              "options": ["дні", "дені", "дня"],
-              "answer": "дні",
-              "explanation": "день → дні。е 是飘忽元音，消失后剩 дн + -і。",
-              "hints": ["这是高频不规则之一，要记住"]
+              "prompt": "<span class=\"uk-word\" data-def=\"晚上\">Вечір</span>. <span class=\"uk-word\" data-def=\"那里\">Там</span> <span class=\"uk-word\" data-def=\"灯火；火（复数）\">вогні</span>. — <span class=\"uk-word\" data-def=\"灯火；火（复数）\">вогні</span> 的单数是……",
+              "options": [
+                "вогонь",
+                "вогень",
+                "вогн"
+              ],
+              "answer": "вогонь",
+              "explanation": "单数 <span class=\"uk-word\" data-def=\"火\">вогонь</span> 里的 <code>о</code>，变复数时掉了。<span class=\"uk-word\" data-def=\"账单；账户\">рахунок</span> → <span class=\"uk-word\" data-def=\"账单；账户（复数）\">рахунки</span> 也是掉 <code>о</code>。"
             }
           ]
         },
         {
           "style": "fill-blank",
-          "title": "练习 C：写出复数（8题）",
-          "instruction": "写出下面单词的复数形式（主格）。注意大小写。",
+          "title": "B 变一变：城里有什么",
+          "instruction": "写出名词的复数。最后三题连前面的数词或「我们的」一起写。",
           "questions": [
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"猫\">кіт</span> → ____",
-              "answer": "коти",
-              "accept": ["коти", "Коти"],
-              "explanation": "阳性辅音 -т → -и → коти。i → о 是因为 i 是开口音节闭合时产生的，复数恢复为 о。",
-              "hints": ["这是规则之一：单数开音节 і 复数变 о"]
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> ____. (<span class=\"uk-word\" data-def=\"火车站\">вокзал</span>, 火车站)",
+              "answer": "вокзали",
+              "explanation": "硬辅音结尾加 <code>-и</code>：<span class=\"uk-word\" data-def=\"火车站（复数）\">вокзали</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"家\">дім</span> → ____",
-              "answer": "доми",
-              "accept": ["доми", "будинки", "Доми"],
-              "explanation": "дім → доми（与 кіт→коти 同类）。日常常用 будинки（建筑物）替代 → 也接受。",
-              "hints": ["і → о 的变化"]
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> є <span class=\"uk-word\" data-def=\"三\">три</span> ____. (<span class=\"uk-word\" data-def=\"广场\">площа</span>, 广场)",
+              "answer": "площі",
+              "explanation": "<code>-а</code> 本来变 <code>-и</code>，前面是 <code>щ</code> 就写 <code>-і</code>：<span class=\"uk-word\" data-def=\"广场（复数）\">площі</span>。",
+              "hints": [
+                "看词尾前面的那个辅音"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"水果（注：花朵）\">квітка</span> → ____",
-              "answer": "квітки",
-              "accept": ["квітки", "Квітки"],
-              "explanation": "阴性 -а 结尾，前面是 к → -и（后舌音规则）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> ____. (<span class=\"uk-word\" data-def=\"医院\">лікарня</span>, 医院)",
+              "answer": "лікарні",
+              "explanation": "阴性 <code>-я</code> 变 <code>-і</code>：<span class=\"uk-word\" data-def=\"医院（复数）\">лікарні</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"狗（雄）\">пес</span> → ____",
-              "answer": "пси",
-              "accept": ["пси", "Пси"],
-              "explanation": "пес → пси。е 是飘忽元音，消失。",
-              "hints": ["飘忽元音 е 消失"]
+              "prompt": "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span> ____. (<span class=\"uk-word\" data-def=\"售货员\">продавець</span>, 售货员)",
+              "answer": "продавці",
+              "explanation": "<code>-ець</code> 里的 <code>е</code> 掉了：<span class=\"uk-word\" data-def=\"售货员（复数）\">продавці</span>。",
+              "hints": [
+                "有个元音会掉",
+                "和 хлопець 变法一样"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"窗户\">вікно</span> → ____",
-              "answer": "вікна",
-              "accept": ["вікна", "Вікна"],
-              "explanation": "中性 -о → -а。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"四\">чотири</span> ____. (<span class=\"uk-word\" data-def=\"地方；座位\">місце</span>, 座位)",
+              "answer": "місця",
+              "explanation": "中性 <code>-е</code> 变 <code>-я</code>：<span class=\"uk-word\" data-def=\"地方；座位（复数）\">місця</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"作业\">завдання</span> → ____",
-              "answer": "завдання",
-              "accept": ["завдання", "Завдання"],
-              "explanation": "中性 -ння 结尾 — 复数和单数拼写一致（重音可能略变）。",
-              "hints": ["-ння / -ття 的特殊行为"]
+              "prompt": "<span class=\"uk-word\" data-def=\"这些\">Ці</span> ____ — <span class=\"uk-word\" data-def=\"办公室（复数）\">офіси</span>. (<span class=\"uk-word\" data-def=\"楼房\">будинок</span>, 楼房)",
+              "answer": "будинки",
+              "explanation": "<code>-нок</code> 里的 <code>о</code> 掉了：<span class=\"uk-word\" data-def=\"楼房（复数）\">будинки</span>。",
+              "hints": [
+                "有个元音会掉"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"孩子\">дитина</span> → ____",
-              "answer": "діти",
-              "accept": ["діти", "Діти"],
-              "explanation": "不规则！дитина → діти。整体换词。"
+              "prompt": "<span class=\"uk-word\" data-def=\"公交车（复数）\">Автобуси</span> <span class=\"uk-word\" data-def=\"这里\">тут</span>, а <span class=\"uk-word\" data-def=\"在哪儿\">де</span> ____? (<span class=\"uk-word\" data-def=\"司机\">водій</span>, 司机，复数)",
+              "answer": "водії",
+              "explanation": "<code>-й</code> 变 <code>-ї</code>：<span class=\"uk-word\" data-def=\"司机（复数）\">водії</span>。"
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"朋友\">друг</span> → ____",
-              "answer": "друзі",
-              "accept": ["друзі", "Друзі"],
-              "explanation": "不规则！друг → друзі。词尾 г 软化为 з + -і。"
-            }
-          ]
-        },
-        {
-          "style": "fill-blank",
-          "title": "练习 D：复数 → 单数还原（5题）",
-          "instruction": "下面给的是复数形式，请写出对应的单数（主格）。",
-          "questions": [
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"老师们\">вчителі</span> → ____",
-              "answer": "вчитель",
-              "accept": ["вчитель", "Вчитель"],
-              "explanation": "阳性 ь 结尾 → 复数 -і → 单数加回 ь → вчитель。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є ____. (2 + <span class=\"uk-word\" data-def=\"河\">річка</span>, 两条河)",
+              "answer": "дві річки",
+              "explanation": "<span class=\"uk-word\" data-def=\"河\">річка</span> 是阴性，2 用 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>，名词变复数 <span class=\"uk-word\" data-def=\"河（复数）\">річки</span>。",
+              "hints": [
+                "先想这个词是什么性，再选「两」"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"人们\">люди</span> → ____",
-              "answer": "людина",
-              "accept": ["людина", "Людина"],
-              "explanation": "不规则！люди 的单数是 людина（整体换词）。"
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> є ____. (2 + <span class=\"uk-word\" data-def=\"湖\">озеро</span>, 两个湖)",
+              "answer": "два озера",
+              "explanation": "<span class=\"uk-word\" data-def=\"湖\">озеро</span> 是中性，2 用 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span>，和阳性一样。复数 <code>-о</code> 变 <code>-а</code>：<span class=\"uk-word\" data-def=\"湖（复数）\">озера</span>。",
+              "hints": [
+                "中性词的「两」和阳性一样"
+              ]
             },
             {
-              "prompt": "<span class=\"uk-word\" data-def=\"眼睛（复）\">очі</span> → ____",
-              "answer": "око",
-              "accept": ["око", "Око"],
-              "explanation": "不规则！очі 的单数是 око。",
-              "hints": ["这是中性不规则之一"]
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"售货员们\">продавці</span> → ____",
-              "answer": "продавець",
-              "accept": ["продавець", "Продавець"],
-              "explanation": "复数 -ці → 单数加回飘忽元音 е → продавець。",
-              "hints": ["看 d1 词汇预载第三组"]
-            },
-            {
-              "prompt": "<span class=\"uk-word\" data-def=\"日子\">дні</span> → ____",
-              "answer": "день",
-              "accept": ["день", "День"],
-              "explanation": "复数 дні → 单数加回飘忽元音 е → день。"
+              "prompt": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____. (<span class=\"uk-word\" data-def=\"我们的（配阳性名词）\">наш</span> + <span class=\"uk-word\" data-def=\"大学\">університет</span>, 我们的大学，复数)",
+              "answer": "наші університети",
+              "explanation": "复数前面用 <span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span>，<span class=\"uk-word\" data-def=\"大学\">університет</span> 加 <code>-и</code>：<span class=\"uk-word\" data-def=\"我们的（配复数名词）\">наші</span> <span class=\"uk-word\" data-def=\"大学（复数）\">університети</span>。"
             }
           ]
         },
         {
           "style": "quiz",
-          "title": "练习 E：判断复数形式正误（5题）",
-          "instruction": "看下面的复数形式，判断它是「正确」还是「错误」。如果错误请记住正确写法。",
+          "title": "C 辨一辨",
           "questions": [
             {
-              "prompt": "вікни（来自 вікно）",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "中性 -о 复数应该是 -а → 正确写法是 вікна。"
+              "prompt": "「这里有两个邮局。」",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"二；两\">два</span> <span class=\"uk-word\" data-def=\"邮局\">пошти</span>.",
+                "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"二；两\">дві</span> <span class=\"uk-word\" data-def=\"邮局\">пошта</span>.",
+                "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"二；两\">дві</span> <span class=\"uk-word\" data-def=\"邮局\">пошти</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"二；两\">дві</span> <span class=\"uk-word\" data-def=\"邮局\">пошти</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"邮局\">пошта</span> 是阴性，用 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>；2 后面用复数 <span class=\"uk-word\" data-def=\"邮局（复数）\">пошти</span>。两处都要对。"
             },
             {
-              "prompt": "вчителі（来自 вчитель）",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "阳性 ь 结尾 → -і，写法正确。"
+              "prompt": "四个复数，哪个写<strong>对</strong>了？",
+              "options": [
+                "Це лікари.",
+                "Це інженери.",
+                "Це готели.",
+                "Це перекладачи."
+              ],
+              "answer": "Це інженери.",
+              "explanation": "<span class=\"uk-word\" data-def=\"工程师\">інженер</span> → <span class=\"uk-word\" data-def=\"工程师（复数）\">інженери</span>，和 <span class=\"uk-word\" data-def=\"剧院\">театр</span>、<span class=\"uk-word\" data-def=\"电脑\">комп'ютер</span> 一样按硬辅音加 <code>-и</code>。另外三个都该用 <code>-і</code>：<span class=\"uk-word\" data-def=\"医生（复数）\">лікарі</span>、<span class=\"uk-word\" data-def=\"酒店（复数）\">готелі</span>、<span class=\"uk-word\" data-def=\"翻译（复数）\">перекладачі</span>。",
+              "hints": [
+                "两个以 -р 结尾的职业，复数词尾不一样"
+              ]
             },
             {
-              "prompt": "учні（来自 учень）",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "飘忽元音 е 消失 + -і → учні，写法正确。"
+              "prompt": "<span class=\"uk-word\" data-def=\"那里\">Там</span> є ____ <span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span> і ____ <span class=\"uk-word\" data-def=\"药店（复数）\">аптеки</span>.（两处都是「两」）",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"二；两\">два</span> … <span class=\"uk-word\" data-def=\"二；两\">дві</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">дві</span> … <span class=\"uk-word\" data-def=\"二；两\">дві</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">два</span> … <span class=\"uk-word\" data-def=\"二；两\">два</span>",
+                "<span class=\"uk-word\" data-def=\"二；两\">дві</span> … <span class=\"uk-word\" data-def=\"二；两\">два</span>"
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"二；两\">два</span> … <span class=\"uk-word\" data-def=\"二；两\">дві</span>",
+              "explanation": "<span class=\"uk-word\" data-def=\"电影；电影院\">кіно</span>（电影院）是中性外来词，用 <span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span>，自己不变形；<span class=\"uk-word\" data-def=\"药店\">аптека</span> 是阴性，用 <span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span>。"
             },
             {
-              "prompt": "стіли（来自 стіл）",
-              "options": ["正确", "错误"],
-              "answer": "错误",
-              "explanation": "стіл → столи。i → о 是开闭音节交替的标准变化。",
-              "hints": ["注意 і / о 的交替"]
+              "prompt": "哪一句说的<strong>只有一个</strong>？",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"田野\">поля</span>.",
+                "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"海\">моря</span>.",
+                "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"湖\">озера</span>.",
+                "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span>.",
+              "explanation": "<span class=\"uk-word\" data-def=\"（火车/地铁）站\">станція</span> 是阴性单数。<span class=\"uk-word\" data-def=\"田野（复数）\">поля</span>、<span class=\"uk-word\" data-def=\"海（复数）\">моря</span>、<span class=\"uk-word\" data-def=\"湖（复数）\">озера</span> 看着也像阴性单数，其实是 <span class=\"uk-word\" data-def=\"田野\">поле</span>、<span class=\"uk-word\" data-def=\"海\">море</span>、<span class=\"uk-word\" data-def=\"湖\">озеро</span> 的复数。",
+              "hints": [
+                "把每个词还原成单数，看看词典里写的是什么"
+              ]
             },
             {
-              "prompt": "діти（来自 дитина）",
-              "options": ["正确", "错误"],
-              "answer": "正确",
-              "explanation": "дитина → діти 是必须背的不规则之一。"
+              "prompt": "朋友第一次来，你告诉他「我们这儿有地铁」。",
+              "options": [
+                "<span class=\"uk-word\" data-def=\"这是；这个\">Це</span> <span class=\"uk-word\" data-def=\"地铁\">метро</span>.",
+                "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"地铁\">метро</span>.",
+                "<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"地铁\">метро</span>."
+              ],
+              "answer": "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є <span class=\"uk-word\" data-def=\"地铁\">метро</span>.",
+              "explanation": "说「有」用 <span class=\"uk-word\" data-def=\"这里\">Тут</span> є。<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> <span class=\"uk-word\" data-def=\"地铁\">метро</span> 是「这是地铁」，<span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> <span class=\"uk-word\" data-def=\"地铁\">метро</span> 是指着说「喏，地铁在这儿」。"
+            }
+          ],
+          "instruction": "看清楚题目要你找对的还是错的。"
+        },
+        {
+          "style": "translation",
+          "title": "D 说一说",
+          "instruction": "译成乌克兰语。",
+          "questions": [
+            {
+              "source": "这里有火车站和三家酒店。",
+              "reference": "Тут є вокзал і три готелі.",
+              "rubric": [
+                {
+                  "en": "这里有",
+                  "ideal": "тут є",
+                  "accept": [
+                    "є тут"
+                  ],
+                  "wrong": [
+                    "це є"
+                  ],
+                  "note": "「有」用 є，后面不管几个都不变"
+                },
+                {
+                  "en": "火车站",
+                  "ideal": "вокзал",
+                  "note": "主格，不变"
+                },
+                {
+                  "en": "三家酒店",
+                  "ideal": "три готелі",
+                  "wrong": [
+                    "три готель",
+                    "три готели"
+                  ],
+                  "note": "готель 是 -ь 结尾，复数 -і"
+                }
+              ]
+            },
+            {
+              "source": "那边有两座博物馆，这边有两家药店。",
+              "reference": "Там є два музеї, а тут є дві аптеки.",
+              "rubric": [
+                {
+                  "en": "两座博物馆",
+                  "ideal": "два музеї",
+                  "wrong": [
+                    "дві музеї",
+                    "два музей"
+                  ],
+                  "note": "музей 是阳性，用 два；-й 变 -ї"
+                },
+                {
+                  "en": "两家药店",
+                  "ideal": "дві аптеки",
+                  "wrong": [
+                    "два аптеки",
+                    "дві аптека"
+                  ],
+                  "note": "аптека 是阴性，用 дві"
+                },
+                {
+                  "en": "那边……这边……",
+                  "ideal": "там є",
+                  "accept": [
+                    "там"
+                  ],
+                  "note": "两边对着说，中间用 а"
+                }
+              ]
+            },
+            {
+              "source": "这里有有轨电车吗？——有，车站在这儿。（用手指着）",
+              "reference": "Тут є трамваї? — Так, ось зупинка.",
+              "rubric": [
+                {
+                  "en": "这里有……吗",
+                  "ideal": "тут є трамваї/тут є трамвай",
+                  "accept": [
+                    "є тут трамваї",
+                    "трамваї тут є",
+                    "є тут трамвай",
+                    "трамвай тут є"
+                  ],
+                  "note": "语序不变，用问号和语调提问"
+                },
+                {
+                  "en": "有",
+                  "ideal": "так",
+                  "wrong": [
+                    "ні"
+                  ],
+                  "note": "肯定回答用 Так"
+                },
+                {
+                  "en": "车站在这儿",
+                  "ideal": "ось зупинка",
+                  "accept": [
+                    "зупинка тут",
+                    "тут зупинка",
+                    "ось станція"
+                  ],
+                  "note": "电车、公交的车站是 зупинка"
+                }
+              ]
+            },
+            {
+              "source": "飞机在这儿，船在那儿。（飞机和船都不止一个）",
+              "reference": "Літаки тут, а кораблі там.",
+              "rubric": [
+                {
+                  "en": "飞机（复数）",
+                  "ideal": "літаки",
+                  "wrong": [
+                    "літакі"
+                  ],
+                  "note": "硬辅音 -к 后面加 -и"
+                },
+                {
+                  "en": "船（复数）",
+                  "ideal": "кораблі",
+                  "wrong": [
+                    "корабелі",
+                    "корабли"
+                  ],
+                  "note": "е 掉了，-ь 换成 -і"
+                },
+                {
+                  "en": "这儿……那儿……",
+                  "ideal": "там",
+                  "note": "тут 和 там 对着说"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "style": "fill-blank",
+          "title": "E 回炉：性和宾格",
+          "questions": [
+            {
+              "prompt": "— <span class=\"uk-word\" data-def=\"在哪儿\">Де</span> <span class=\"uk-word\" data-def=\"邮局\">пошта</span>? — <span class=\"uk-word\" data-def=\"这就是；喏，在这儿\">Ось</span> ____. (它)",
+              "answer": "вона",
+              "explanation": "<span class=\"uk-word\" data-def=\"邮局\">пошта</span> 是阴性，用 <span class=\"uk-word\" data-def=\"她；它（指阴性名词）\">вона</span> 指。"
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"这是；这个（配中性名词）\">Це</span> ____ <span class=\"uk-word\" data-def=\"夜晚\">ніч</span>. (我们的)",
+              "answer": "наша",
+              "explanation": "<span class=\"uk-word\" data-def=\"夜晚\">ніч</span> 是辅音结尾的阴性词，用 <span class=\"uk-word\" data-def=\"我们的（配阴性名词）\">наша</span>。",
+              "hints": [
+                "这个词和「东西」是同一类"
+              ]
+            },
+            {
+              "prompt": "<span class=\"uk-word\" data-def=\"（我）看见\">Бачу</span> ____. (зупинка, 公交站，一个)",
+              "answer": "зупинку",
+              "explanation": "阴性做宾语，<code>-а</code> 变 <code>-у</code>：<span class=\"uk-word\" data-def=\"（公交）站（宾格）\">зупинку</span>。"
             }
           ]
         }
       ]
     },
-
     {
       "type": "summary",
-      "heading": "4. 今日小结",
-      "html": "<p><strong>今天的核心收获：</strong></p><ol><li><strong>三性复数主流</strong>：阳辅 → -и（后舌音也是 -и）；阳 ь → -і；阴 -а → -и；阴 -я / ь → -і；中 -о → -а；中 -е → -я。</li><li><strong>飘忽元音规律</strong>：-ець / -ень / -ір 等结尾的阳性词，变复数时词尾前的 е / і 会消失或变 о（хлопець → хлопці、вечір → вечори、вітер → вітри）。</li><li><strong>必背的不规则</strong>：людина→люди、дитина→діти、друг→друзі、око→очі、вухо→вуха、ім'я→імена、мати→матері。</li><li><strong>外来不变词</strong>：метро / кафе / таксі / піаніно 这类词永远不变，单复数同形。</li></ol><p><strong>下节预告：</strong>明天我们做<strong>主格综合</strong> —— 在巩固性别 + 复数的同时，把所有学过的「主格句型」（Це + 名词、名词 + тут/там、主语 — 名词）混合起来练，并且引入<strong>复数主语</strong>的句子（Це <span class=\"uk-word\" data-def=\"老师们\">вчителі</span>. 等）。</p>"
+      "heading": "小结",
+      "points": [
+        "<span class=\"uk-word\" data-def=\"这里\">Тут</span> є 后面用主格；є 不变形，后面跟一个、跟几个都是它。",
+        "2、3、4 后面名词用复数；<span class=\"uk-word\" data-def=\"二；两（配阳性、中性名词）\">два</span> 配阳性和中性，<span class=\"uk-word\" data-def=\"二；两（配阴性名词）\">дві</span> 配阴性。",
+        "变复数时先看词尾，再想想词干动不动：<span class=\"uk-word\" data-def=\"船\">корабель</span> → <span class=\"uk-word\" data-def=\"船（复数）\">кораблі</span>，<span class=\"uk-word\" data-def=\"楼房\">будинок</span> → <span class=\"uk-word\" data-def=\"楼房（复数）\">будинки</span>。",
+        "看到 <code>-а / -я</code> 结尾先别急着当阴性：<span class=\"uk-word\" data-def=\"湖（复数）\">озера</span>、<span class=\"uk-word\" data-def=\"海（复数）\">моря</span>、<span class=\"uk-word\" data-def=\"城市（复数）\">міста</span> 是中性复数。"
+      ],
+      "next": "第 4 周第 4 天，人和职业：介绍家人是谁、做什么工作，用 <span class=\"uk-word\" data-def=\"……吗（放在句首，构成是非问句）\">чи</span> 问「是不是」。"
     }
   ]
 }
