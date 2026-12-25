@@ -28,12 +28,8 @@ export function orderDueByUrgency<T extends { word: string; next_review: string 
 }
 
 export function selectDueWordIds(rows: DueRow[], limit?: number): number[] {
-  // 1. 按紧急度排序：next_review 升序（最逾期优先），同日按字母
-  const byUrgency = [...rows].sort((a, b) => {
-    if (a.next_review < b.next_review) return -1
-    if (a.next_review > b.next_review) return 1
-    return byWord(a, b)
-  })
+  // 1. 按紧急度排序（复用 orderDueByUrgency，新数组）：next_review 升序，同日按字母
+  const byUrgency = orderDueByUrgency(rows)
 
   // 2. 取最紧急的 limit 个
   const selected = limit != null ? byUrgency.slice(0, limit) : byUrgency

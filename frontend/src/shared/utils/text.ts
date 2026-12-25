@@ -60,3 +60,11 @@ export function highlightKeyword(text: string, keyword: string, markClass = 'kw-
   out += escapeHtml(source.slice(last))
   return out
 }
+
+/**
+ * 填充 `{name}` 占位符。一次扫描完成，所以填进去的内容里即使有 `$&` 或 `{essay}` 字样也原样保留
+ * （String.replace 会把替换串里的 `$&` 当成特殊模式）。未提供的占位符不动
+ */
+export function fillTemplate(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (match, name) => name in values ? String(values[name]) : match)
+}

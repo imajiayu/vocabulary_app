@@ -101,10 +101,10 @@
           <button class="btn btn--secondary" @click="handleCancel">取消</button>
           <button
             class="btn btn--primary"
-            :disabled="!canSubmit || isSubmitting"
+            :disabled="!canSubmit || submitting"
             @click="handleSubmit"
           >
-            {{ isSubmitting ? '创建中...' : '创建' }}
+            {{ submitting ? '创建中...' : '创建' }}
           </button>
         </footer>
       </div>
@@ -116,8 +116,9 @@
 import { ref, computed, onMounted, nextTick } from 'vue'
 import type { WritingFolder, CreatePromptPayload } from '@/shared/types/writing'
 
-defineProps<{
+const props = defineProps<{
   folders: WritingFolder[]
+  submitting: boolean
 }>()
 
 const emit = defineEmits<{
@@ -131,7 +132,6 @@ const folderId = ref<number | null>(null)
 const promptText = ref('')
 const imageFile = ref<File | null>(null)
 const imagePreview = ref<string | null>(null)
-const isSubmitting = ref(false)
 
 // Refs
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
@@ -168,10 +168,8 @@ function removeImage() {
 }
 
 // Actions
-async function handleSubmit() {
-  if (!canSubmit.value || isSubmitting.value) return
-
-  isSubmitting.value = true
+function handleSubmit() {
+  if (!canSubmit.value || props.submitting) return
 
   const payload: CreatePromptPayload = {
     task_type: taskType.value,

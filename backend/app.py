@@ -1,17 +1,17 @@
 # -*- coding: utf-8 -*-
 """
 Flask 应用入口
-- relations 图查询 API + TTS 缓存
+- 关系生成 + TTS 缓存 + 外部 AI 代理
 - 其他功能已迁移到前端直连 Supabase
 """
 import logging
 import os
 from flask import Flask, g, jsonify, request
 from flask_cors import CORS
-from sqlalchemy.exc import SQLAlchemyError
 
-from backend.exceptions import AppError
 from backend.middleware.user_context import init_user_context
+from backend.utils.error_handlers import register_error_handlers
+from backend.utils.response import api_error
 
 # 无需认证的路径
 _PUBLIC_PATHS = {"/api/health"}
@@ -54,7 +54,7 @@ def create_app():
         # 解析 JWT → g.user_id
         init_user_context()
         if not g.user_id:
-            return jsonify({"success": False, "error": "Unauthorized"}), 401
+            return api_error("Unauthorized", 401)
 
     register_error_handlers(app)
 
@@ -67,34 +67,6 @@ def create_app():
         })
 
     return app
-
-
-def register_error_handlers(app):
-    """注册全局错误处理器"""
-
-    @app.errorhandler(AppError)
-    def handle_app_error(error):
-        logger.warning(f"AppError: {error.message} (code={error.code})")
-        return jsonify({"success": False, "error": error.message}), error.code
-
-    @app.errorhandler(SQLAlchemyError)
-    def handle_db_error(error):
-        logger.error(f"Database error: {error}", exc_info=True)
-        return jsonify({"success": False, "error": "数据库操作失败"}), 500
-
-    @app.errorhandler(404)
-    def handle_not_found(error):
-        return jsonify({"success": False, "error": "资源不存在"}), 404
-
-    @app.errorhandler(500)
-    def handle_internal_error(error):
-        logger.error(f"Internal error: {error}", exc_info=True)
-        return jsonify({"success": False, "error": "服务器内部错误"}), 500
-
-    @app.errorhandler(Exception)
-    def handle_unexpected_error(error):
-        logger.exception(f"Unexpected error: {error}")
-        return jsonify({"success": False, "error": "服务器内部错误"}), 500
 
 
 app = create_app()

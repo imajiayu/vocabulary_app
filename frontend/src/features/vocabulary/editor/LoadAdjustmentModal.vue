@@ -202,12 +202,20 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { X as XIcon, TrendingDown as TrendingDownIcon, Minimize2 as ShrinkIcon, RotateCcw as RotateCcwIcon } from 'lucide-vue-next'
 import { useLoadAdjustment } from './composables'
+import { useToast } from '@/shared/composables/useToast'
+import { useOverlayLock } from '@/shared/composables/useOverlayLock'
 
+const toast = useToast()
 const adj = useLoadAdjustment()
 const tableRef = ref<HTMLElement | null>(null)
+
+const emit = defineEmits<{
+  /** 改期已写库，field 为被修改的日期字段 */
+  applied: [field: 'next_review' | 'spell_next_review', changes: { wordId: number; newDate: string }[]]
+}>()
 
 defineExpose({
   open: (source: string) => adj.open(source),
@@ -269,36 +277,18 @@ function handleCondense() {
 }
 
 async function handleApply() {
+  // 应用成功后 changes 会清空，先取出来
+  const field = adj.activeTab.value === 'review' ? 'next_review' : 'spell_next_review'
+  const changes = adj.changes.value
   const ok = await adj.applyChanges()
   if (!ok) {
-    alert('应用失败，请重试')
+    toast.error('应用失败，请重试')
+    return
   }
+  emit('applied', field, changes)
 }
 
-// 锁定背景滚动
-watch(() => adj.isOpen.value, (open) => {
-  if (open) {
-    const scrollY = window.scrollY
-    const hadScrollbar = document.documentElement.scrollHeight > window.innerHeight
-    document.body.style.overflow = 'hidden'
-    document.body.style.position = 'fixed'
-    document.body.style.top = `-${scrollY}px`
-    document.body.style.width = '100%'
-    if (hadScrollbar) {
-      document.documentElement.style.overflowY = 'scroll'
-    }
-    document.body.setAttribute('data-scroll-y', scrollY.toString())
-  } else {
-    const scrollY = parseInt(document.body.getAttribute('data-scroll-y') || '0')
-    document.body.style.overflow = ''
-    document.body.style.position = ''
-    document.body.style.top = ''
-    document.body.style.width = ''
-    document.documentElement.style.overflowY = ''
-    window.scrollTo(0, scrollY)
-    document.body.removeAttribute('data-scroll-y')
-  }
-})
+useOverlayLock(() => adj.isOpen.value)
 </script>
 
 <style scoped>
@@ -317,7 +307,7 @@ watch(() => adj.isOpen.value, (open) => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
+  z-index: var(--z-modal);
   padding: var(--space-6);
   touch-action: none;
   overflow: hidden;

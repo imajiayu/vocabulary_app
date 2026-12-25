@@ -1,102 +1,134 @@
 /**
- * 复习进度管理：debounced index update, beforeunload, cleanup
+ * 会话进度持久化：current_progress 的唯一写入口
+ *
+ * current_progress 每个用户只有一行，所有更新都只按 user_id 定位，因此：
+ * - 写入必须串行，否则先发后到的请求会让索引倒退，或在完成清空后又把进度写回去；
+ * - 会话快照没存成功时，这一行仍属于上一场会话，之后的任何写入都会改坏它。
  */
 import { api } from '@/shared/api'
-import { useAuth, getCurrentUserId } from '@/shared/composables/useAuth'
+import { useAuth } from '@/shared/composables/useAuth'
+import type { SaveProgressPayload } from '@/shared/types'
 import { reviewLogger as log } from '@/shared/utils/logger'
 
-const PROGRESS_DEBOUNCE_MS = 5000  // 进度持久化防抖间隔
+interface ProgressSession {
+  /** 数据库里那一行是否属于本会话（快照已存成功且未清空） */
+  ownsRow: boolean
+  index: number
+  savedIndex: number
+  /** 有改动但尚未落库的单词列表 */
+  unsavedWordIds: number[] | null
+}
 
 export function useReviewProgress() {
   const { session: authSession } = useAuth()
 
-  let pendingIndexValue: number | null = null
-  let indexDebounceTimer: ReturnType<typeof setTimeout> | null = null
+  let current: ProgressSession = { ownsRow: false, index: 0, savedIndex: 0, unsavedWordIds: null }
+  let writes: Promise<unknown> = Promise.resolve()
 
-  const flushProgressIndex = () => {
-    if (pendingIndexValue !== null) {
-      const value = pendingIndexValue
-      pendingIndexValue = null
-      if (indexDebounceTimer) {
-        clearTimeout(indexDebounceTimer)
-        indexDebounceTimer = null
-      }
-      api.progress.updateProgressIndexDirect(value)
-        .catch(err => log.warn('Failed to flush progress index:', err))
-    }
+  const enqueue = (write: () => Promise<void>) => {
+    writes = writes.then(write).catch(err => log.warn('Failed to persist progress:', err))
   }
 
-  const cancelPendingIndex = () => {
-    pendingIndexValue = null
-    if (indexDebounceTimer) {
-      clearTimeout(indexDebounceTimer)
-      indexDebounceTimer = null
-    }
+  const isDirty = (s: ProgressSession) =>
+    s.ownsRow && (s.savedIndex !== s.index || s.unsavedWordIds !== null)
+
+  // 写的是执行那一刻的最新状态：排队期间的多次变化合并成一次；写失败则留待下次一并带上
+  const syncRow = async (s: ProgressSession) => {
+    if (!isDirty(s)) return
+    const { index, unsavedWordIds } = s
+    const saved = unsavedWordIds
+      ? await api.progress.updateProgressSnapshotDirect(unsavedWordIds, index)
+      : await api.progress.updateProgressIndexDirect(index)
+    if (!saved) return
+    s.savedIndex = index
+    if (s.unsavedWordIds === unsavedWordIds) s.unsavedWordIds = null
   }
 
-  const debouncedUpdateProgressIndex = (index: number) => {
-    pendingIndexValue = index
-    if (indexDebounceTimer) clearTimeout(indexDebounceTimer)
-    indexDebounceTimer = setTimeout(flushProgressIndex, PROGRESS_DEBOUNCE_MS)
+  /** 新会话：用新快照覆盖那一行 */
+  const beginSession = (payload: SaveProgressPayload) => {
+    const s: ProgressSession = { ownsRow: false, index: 0, savedIndex: 0, unsavedWordIds: null }
+    current = s
+    enqueue(async () => {
+      s.ownsRow = await api.progress.saveProgressDirect(payload)
+    })
   }
 
-  // beforeunload: keepalive fetch 保证页面关闭时请求送达
-  let beforeUnloadHandler: (() => void) | null = null
+  /** 恢复会话：那一行就是本会话的快照 */
+  const resumeSession = (index: number) => {
+    current = { ownsRow: true, index, savedIndex: index, unsavedWordIds: null }
+  }
 
-  const registerBeforeUnload = () => {
-    if (typeof window === 'undefined') return
+  /** 推进索引，只增不减 */
+  const advanceIndex = (index: number) => {
+    const s = current
+    if (index <= s.index) return
+    s.index = index
+    enqueue(() => syncRow(s))
+  }
 
-    beforeUnloadHandler = () => {
-      try {
-        if (pendingIndexValue === null) return
-        const value = pendingIndexValue
-        pendingIndexValue = null
-        if (indexDebounceTimer) {
-          clearTimeout(indexDebounceTimer)
-          indexDebounceTimer = null
-        }
-        const token = authSession.value?.access_token
-        if (!token) return
-        const url = `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/current_progress?user_id=eq.${getCurrentUserId()}`
-        fetch(url, {
-          method: 'PATCH',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
-            'Authorization': `Bearer ${token}`,
-            'Prefer': 'return=minimal'
-          },
-          body: JSON.stringify({ current_index: value }),
-          keepalive: true
-        }).catch(() => {})
-      } catch {}
-    }
-
-    window.addEventListener('beforeunload', beforeUnloadHandler)
+  /** 单词列表变化。删掉已答过的词会让位置前移，此时必须同时传入新索引 */
+  const updateSnapshot = (wordIds: number[], index?: number) => {
+    const s = current
+    s.unsavedWordIds = wordIds
+    if (index !== undefined) s.index = index
+    enqueue(() => syncRow(s))
   }
 
   const clearSessionProgress = () => {
-    cancelPendingIndex()
-    api.progress.clearProgressDirect()
-      .catch(err => log.warn('Failed to clear session progress:', err))
+    const s = current
+    enqueue(async () => {
+      if (!s.ownsRow) return
+      s.ownsRow = false
+      await api.progress.clearProgressDirect()
+    })
   }
 
-  const cleanup = () => {
-    cancelPendingIndex()
-    if (beforeUnloadHandler && typeof window !== 'undefined') {
-      window.removeEventListener('beforeunload', beforeUnloadHandler)
-      beforeUnloadHandler = null
-    }
+  /** 等待已发起的写入全部结束 */
+  const settled = () => writes
+
+  // 移动端切走后进程可能直接被系统回收，普通请求随之丢失，只有 keepalive 请求能送达
+  const flushKeepalive = () => {
+    const s = current
+    const auth = authSession.value
+    if (!isDirty(s) || !auth) return
+
+    const { index, unsavedWordIds } = s
+    const request = fetch(
+      `${import.meta.env.VITE_SUPABASE_URL}/rest/v1/current_progress?user_id=eq.${auth.user.id}`,
+      {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': import.meta.env.VITE_SUPABASE_ANON_KEY,
+          'Authorization': `Bearer ${auth.access_token}`,
+          'Prefer': 'return=minimal'
+        },
+        body: JSON.stringify({
+          current_index: index,
+          ...(unsavedWordIds && { word_ids_snapshot: JSON.stringify(unsavedWordIds) })
+        }),
+        keepalive: true
+      }
+    ).catch(err => log.warn('Failed to flush progress:', err))
+    writes = Promise.all([writes, request])
   }
 
-  // 自动注册
-  registerBeforeUnload()
+  // 单测默认跑在没有 DOM 的 node 环境
+  if (typeof window !== 'undefined') {
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushKeepalive()
+    })
+    window.addEventListener('pagehide', flushKeepalive)
+  }
 
   return {
-    flushProgressIndex,
-    cancelPendingIndex,
-    debouncedUpdateProgressIndex,
+    beginSession,
+    resumeSession,
+    advanceIndex,
+    updateSnapshot,
     clearSessionProgress,
-    cleanup,
+    settled,
   }
 }
+
+export type ReviewProgress = ReturnType<typeof useReviewProgress>

@@ -11,8 +11,8 @@
  *   - STT： AI_STT_DEFAULT
  *   - TTS： AI_TTS_DEFAULT
  *
- * 模块级缓存避免每次 AI 调用都打 Supabase。Settings 页面保存后须调用
- * invalidateAiModelPrefs() 让下次调用重新拉取。
+ * 单一缓存口径：直接派生自 useSettings 的全局设置缓存（已去重/缓存），
+ * 不再维护独立缓存。Settings 保存经 useSettings.updateSettings 已 patch 该缓存，自动生效。
  */
 
 import {
@@ -21,7 +21,7 @@ import {
   AI_TTS_DEFAULT,
   type AiCaller,
 } from '@/shared/constants/ai-callers'
-import { SettingsSupabaseApi } from '@/shared/api/settings-supabase'
+import { useSettings } from '@/shared/composables/useSettings'
 
 interface AiPrefs {
   text: Record<string, string>
@@ -29,12 +29,10 @@ interface AiPrefs {
   tts: string
 }
 
-let cache: AiPrefs | null = null
-let pending: Promise<AiPrefs> | null = null
-
-async function loadFromSupabase(): Promise<AiPrefs> {
+/** 从 useSettings 全局缓存派生 AI 模型偏好（loadSettings 已带去重+缓存，重复调用零网络） */
+async function loadPrefs(): Promise<AiPrefs> {
   try {
-    const settings = await SettingsSupabaseApi.getSettings()
+    const settings = await useSettings().loadSettings()
     return {
       text: (settings.aiModels && typeof settings.aiModels === 'object') ? settings.aiModels : {},
       stt: (settings.aiSttModel ?? '').trim(),
@@ -45,39 +43,19 @@ async function loadFromSupabase(): Promise<AiPrefs> {
   }
 }
 
-async function ensureLoaded(): Promise<AiPrefs> {
-  if (cache) return cache
-  if (!pending) {
-    pending = loadFromSupabase().then(r => {
-      cache = r
-      pending = null
-      return r
-    })
-  }
-  return pending
-}
-
 /** 文本 model — 优先级：user_config.aiModels[caller] > AI_CALLERS[caller].defaultModel */
 export async function resolveModelForCaller(caller: AiCaller): Promise<string> {
-  const prefs = await ensureLoaded()
+  const prefs = await loadPrefs()
   const user = prefs.text[caller]?.trim()
   return user || AI_CALLERS[caller].defaultModel
 }
 
 /** STT model — 优先级：user_config.aiSttModel > AI_STT_DEFAULT */
 export async function resolveSttModel(): Promise<string> {
-  const prefs = await ensureLoaded()
-  return prefs.stt || AI_STT_DEFAULT
+  return (await loadPrefs()).stt || AI_STT_DEFAULT
 }
 
 /** TTS model — 优先级：user_config.aiTtsModel > AI_TTS_DEFAULT */
 export async function resolveTtsModel(): Promise<string> {
-  const prefs = await ensureLoaded()
-  return prefs.tts || AI_TTS_DEFAULT
-}
-
-/** Settings 页面保存后调用 */
-export function invalidateAiModelPrefs(): void {
-  cache = null
-  pending = null
+  return (await loadPrefs()).tts || AI_TTS_DEFAULT
 }

@@ -40,7 +40,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject, onMounted, watch } from 'vue'
+import { ref, computed, inject, onMounted, watch, type Ref } from 'vue'
 import type { TranslationGroup } from '../../types/lesson'
 import type { ExerciseState } from '../../composables/useExerciseState'
 import type { GradeResult } from '../../utils/grading'
@@ -161,7 +161,9 @@ function restore() {
   }
 }
 
-// 挂载即恢复；云端记录异步到达后（exerciseState 被合并）再次恢复，保证新设备打开即显示
+// 挂载即恢复；云端记录异步到达后（remoteVersion bump）再次恢复，保证新设备打开即显示。
+// 监听远端合并信号而非 deep watch 整个 state，避免每次本地输入触发全练习 restore。
 onMounted(restore)
-watch(exerciseState, restore, { deep: true })
+const remoteVersion = inject<Ref<number>>('exerciseRemoteVersion')
+if (remoteVersion) watch(remoteVersion, restore)
 </script>

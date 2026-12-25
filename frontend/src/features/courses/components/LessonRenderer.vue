@@ -6,6 +6,8 @@
       <strong>学习目标：</strong><span v-html="wrap(lesson.objective)" />
     </div>
 
+    <p v-if="lesson.intro" class="course-intro" v-html="wrap(lesson.intro)" />
+
     <template v-for="(section, i) in lesson.sections" :key="i">
       <VocabPreloadSection
         v-if="section.type === 'vocab-preload'"
@@ -73,10 +75,11 @@ const wrap = (html: string | undefined | null) =>
 // 练习状态（如有 exercises section 才创建）
 const hasExercises = props.lesson.sections.some(s => s.type === 'exercises')
 if (hasExercises) {
-  const { state } = useExerciseState({
+  const { state, remoteVersion } = useExerciseState({
     courseId: props.config.id,
     lessonId: props.lessonId
   })
   provide('exerciseState', state)
+  provide('exerciseRemoteVersion', remoteVersion)
 }
 </script>

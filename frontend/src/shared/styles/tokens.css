@@ -392,6 +392,33 @@
   --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.06);
   --shadow-lg: 0 10px 28px rgba(15, 23, 42, 0.12);
   --shadow-xl: 0 20px 40px rgba(0, 0, 0, 0.1);
+  /* 铜色品牌投影（主按钮 hover/默认态） */
+  --shadow-brand-sm: 0 2px 8px rgba(153, 107, 61, 0.2);
+  --shadow-brand-md: 0 4px 12px rgba(153, 107, 61, 0.3);
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     模块/表面专用色（集中此前散落各页面的硬编码值，便于统一调色）
+     ═══════════════════════════════════════════════════════════════════════════ */
+
+  /* 模块导航主题背景（MainNavigation 各 tab 主题） */
+  --color-nav-theme-speaking: #F5EDD8;
+  --color-nav-theme-writing: #E8EEF5;
+  --color-nav-theme-settings: #EBEDF0;
+
+  /* 暗色表面基色（首页/口语的深色渐变复用；渐变各页按需用这些基色拼装） */
+  --color-surface-dark-warm-900: #1a1510;
+  --color-surface-dark-warm-800: #1f1a14;
+  --color-surface-dark-warm-700: #2a2218;
+  --color-surface-dark-azure-900: #0f172a;
+  --color-surface-dark-azure-800: #1e293b;
+  --color-surface-dark-azure-700: #1e3a5f;
+
+  /* 写作模块状态/任务色（PromptItem badge 与 session 状态） */
+  --writing-task-1: #22c55e;
+  --writing-task-2: #a855f7;
+  --writing-status-active: #fbbf24;  /* outline / writing */
+  --writing-status-review: #60a5fa;  /* feedback / revision */
+  --writing-status-done: #22c55e;    /* completed */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      过渡系统
@@ -400,6 +427,23 @@
   --transition-fast: 0.15s ease;
   --transition-normal: 0.2s ease;
   --transition-slow: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ═══════════════════════════════════════════════════════════════════════════
+     层级（z-index）
+     盖在整个页面之上的浮层一律取自这里；1000 以下留给页面内部的局部叠放。
+     气泡高于弹窗：弹窗里的关联词也会弹释义气泡。
+     确认框高于一切弹窗和气泡：它要盖住发起它的那一层。
+     ═══════════════════════════════════════════════════════════════════════════ */
+
+  --z-sticky: 1000;    /* 固定顶栏、屏幕键盘 */
+  --z-dropdown: 1100;  /* 下拉菜单 */
+  --z-fab: 1200;       /* 悬浮按钮 */
+  --z-panel: 1300;     /* 抽屉、聊天窗、底部面板 */
+  --z-modal: 2000;     /* 弹窗 */
+  --z-assistant: 2500; /* 课程聊天窗与按钮：可在单词弹窗里选中文字提问，须在弹窗之上 */
+  --z-popover: 3000;   /* 释义气泡、选中文本工具条 */
+  --z-confirm: 4000;   /* 确认框 */
+  --z-toast: 5000;     /* 通知 */
 
   /* ═══════════════════════════════════════════════════════════════════════════
      布局尺寸

@@ -1,8 +1,8 @@
 import { ref, reactive, readonly } from 'vue'
-import { api } from '@/shared/api'
 import type { SourceStats, SourceCounts } from '@/shared/api/stats'
 import { supabase } from '@/shared/config/supabase'
 import { getCurrentUserId } from '@/shared/composables/useAuth'
+import { useSettings } from '@/shared/composables/useSettings'
 import { logger } from '@/shared/utils/logger'
 
 export type Source = string  // 改为动态字符串
@@ -21,8 +21,10 @@ interface ViewRow {
 }
 
 // 共享逻辑：从设置加载 source 列表 + 从 sessionStorage 恢复选中项
+// 走 useSettings 全局缓存（单一口径）：source 增删改在 SettingsPage 已 patch 该缓存，
+// 避免每次切换 source 都重复查询 settings。
 async function _loadSourceConfig() {
-  const settings = await api.settings.getSettings()
+  const settings = await useSettings().loadSettings()
   const sourcesConfig = settings.sources
   const sources = sourcesConfig?.sourceOrder
     ?? Object.keys(sourcesConfig?.customSources || { IELTS: 'en' })
@@ -35,9 +37,13 @@ async function _loadSourceConfig() {
     currentSource = sources[0]
   }
 
-  const lowEfExtraCount = settings.sourceSettings[currentSource]?.learning?.lowEfExtraCount ?? 30
+  return { sources, currentSource, sourceSettings: settings.sourceSettings }
+}
 
-  return { sources, currentSource, lowEfExtraCount }
+// 每个 source 各自的 lowEfExtraCount（默认 0，对齐 settings-supabase 全局默认）
+type LowEfSettings = Record<string, { learning?: { lowEfExtraCount?: number } }>
+function lowEfFor(sourceSettings: LowEfSettings | null, source: string): number {
+  return sourceSettings?.[source]?.learning?.lowEfExtraCount ?? 0
 }
 
 export function useSourceSelection() {
@@ -45,11 +51,9 @@ export function useSourceSelection() {
   const availableSources = ref<string[]>([])  // 可用的 sources 列表
   const sourceStatsMap = reactive<Record<string, SourceStats>>({})  // 动态存储各 source 统计（total）
   const allCountsMap = reactive<Record<string, SourceCounts>>({})  // 缓存各 source 的 counts
-  const loading = ref(false)
-  const error = ref<string | null>(null)
 
-  // 缓存 lowEfExtraCount，避免重复请求
-  let cachedLowEfExtraCount: number | null = null
+  // 缓存各 source 的设置，避免重复请求（按 source 各自取 lowEfExtraCount）
+  let cachedSourceSettings: LowEfSettings | null = null
 
   // 直接从 Supabase view 获取所有 source 的统计
   const fetchAllSourcesStats = async (): Promise<Record<string, {
@@ -67,10 +71,11 @@ export function useSourceSelection() {
     }
 
     const rows = (data || []) as ViewRow[]
-    const lowEfExtra = cachedLowEfExtraCount ?? 30
     const result: Record<string, { counts: SourceCounts; source_stats: SourceStats }> = {}
 
     for (const row of rows) {
+      // 各 source 用自己的 lowEfExtraCount，而非统一加当前 source 的值
+      const lowEfExtra = lowEfFor(cachedSourceSettings, row.source)
       result[row.source] = {
         counts: {
           review: (row.due_count || 0) + lowEfExtra,
@@ -94,7 +99,7 @@ export function useSourceSelection() {
     try {
       const config = await _loadSourceConfig()
       availableSources.value = config.sources
-      cachedLowEfExtraCount = config.lowEfExtraCount
+      cachedSourceSettings = config.sourceSettings
 
       if (!currentSource.value) {
         currentSource.value = config.currentSource
@@ -164,8 +169,6 @@ export function useSourceSelection() {
     availableSources,
     sourceStatsMap,
     allCountsMap,
-    loading,
-    error,
     switchSource,
     initializeFromData,
     loadAvailableSources,

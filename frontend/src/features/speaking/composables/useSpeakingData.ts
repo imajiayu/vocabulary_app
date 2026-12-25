@@ -4,6 +4,7 @@ import { api } from '@/shared/api'
 import { normalizeForSearch } from '@/shared/utils/text'
 import { speakingLogger } from '@/shared/utils/logger'
 import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
+import { useExpandableSet } from '@/shared/composables/useExpandableSet'
 
 export function useSpeakingData() {
   // 各主题「上次练习时间」跨模块共享（Pinia，供侧边栏 TopicItem 渲染）
@@ -12,16 +13,15 @@ export function useSpeakingData() {
   // State
   const loading = ref(false)
   const topics = ref<TopicGroup[]>([])
-  const selectedQuestion = ref<Question | null>(null)
-  const expandedParts = ref(new Set<number>())
-  const expandedTopics = ref(new Set<number>())
+  const { set: expandedParts, toggle: toggleExpandedPart } = useExpandableSet<number>()
+  const { set: expandedTopics, toggle: toggleExpandedTopic } = useExpandableSet<number>()
 
   // Search state
   const searchQuery = ref('')
   // 搜索期用户手动折叠的项。语义是「已折叠」（与 expandedParts/expandedTopics 的「已展开」相反），
   // 与常规展开态完全隔离，清空搜索后自动回落到用户原有的展开态。
-  const searchCollapsedParts = ref(new Set<number>())
-  const searchCollapsedTopics = ref(new Set<number>())
+  const { set: searchCollapsedParts, toggle: toggleSearchCollapsedPart } = useExpandableSet<number>()
+  const { set: searchCollapsedTopics, toggle: toggleSearchCollapsedTopic } = useExpandableSet<number>()
 
   const normalizedQuery = computed(() => normalizeForSearch(searchQuery.value))
   const isSearching = computed(() => normalizedQuery.value.length > 0)
@@ -124,28 +124,21 @@ export function useSpeakingData() {
     topics.value = []
     expandedParts.value.clear()
     expandedTopics.value.clear()
-    selectedQuestion.value = null
     practiceTimes.clear()
     searchQuery.value = ''
     searchCollapsedParts.value.clear()
     searchCollapsedTopics.value.clear()
   }
 
-  // Toggle part expansion（搜索期改道到 searchCollapsedParts，不污染用户手动展开态）
+  // 展开切换：搜索期改道到「已折叠」集合，不污染用户手动展开态
   function togglePart(partNumber: number) {
-    const set = isSearching.value ? searchCollapsedParts.value : expandedParts.value
-    set.has(partNumber) ? set.delete(partNumber) : set.add(partNumber)
+    if (isSearching.value) toggleSearchCollapsedPart(partNumber)
+    else toggleExpandedPart(partNumber)
   }
 
-  // Toggle topic expansion（同上）
   function toggleTopic(topicId: number) {
-    const set = isSearching.value ? searchCollapsedTopics.value : expandedTopics.value
-    set.has(topicId) ? set.delete(topicId) : set.add(topicId)
-  }
-
-  // Select a question
-  function selectQuestion(question: Question | null) {
-    selectedQuestion.value = question
+    if (isSearching.value) toggleSearchCollapsedTopic(topicId)
+    else toggleExpandedTopic(topicId)
   }
 
   // Expand to show selected question
@@ -163,9 +156,10 @@ export function useSpeakingData() {
     return null
   }
 
+  // 以下写操作不动 loading：它会让侧栏用加载态替换整棵目录树，正在输入的内容和展开状态随之丢失
+
   // Add topic (使用 Supabase 直接写入)
   async function addTopic(partNumber: number, title: string) {
-    loading.value = true
     try {
       const newTopic = await api.speaking.createTopicDirect({ part: partNumber, title })
       topics.value = [...topics.value, { ...newTopic }]
@@ -174,66 +168,51 @@ export function useSpeakingData() {
     } catch (e) {
       speakingLogger.error('添加主题失败:', e)
       throw e
-    } finally {
-      loading.value = false
     }
   }
 
   // Edit topic (使用 Supabase 直接写入)
   async function editTopic(topicId: number, newTitle: string) {
-    loading.value = true
     try {
-      const updatedTopic = await api.speaking.updateTopicDirect(topicId, { title: newTitle })
-      // 保留原有 questions，因为 Direct 方法不返回嵌套数据
-      const originalTopic = topics.value.find(t => t.id === topicId)
-      topics.value = topics.value.map(topic =>
-        topic.id === topicId ? { ...updatedTopic, questions: originalTopic?.questions || [] } : topic
-      )
+      const topic = topics.value.find(t => t.id === topicId)!
+      const { title } = await api.speaking.updateTopicDirect(topicId, { title: newTitle })
+      // Direct 方法不返回嵌套数据，沿用原有 questions；主题名会写进评分提示词，要一起改
+      const updatedTopic: TopicGroup = {
+        ...topic,
+        title,
+        questions: topic.questions.map(q => ({ ...q, topic_title: title }))
+      }
+      topics.value = topics.value.map(t => t.id === topicId ? updatedTopic : t)
       return updatedTopic
     } catch (e) {
       speakingLogger.error('编辑主题失败:', e)
       throw e
-    } finally {
-      loading.value = false
     }
   }
 
   // Delete topic (使用 Supabase 直接写入，依赖 DB 级联删除)
   async function deleteTopic(topicId: number) {
-    loading.value = true
     try {
-      const topicToDelete = topics.value.find(t => t.id === topicId)
-      const shouldClearSelection = topicToDelete?.questions?.some(
-        q => q.id === selectedQuestion.value?.id
-      )
-
       await api.speaking.deleteTopicDirect(topicId)
       topics.value = topics.value.filter(t => t.id !== topicId)
       expandedTopics.value = new Set(
         [...expandedTopics.value].filter(id => id !== topicId)
       )
-
-      if (shouldClearSelection) {
-        selectedQuestion.value = null
-        return { clearedSelection: true }
-      }
-      return { clearedSelection: false }
     } catch (e) {
       speakingLogger.error('删除主题失败:', e)
       throw e
-    } finally {
-      loading.value = false
     }
   }
 
   // Add question (使用 Supabase 直接写入)
   async function addQuestion(topicId: number, questionText: string) {
-    loading.value = true
     try {
-      const newQuestion = await api.speaking.createQuestionDirect({
+      const topic = topics.value.find(t => t.id === topicId)!
+      const row = await api.speaking.createQuestionDirect({
         topic_id: topicId,
         question_text: questionText
       })
+      const newQuestion: Question = { ...row, topic_title: topic.title, part: topic.part }
       const index = topics.value.findIndex(t => t.id === topicId)
       if (index !== -1) {
         topics.value[index] = {
@@ -247,18 +226,17 @@ export function useSpeakingData() {
     } catch (e) {
       speakingLogger.error('添加问题失败:', e)
       throw e
-    } finally {
-      loading.value = false
     }
   }
 
   // Edit question (使用 Supabase 直接写入)
   async function editQuestion(questionId: number, newText: string) {
-    loading.value = true
     try {
-      const updatedQuestion = await api.speaking.updateQuestionDirect(questionId, {
+      const question = topics.value.flatMap(t => t.questions).find(q => q.id === questionId)!
+      const { question_text } = await api.speaking.updateQuestionDirect(questionId, {
         question_text: newText
       })
+      const updatedQuestion: Question = { ...question, question_text }
       topics.value = topics.value.map(topic => {
         if (topic.questions.some(q => q.id === questionId)) {
           return {
@@ -274,32 +252,20 @@ export function useSpeakingData() {
     } catch (e) {
       speakingLogger.error('编辑问题失败:', e)
       throw e
-    } finally {
-      loading.value = false
     }
   }
 
   // Delete question (使用 Supabase 直接写入，依赖 DB 级联删除)
   async function deleteQuestion(questionId: number) {
-    loading.value = true
     try {
       await api.speaking.deleteQuestionDirect(questionId)
       topics.value = topics.value.map(topic => ({
         ...topic,
         questions: topic.questions.filter(q => q.id !== questionId)
       }))
-
-      const shouldClearSelection = selectedQuestion.value?.id === questionId
-      if (shouldClearSelection) {
-        selectedQuestion.value = null
-        return { clearedSelection: true }
-      }
-      return { clearedSelection: false }
     } catch (e) {
       speakingLogger.error('删除问题失败:', e)
       throw e
-    } finally {
-      loading.value = false
     }
   }
 
@@ -321,7 +287,6 @@ export function useSpeakingData() {
     // State
     loading,
     topics,
-    selectedQuestion,
     expandedParts,
     expandedTopics,
     partGroups,
@@ -339,7 +304,6 @@ export function useSpeakingData() {
     clearData,
     togglePart,
     toggleTopic,
-    selectQuestion,
     expandToQuestion,
     addTopic,
     editTopic,

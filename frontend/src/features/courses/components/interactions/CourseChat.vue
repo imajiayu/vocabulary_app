@@ -61,7 +61,7 @@
           rows="1"
           placeholder="输入你的问题…"
           v-model="inputText"
-          @keydown.enter.exact.prevent="send"
+          @keydown.enter.exact="!isImeEnter($event) && ($event.preventDefault(), send())"
           @input="autoHeight"
         />
         <button class="chat-send-btn" :disabled="!inputText.trim() || streaming" @click="send">
@@ -97,6 +97,7 @@ import type { CourseConfig } from '../../types/course'
 import type { ChatMessage } from '@/shared/services/ai'
 import { streamAI, messageText } from '@/shared/services/ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
+import { isImeEnter } from '@/shared/utils/ime'
 import { useCourseTts } from '../../composables/useCourseTts'
 import { lookupCourseDefinition } from '../../composables/useCourseDefinitionLookup'
 import { useWordEditorStore } from '@/features/vocabulary/stores/wordEditor'
@@ -343,7 +344,7 @@ onBeforeUnmount(() => {
   position: fixed;
   bottom: 28px;
   right: 28px;
-  z-index: 10000;
+  z-index: var(--z-assistant);
   width: 52px;
   height: 52px;
   border-radius: 50%;
@@ -379,7 +380,7 @@ onBeforeUnmount(() => {
   position: fixed;
   bottom: 92px;
   right: 28px;
-  z-index: 10001;
+  z-index: var(--z-assistant);
   min-width: 340px;
   min-height: 380px;
   max-width: 95vw;
@@ -596,7 +597,7 @@ onBeforeUnmount(() => {
 
 .sel-popover {
   position: absolute;
-  z-index: 10002;
+  z-index: var(--z-popover);
   display: inline-flex;
   align-items: stretch;
   background: var(--color-surface-card, var(--primitive-paper-100));

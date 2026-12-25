@@ -1,161 +1,169 @@
 /**
- * 单词管理页本地缓存（localStorage envelope）
+ * 单词管理页本地缓存（IndexedDB，每个账号一个库，逐词存储）
  *
- * 缓存命中策略基于 (count, max(updated_at)) 指纹：
- * - 指纹一致 → 命中，直接用缓存渲染
- * - count 一致但 maxUpdatedAt 增大 → 增量同步
- * - count 不一致（含删除）→ 全量重拉
- *
- * 跨账号天然隔离：cache key 含 userId
- * QuotaExceededError 降级：写入失败时清除缓存继续运行（下次进页面照常全量加载）
+ * 命中判断基于指纹 (count, max(updated_at))，编排见 useWordsSync。
  *
  * 不变性约束：
- * - updated_at 由 words 表的 BEFORE UPDATE 触发器维护，仅追踪 words 表自身的变更
- * - words_relations 表的写入（关系生成 / 删除）不会冒泡到 words.updated_at，
- *   因此本缓存不保证 related_words 的新鲜度。需要最新关系数据的页面应直接查询，
- *   或显式失效缓存（关系生成成功后调用 clear()）
+ * - 水位 syncedMaxUpdatedAt 单独存放，只在与远端对齐后推进。本地改词不推进它：
+ *   否则一次本地写入就会让水位越过其它端尚未同步下来的变更，那些变更再也拉不到
+ * - updated_at 由 words 表的 BEFORE UPDATE 触发器维护，words_relations 的写入不会冒泡，
+ *   因此缓存不保证 related_words 的新鲜度，需要关联词的地方应直接查询
+ * - IndexedDB 不可用（隐私模式、磁盘配额等）时所有操作静默退化为不缓存
  */
 import type { Word } from '@/shared/types'
 import { logger } from '@/shared/utils/logger'
 
 const log = logger.create('wordsCache')
 
-const SCHEMA_VERSION = 1
-const KEY_PREFIX = 'words.cache.'
-// 写入超 quota 后本会话不再尝试，避免每次 mutation/onMounted 反复 setItem 报错刷屏
-const SKIP_SESSION_KEY = 'words.cache.skip-session'
+const DB_VERSION = 1
+const WORDS_STORE = 'words'
+const META_STORE = 'meta'
+const WATERMARK_KEY = 'syncedMaxUpdatedAt'
 
 export interface WordsFingerprint {
   count: number
   maxUpdatedAt: string | null
 }
 
-interface CacheEnvelope {
-  schemaVersion: number
-  userId: string
-  fingerprint: WordsFingerprint
-  syncedAt: string
+interface CachedWords {
+  /** 按 id 排序，展示顺序由调用方决定 */
   words: Word[]
-}
-
-function key(userId: string): string {
-  return `${KEY_PREFIX}${userId}`
-}
-
-function shouldSkipSession(): boolean {
-  try { return sessionStorage.getItem(SKIP_SESSION_KEY) === '1' } catch { return false }
-}
-
-function markSkipSession(): void {
-  try { sessionStorage.setItem(SKIP_SESSION_KEY, '1') } catch { /* ignore */ }
+  syncedMaxUpdatedAt: string | null
 }
 
 export function computeFingerprint(words: Word[]): WordsFingerprint {
-  if (words.length === 0) return { count: 0, maxUpdatedAt: null }
-  let max = words[0].updated_at
-  for (let i = 1; i < words.length; i++) {
-    if (words[i].updated_at > max) max = words[i].updated_at
+  let max: string | null = null
+  for (const w of words) {
+    if (max === null || w.updated_at > max) max = w.updated_at
   }
   return { count: words.length, maxUpdatedAt: max }
 }
 
 /**
- * 读取缓存。schemaVersion 不匹配或 JSON 解析失败时返回 null（自动清理旧条目）
+ * 本地是否已覆盖远端：词数一致，且本地时间不落后于远端
+ * （远端时间更小只会是最近更新的那个词被删掉了，不代表有变更没拉到）
  */
-export function load(userId: string): CacheEnvelope | null {
+export function isInSync(local: WordsFingerprint, remote: WordsFingerprint): boolean {
+  return local.count === remote.count && (local.maxUpdatedAt ?? '') >= (remote.maxUpdatedAt ?? '')
+}
+
+function openDb(userId: string): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    const request = indexedDB.open(`words-cache.${userId}`, DB_VERSION)
+    request.onupgradeneeded = () => {
+      request.result.createObjectStore(WORDS_STORE, { keyPath: 'id' })
+      request.result.createObjectStore(META_STORE)
+    }
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
+
+function resultOf<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise((resolve, reject) => {
+    request.onsuccess = () => resolve(request.result)
+    request.onerror = () => reject(request.error)
+  })
+}
+
+/**
+ * 在单个事务里执行 run，事务提交后才返回；失败只记日志并返回 null
+ *
+ * 每次操作单独开关连接：同名库的打开请求由浏览器排队，读写按调用顺序执行；
+ * 也不必处理连接被系统回收（移动端切后台）的情况。
+ */
+async function transact<T>(
+  userId: string,
+  mode: IDBTransactionMode,
+  run: (words: IDBObjectStore, meta: IDBObjectStore) => Promise<T>
+): Promise<T | null> {
+  let db: IDBDatabase | undefined
   try {
-    const raw = localStorage.getItem(key(userId))
-    if (!raw) return null
-    const envelope = JSON.parse(raw) as CacheEnvelope
-    if (envelope.schemaVersion !== SCHEMA_VERSION) {
-      localStorage.removeItem(key(userId))
-      return null
-    }
-    if (envelope.userId !== userId) {
-      localStorage.removeItem(key(userId))
-      return null
-    }
-    return envelope
+    db = await openDb(userId)
+    const tx = db.transaction([WORDS_STORE, META_STORE], mode)
+    const committed = new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve()
+      tx.onabort = () => reject(tx.error)
+    })
+    const [value] = await Promise.all([
+      run(tx.objectStore(WORDS_STORE), tx.objectStore(META_STORE)),
+      committed,
+    ])
+    return value
   } catch (err) {
-    log.warn('cache load failed, clearing', err)
-    try { localStorage.removeItem(key(userId)) } catch { /* ignore */ }
+    log.warn('词库缓存读写失败，本次按无缓存处理', err)
     return null
+  } finally {
+    db?.close()
   }
 }
 
-/**
- * 全量保存。QuotaExceededError 时清缓存 + 设置 session 跳过标记，避免本会话内反复重试
- */
-export function save(userId: string, words: Word[]): WordsFingerprint {
-  const fingerprint = computeFingerprint(words)
-  if (shouldSkipSession()) return fingerprint
-  const envelope: CacheEnvelope = {
-    schemaVersion: SCHEMA_VERSION,
-    userId,
-    fingerprint,
-    syncedAt: new Date().toISOString(),
-    words,
-  }
+/** 列表里的词是响应式代理（可能嵌套在普通对象里），IndexedDB 的结构化克隆会拒收 */
+function toPlain(words: Word[]): Word[] {
+  return JSON.parse(JSON.stringify(words))
+}
+
+/** 清掉旧版把整个词库塞进 localStorage 留下的条目 */
+function dropLegacyCache(): void {
   try {
-    localStorage.setItem(key(userId), JSON.stringify(envelope))
-  } catch (err) {
-    log.warn('cache save failed (likely quota), clearing + skipping cache for this session', err)
-    try { localStorage.removeItem(key(userId)) } catch { /* ignore */ }
-    markSkipSession()
-  }
-  return fingerprint
-}
-
-/**
- * Mutation 后增量更新缓存（upsert 单条或批量）
- * 找不到现存缓存时静默跳过（避免无缓存时反复写入）
- */
-export function upsertWords(userId: string, updated: Word[]): void {
-  if (updated.length === 0) return
-  const envelope = load(userId)
-  if (!envelope) return
-
-  const indexMap = new Map<number, number>()
-  envelope.words.forEach((w, i) => indexMap.set(w.id, i))
-
-  for (const w of updated) {
-    const idx = indexMap.get(w.id)
-    if (idx !== undefined) {
-      envelope.words[idx] = w
-    } else {
-      envelope.words.push(w)
-      indexMap.set(w.id, envelope.words.length - 1)
+    for (const key of Object.keys(localStorage)) {
+      if (key.startsWith('words.cache.')) localStorage.removeItem(key)
     }
+    sessionStorage.removeItem('words.cache.skip-session')
+  } catch {
+    // 存储被浏览器禁用时也没有残留可清
   }
+}
 
-  save(userId, envelope.words)
+/** 读取缓存；从未完整保存过时返回 null */
+export async function load(userId: string): Promise<CachedWords | null> {
+  dropLegacyCache()
+  const cached = await transact(userId, 'readonly', async (words, meta) => {
+    const [watermark, rows] = await Promise.all([
+      resultOf<string | null | undefined>(meta.get(WATERMARK_KEY)),
+      resultOf<Word[]>(words.getAll()),
+    ])
+    return { watermark, rows }
+  })
+  if (!cached || cached.watermark === undefined) return null
+  return { words: cached.rows, syncedMaxUpdatedAt: cached.watermark }
+}
+
+/** 用一份完整词库整体替换缓存。只能传完整数据，残缺词库会被当成全量使用 */
+export async function save(
+  userId: string,
+  words: Word[],
+  syncedMaxUpdatedAt: string | null
+): Promise<void> {
+  const rows = toPlain(words)
+  await transact(userId, 'readwrite', async (store, meta) => {
+    store.clear()
+    for (const row of rows) store.put(row)
+    meta.put(syncedMaxUpdatedAt, WATERMARK_KEY)
+  })
 }
 
 /**
- * Mutation 后从缓存删除单条或批量
+ * 写入变动的词；还没有完整缓存时跳过
+ * @param syncedMaxUpdatedAt 只有增量同步对齐远端后才传，本地改词不传
  */
-export function deleteWords(userId: string, wordIds: number[]): void {
+export async function upsertWords(
+  userId: string,
+  words: Word[],
+  syncedMaxUpdatedAt?: string | null
+): Promise<void> {
+  if (words.length === 0) return
+  const rows = toPlain(words)
+  await transact(userId, 'readwrite', async (store, meta) => {
+    if ((await resultOf(meta.get(WATERMARK_KEY))) === undefined) return
+    for (const row of rows) store.put(row)
+    if (syncedMaxUpdatedAt !== undefined) meta.put(syncedMaxUpdatedAt, WATERMARK_KEY)
+  })
+}
+
+export async function deleteWords(userId: string, wordIds: number[]): Promise<void> {
   if (wordIds.length === 0) return
-  const envelope = load(userId)
-  if (!envelope) return
-
-  const idSet = new Set(wordIds)
-  const filtered = envelope.words.filter(w => !idSet.has(w.id))
-  if (filtered.length === envelope.words.length) return  // 无变化
-
-  save(userId, filtered)
-}
-
-/**
- * 清空缓存（登出或调试用）
- */
-export function clear(userId: string): void {
-  try { localStorage.removeItem(key(userId)) } catch { /* ignore */ }
-}
-
-/**
- * 比对两个指纹是否一致
- */
-export function fingerprintEqual(a: WordsFingerprint, b: WordsFingerprint): boolean {
-  return a.count === b.count && a.maxUpdatedAt === b.maxUpdatedAt
+  await transact(userId, 'readwrite', async store => {
+    for (const id of wordIds) store.delete(id)
+  })
 }

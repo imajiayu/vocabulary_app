@@ -92,7 +92,7 @@ onBeforeUnmount(() => wideQuery.removeEventListener('change', handleWidthChange)
 </script>
 
 <style scoped>
-/* z-index 低于单词编辑弹窗（9999）和聊天窗口（10001） */
+/* z-index 低于单词编辑弹窗和聊天窗口（--z-assistant） */
 .alphabet-panel {
   position: fixed;
   top: 84px;
@@ -262,7 +262,7 @@ onBeforeUnmount(() => wideQuery.removeEventListener('change', handleWidthChange)
     height: 48px;
   }
 
-  /* 右侧留出 AI 助手和便笺浮标的位置 */
+  /* 右侧留出 AI 助手浮标的位置 */
   .alphabet-panel {
     left: 16px;
     right: 80px;

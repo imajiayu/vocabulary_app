@@ -31,7 +31,6 @@ textarea:focus-visible,
 }
 
 /* 暗色背景上的焦点样式 */
-.dark-bg :focus-visible,
 [data-theme="dark"] :focus-visible {
   outline-color: var(--color-text-inverse);
   box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.2);
@@ -162,7 +161,6 @@ textarea:focus-visible,
    ═══════════════════════════════════════════════════════════════════════════ */
 
 /* 显示键盘快捷键提示 */
-.kbd,
 kbd {
   display: inline-block;
   padding: var(--space-1) var(--space-2);

@@ -30,7 +30,7 @@
           v-model="editName"
           type="text"
           class="folder-edit-input"
-          @keyup.enter="saveEdit"
+          @keydown.enter="!isImeEnter($event) && saveEdit()"
           @keyup.escape="cancelEdit"
           @blur="saveEdit"
         />
@@ -77,9 +77,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
+import { computed } from 'vue'
 import type { WritingFolder, WritingPrompt } from '@/shared/types/writing'
 import { useWritingContext } from '../composables'
+import { useInlineEdit } from '@/shared/composables/useInlineEdit'
+import { useToast } from '@/shared/composables/useToast'
+import { isImeEnter } from '@/shared/utils/ime'
 import PromptItem from './PromptItem.vue'
 
 const props = defineProps<{
@@ -88,47 +91,35 @@ const props = defineProps<{
 }>()
 
 const context = useWritingContext()
+const toast = useToast()
 
-// Local state
-const isExpanded = ref(false)
-const isEditing = ref(false)
-const editName = ref('')
-const editInputRef = ref<HTMLInputElement | null>(null)
+const isExpanded = computed(() => context.expandedFolders.value.has(props.folder.id))
+
+// 行内重命名
+const {
+  isActive: isEditing,
+  draft: editName,
+  inputRef: editInputRef,
+  start: startEdit,
+  submit: saveEdit,
+  cancel: cancelEdit,
+} = useInlineEdit({
+  source: () => props.folder.name,
+  onSubmit: async (newName) => {
+    try {
+      await context.updateFolder(props.folder.id, newName)
+    } catch (error) {
+      toast.error('重命名失败，请重试')
+      throw error
+    }
+  },
+})
 
 // Toggle expansion
 function toggleExpand() {
   if (!isEditing.value) {
-    isExpanded.value = !isExpanded.value
+    context.toggleFolder(props.folder.id)
   }
-}
-
-// Edit operations
-function startEdit() {
-  editName.value = props.folder.name
-  isEditing.value = true
-  nextTick(() => {
-    editInputRef.value?.focus()
-    editInputRef.value?.select()
-  })
-}
-
-async function saveEdit() {
-  if (!isEditing.value) return
-
-  const newName = editName.value.trim()
-  if (newName && newName !== props.folder.name) {
-    try {
-      await context.updateFolder(props.folder.id, newName)
-    } catch {
-      // Error handled by context
-    }
-  }
-  isEditing.value = false
-}
-
-function cancelEdit() {
-  isEditing.value = false
-  editName.value = ''
 }
 
 // Delete

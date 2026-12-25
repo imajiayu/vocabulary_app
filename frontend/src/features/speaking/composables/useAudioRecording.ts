@@ -22,6 +22,10 @@ export const useAudioRecording = () => {
 
   const isRecording = ref(false)
 
+  // 每次开始或重置都加一。等待授权期间可能已经取消，recorder 的收尾事件也是异步的，
+  // 两者回来时都要先确认自己仍是当前这段录音
+  let sessionId = 0
+
   const getSupportedMimeType = (preferWebm = false): string => {
     // Google Cloud STT 不支持 mp4/AAC，优先使用 webm/opus
     if (preferWebm) {
@@ -65,13 +69,18 @@ export const useAudioRecording = () => {
     }
   }
 
+  /** 开始录音。等待授权期间被重置时静默返回，拿到的麦克风会立即释放 */
   const setupAudioRecording = async (
-    onAudioProcess?: (pcm16Data: Int16Array) => void,
+    onTick?: () => void,
     onRecordingStop?: () => void,
     preferWebm = false
   ): Promise<void> => {
+    const session = ++sessionId
+    let stream: MediaStream | null = null
+    const releaseMicrophone = () => stream?.getTracks().forEach(track => track.stop())
+
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           sampleRate: 16000,
           channelCount: 1,
@@ -79,6 +88,10 @@ export const useAudioRecording = () => {
           noiseSuppression: true
         }
       })
+      if (session !== sessionId) {
+        releaseMicrophone()
+        return
+      }
 
       const mimeType = getSupportedMimeType(preferWebm)
       context.value.currentMimeType = mimeType
@@ -93,47 +106,22 @@ export const useAudioRecording = () => {
       context.value.audioChunks = []
       context.value.recordingTime = 0
 
-      // 设置Web Audio API用于实时PCM16数据
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext
-      const audioContext = new AudioContextClass({
-        sampleRate: 16000
-      })
-      const source = audioContext.createMediaStreamSource(stream)
-
-      // 创建ScriptProcessorNode用于实时音频处理
-      const bufferSize = 4096 // 约256ms at 16kHz
-      const processor = audioContext.createScriptProcessor(bufferSize, 1, 1)
-
-      processor.addEventListener('audioprocess', (event: AudioProcessingEvent) => {
-        const inputBuffer = event.inputBuffer
-        const inputData = inputBuffer.getChannelData(0) // 单声道
-
-        // 转换为PCM16
-        const pcm16Data = new Int16Array(inputData.length)
-        for (let i = 0; i < inputData.length; i++) {
-          // 将float32 (-1到1) 转换为int16 (-32768到32767)
-          pcm16Data[i] = Math.max(-32768, Math.min(32767, inputData[i] * 32767))
-        }
-
-        if (onAudioProcess) {
-          onAudioProcess(pcm16Data)
-        }
-      })
-
-      source.connect(processor)
-      processor.connect(audioContext.destination)
+      // 录音期间周期性回调（原为已废弃的 ScriptProcessorNode 实时 PCM 管线，
+      // 但 PCM 数据被唯一调用方丢弃、仅当定时器用，故直接用 setInterval 250ms 替代，
+      // 移除 AudioContext/ScriptProcessorNode 死管线。真正录音仍由 MediaRecorder 完成）
+      if (onTick) {
+        context.value.audioDataTimer = setInterval(onTick, 250) as unknown as number
+      }
 
       recorder.ondataavailable = (e) => {
-        if (e.data.size > 0) {
+        if (session === sessionId && e.data.size > 0) {
           context.value.audioChunks.push(e.data)
         }
       }
 
       recorder.onstop = () => {
-        stream.getTracks().forEach(track => track.stop())
-        processor.disconnect()
-        source.disconnect()
-        audioContext.close()
+        releaseMicrophone()
+        if (session !== sessionId) return
         stopRecordingTimer()
         stopAudioDataTimer()
         isRecording.value = false
@@ -148,18 +136,13 @@ export const useAudioRecording = () => {
       startRecordingTimer()
       isRecording.value = true
     } catch (error) {
+      releaseMicrophone()
       speakingLogger.error('无法访问麦克风', error)
       throw new Error('无法访问麦克风，请检查权限')
     }
   }
 
   const stopRecording = () => {
-    if (context.value.mediaRecorder && isRecording.value) {
-      context.value.mediaRecorder.stop()
-    }
-  }
-
-  const cancelRecording = () => {
     if (context.value.mediaRecorder && isRecording.value) {
       context.value.mediaRecorder.stop()
     }
@@ -173,6 +156,7 @@ export const useAudioRecording = () => {
   }
 
   const resetRecording = () => {
+    sessionId++
     const recorder = context.value.mediaRecorder
     if (recorder && recorder.state !== 'inactive') {
       recorder.stop()
@@ -197,7 +181,6 @@ export const useAudioRecording = () => {
     isRecording,
     setupAudioRecording,
     stopRecording,
-    cancelRecording,
     createAudioFile,
     resetRecording,
     formatTime

@@ -133,8 +133,9 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onUnmounted } from 'vue'
+import { computed, ref, watch, nextTick } from 'vue'
 import type { Word } from '@/shared/types'
+import { useOverlayLock } from '@/shared/composables/useOverlayLock'
 
 interface Position {
   x: number
@@ -232,18 +233,8 @@ const handleClose = () => {
   emit('close')
 }
 
-// 移动端阻止背景滚动
-watch(() => props.visible && props.isMobile, (shouldLock) => {
-  if (shouldLock) {
-    document.body.style.overflow = 'hidden'
-  } else {
-    document.body.style.overflow = ''
-  }
-})
-
-onUnmounted(() => {
-  document.body.style.overflow = ''
-})
+// 移动端是全屏抽屉；桌面端只是跟随鼠标的气泡，不锁
+useOverlayLock(() => props.visible && props.isMobile)
 </script>
 
 <style scoped>
@@ -258,7 +249,7 @@ onUnmounted(() => {
 
 .word-tooltip-desktop {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-popover);
   width: 320px;
   max-width: calc(100vw - 32px);
   padding: 1rem 1.25rem;
@@ -464,7 +455,7 @@ onUnmounted(() => {
 .word-tooltip-mobile-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: var(--z-popover);
   background: rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);

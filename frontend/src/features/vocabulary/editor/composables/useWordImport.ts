@@ -1,8 +1,7 @@
 import { ref, type Ref } from 'vue'
 import type { Word, SourceLang } from '@/shared/types'
 import { api } from '@/shared/api'
-import type { ImportLoadBalanceParams } from '@/shared/api'
-import { handleWordInsertError } from '@/shared/utils/errorHandler'
+import { getImportLoadBalanceParams } from '@/shared/services/importLoadBalance'
 import { logger } from '@/shared/utils/logger'
 
 const log = logger.create('WordImport')
@@ -11,29 +10,17 @@ const MESSAGE_TIMEOUT_MS = 3000        // 单词提交后消息自动消失
 const BATCH_MESSAGE_TIMEOUT_MS = 5000  // 批量导入后消息自动消失
 const FOCUS_DELAY_MS = 50             // 提交后聚焦输入框的延迟
 
-/**
- * 获取导入用的负荷均衡参数
- * 构造 [todayDueCount, ...futureLoads] 数组，供 findOptimalDay 使用
- */
-async function getImportLoadBalanceParams(source: string): Promise<ImportLoadBalanceParams & { lang: SourceLang }> {
+/** 导入所需的来源配置：语言 + 负荷均衡参数 */
+async function getImportContext(source: string) {
   const settings = await api.settings.getSettings()
-  const sourceLearning = settings.sourceSettings[source]?.learning
-  const dailyLimit = sourceLearning?.dailyReviewLimit ?? 50
-  const maxPrepDays = sourceLearning?.maxPrepDays ?? 90
   const customSources = settings.sources?.customSources as Record<string, SourceLang> | undefined
-  const lang: SourceLang = customSources?.[source] ?? 'en'
-
-  const [todayDue, futureLoads] = await Promise.all([
-    api.words.getTodayDueCountDirect(source),
-    api.words.getDailyReviewLoadsDirect(source, maxPrepDays)
-  ])
-
   return {
-    dailyLimit,
-    loadsWithToday: [todayDue, ...futureLoads],
-    lang,
+    lang: customSources?.[source] ?? 'en',
+    lbParams: await getImportLoadBalanceParams(source, settings),
   }
 }
+
+const errorText = (error: unknown) => error instanceof Error ? error.message : '未知错误'
 
 interface MessageState {
   type: string
@@ -79,18 +66,15 @@ export function useWordImport(
     message.value = { type: '', text: '' }
 
     try {
-      const { lang, ...lbParams } = await getImportLoadBalanceParams(source.value)
+      const { lang, lbParams } = await getImportContext(source.value)
       const newWord = await api.words.createWordDirect(word.value, source.value, lbParams, lang)
 
       emit('wordInserted', newWord)
       word.value = ''
       message.value = { type: 'success', text: `单词添加成功（${source.value}）` }
     } catch (error) {
-      const errorMessage = handleWordInsertError(error)
-      message.value = {
-        type: 'error',
-        text: errorMessage
-      }
+      log.error('添加单词失败:', error)
+      message.value = { type: 'error', text: errorText(error) }
     } finally {
       isLoading.value = false
     }
@@ -132,7 +116,7 @@ export function useWordImport(
         return
       }
 
-      const { lang, ...lbParams } = await getImportLoadBalanceParams(source.value)
+      const { lang, lbParams } = await getImportContext(source.value)
       const result = await api.words.batchImportWordsDirect(words, source.value, lbParams, lang)
 
       let displayMsg = `批量导入完成：成功 ${result.success_count}，失败 ${result.failed_count}`
@@ -152,11 +136,8 @@ export function useWordImport(
         emit('batchWordInserted', result.inserted_words)
       }
     } catch (error) {
-      const errorMessage = handleWordInsertError(error)
-      message.value = {
-        type: 'error',
-        text: `批量导入失败：${errorMessage}`
-      }
+      log.error('批量导入失败:', error)
+      message.value = { type: 'error', text: `批量导入失败：${errorText(error)}` }
     } finally {
       isBatchLoading.value = false
       target.value = ''

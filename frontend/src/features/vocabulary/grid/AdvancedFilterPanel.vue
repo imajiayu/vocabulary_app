@@ -118,6 +118,7 @@
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import FilterChip from '@/shared/components/controls/FilterChip.vue'
 import type { EasePreset, DateAddedPreset, LastReviewPreset } from './useWordFilters'
+import { getUtcToday } from '@/shared/utils/date'
 
 interface Props {
   expanded: boolean
@@ -180,7 +181,7 @@ function toggleCustomDate() {
   if (props.dateAddedCustom !== null) {
     emit('update:dateAddedCustom', null)
   } else {
-    const today = new Date().toISOString().split('T')[0]
+    const today = getUtcToday()
     const weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0]
     emit('update:dateAddedPreset', null)
     emit('update:dateAddedCustom', [weekAgo, today])
@@ -346,7 +347,7 @@ function toggleCustomDate() {
   position: fixed;
   inset: 0;
   background: rgba(0, 0, 0, 0.35);
-  z-index: 1000;
+  z-index: var(--z-panel);
   display: flex;
   align-items: flex-end;
 }

@@ -14,7 +14,7 @@
             v-if="toast.dismissible"
             class="toast__close"
             aria-label="关闭"
-            @click="removeToast(toast.id)"
+            @click="remove(toast.id)"
           >
             <BaseIcon name="X" size="xs" />
           </button>
@@ -25,27 +25,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
 import BaseIcon from './BaseIcon.vue'
+import { useToastState } from '@/shared/composables/useToast'
 
-export interface Toast {
-  id: string
-  type: 'success' | 'error' | 'warning' | 'info'
-  message: string
-  dismissible: boolean
-  duration: number
-}
-
-export type ToastType = Toast['type']
-
-export interface ToastOptions {
-  type?: ToastType
-  message: string
-  dismissible?: boolean
-  duration?: number
-}
-
-const toasts = ref<Toast[]>([])
+const { toasts, remove } = useToastState()
 
 const iconMap = {
   success: 'CheckCircle',
@@ -53,55 +36,6 @@ const iconMap = {
   warning: 'AlertTriangle',
   info: 'Info'
 } as const
-
-const addToast = (options: ToastOptions) => {
-  const id = Math.random().toString(36).slice(2)
-  const toast: Toast = {
-    id,
-    type: options.type || 'info',
-    message: options.message,
-    dismissible: options.dismissible ?? true,
-    duration: options.duration ?? 3000
-  }
-
-  toasts.value.push(toast)
-
-  if (toast.duration > 0) {
-    setTimeout(() => removeToast(id), toast.duration)
-  }
-
-  return id
-}
-
-const removeToast = (id: string) => {
-  const index = toasts.value.findIndex(t => t.id === id)
-  if (index > -1) {
-    toasts.value.splice(index, 1)
-  }
-}
-
-// 便捷方法
-const success = (message: string, options?: Partial<ToastOptions>) =>
-  addToast({ ...options, type: 'success', message })
-
-const error = (message: string, options?: Partial<ToastOptions>) =>
-  addToast({ ...options, type: 'error', message })
-
-const warning = (message: string, options?: Partial<ToastOptions>) =>
-  addToast({ ...options, type: 'warning', message })
-
-const info = (message: string, options?: Partial<ToastOptions>) =>
-  addToast({ ...options, type: 'info', message })
-
-// 暴露给父组件（App.vue 通过 ref 拿到后 provide('toast') 给所有页面）
-defineExpose({
-  add: addToast,
-  remove: removeToast,
-  success,
-  error,
-  warning,
-  info
-})
 </script>
 
 <style scoped>
@@ -109,7 +43,7 @@ defineExpose({
   position: fixed;
   bottom: var(--space-6);
   right: var(--space-6);
-  z-index: 2000;
+  z-index: var(--z-toast);
   display: flex;
   flex-direction: column-reverse;
   gap: var(--space-3);

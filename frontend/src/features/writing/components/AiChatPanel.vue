@@ -80,7 +80,7 @@
           type="text"
           :placeholder="placeholder"
           :disabled="isLoading"
-          @keyup.enter="sendMessage"
+          @keydown.enter="!isImeEnter($event) && sendMessage()"
         />
         <button
           class="send-btn"
@@ -102,10 +102,9 @@ import { ref, computed, nextTick, onUnmounted } from 'vue'
 import type { ChatMessage } from '@/shared/types/writing'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
+import { isImeEnter } from '@/shared/utils/ime'
 
 export type ChatMode = 'ask' | 'edit'
-
-export type EditResult = string | { reply: string; modified: string }
 
 const props = withDefaults(defineProps<{
   title?: string
@@ -119,17 +118,14 @@ const props = withDefaults(defineProps<{
     selectedText?: string,
     signal?: AbortSignal
   ) => AsyncGenerator<string>
-  editHandler?: (selectedText: string, instruction: string) => Promise<EditResult>
+  /** 改写选中文本。替换由父组件完成（只有它知道原文位置），返回要显示在聊天里的回复 */
+  editHandler?: (selectedText: string, instruction: string) => Promise<string>
 }>(), {
   title: '向 AI 提问',
   placeholder: '输入问题...',
   emptyHint: '有问题想问 AI？在下方输入你的问题',
   supportEdit: false
 })
-
-const emit = defineEmits<{
-  (e: 'replace', text: string): void
-}>()
 
 const messages = ref<ChatMessage[]>([])
 const inputText = ref('')
@@ -202,23 +198,13 @@ async function runEdit(selected: string, instruction: string) {
   await nextTick()
   scrollToBottom()
   try {
-    const result = await props.editHandler(selected, instruction)
-    let chatContent: string
-    let replaceText: string
-    if (typeof result === 'object' && result !== null && 'reply' in result) {
-      chatContent = result.reply
-      replaceText = result.modified
-    } else {
-      chatContent = `已替换选中文本。\n\n**修改后：**\n${result}`
-      replaceText = result as string
-    }
+    const reply = await props.editHandler(selected, instruction)
     messages.value.push({
       id: `assistant-${Date.now()}`,
       role: 'assistant',
-      content: chatContent,
+      content: reply,
       timestamp: new Date().toISOString()
     })
-    emit('replace', replaceText)
   } catch (error) {
     pushError(error)
   } finally {
@@ -312,12 +298,6 @@ defineExpose({
   },
   setMode: (m: ChatMode) => {
     mode.value = m
-  },
-  clearMessages: () => {
-    abortController?.abort()
-    abortController = null
-    messages.value = []
-    isLoading.value = false
   }
 })
 </script>

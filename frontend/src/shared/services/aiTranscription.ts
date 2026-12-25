@@ -5,8 +5,7 @@
  * （OpenAI ~25MB）。供应商切换仅需改后端，前端零改动。
  */
 
-import { API_BASE_URL } from '@/shared/config/env'
-import { supabase } from '@/shared/config/supabase'
+import { post } from '@/shared/api/client'
 import { speakingLogger } from '@/shared/utils/logger'
 import { resolveSttModel } from './aiModelPrefs'
 
@@ -44,37 +43,18 @@ export async function transcribeWithAi(
     fileSizeKB: Math.round(audioFile.size / 1024),
   })
 
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session?.access_token) throw new Error('未登录，无法调用转录')
-
-  const response = await fetch(`${API_BASE_URL}/api/ai/transcribe`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({
-      audio_base64: base64,
-      mime_type: audioFile.type,
-      language_code: 'en',
-      duration_sec: durationSeconds,
-      model: await resolveSttModel(),
-    }),
+  // 走 client.post：统一鉴权 + envelope 解包，错误转 ApiError
+  const data = await post<AiTranscriptionResult>('/api/ai/transcribe', {
+    audio_base64: base64,
+    mime_type: audioFile.type,
+    language_code: 'en',
+    duration_sec: durationSeconds,
+    model: await resolveSttModel(),
   })
-
-  let json: { success?: boolean; data?: AiTranscriptionResult; error?: string }
-  try {
-    json = await response.json()
-  } catch {
-    throw new Error(`转录失败 (HTTP ${response.status})`)
-  }
-  if (!response.ok || !json.success || !json.data) {
-    throw new Error(json.error || `转录失败 (HTTP ${response.status})`)
-  }
 
   speakingLogger.log('AI 转录完成:', {
-    textLength: json.data.text.length,
-    confidence: json.data.confidence.toFixed(3),
+    textLength: data.text.length,
+    confidence: data.confidence.toFixed(3),
   })
-  return json.data
+  return data
 }

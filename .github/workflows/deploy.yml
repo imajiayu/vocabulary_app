@@ -4,8 +4,47 @@ on:
   push:
     branches: [main]
 
+# 串行部署：连续 push 时第二次排队等待，避免并行 SSH 互相覆盖
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
 jobs:
+  # 在 GitHub runner 上先跑类型检查 + 前后端测试，失败则不部署
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install deps
+        working-directory: frontend
+        run: npm ci
+      - name: Type check
+        working-directory: frontend
+        run: npx vue-tsc -b
+      - name: Unit tests
+        working-directory: frontend
+        run: npm test
+      - name: Edge Function tests
+        run: node --test 'supabase/functions/tests/*.test.mjs'
+      # 与生产同版本的 Python，顺带守住 3.9 兼容性
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+          cache: pip
+      - name: Install backend deps
+        run: |
+          pip install -r requirements.txt pytest
+          python -m nltk.downloader wordnet
+      - name: Backend tests
+        run: python -m pytest backend/tests -q
+
   deploy:
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - name: Deploy via SSH
@@ -14,50 +53,10 @@ jobs:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SSH_PRIVATE_KEY }}
+          # 流程在 scripts/deploy.sh。从 origin/main 取出来执行，用的总是本次要部署的那一版
           script: |
             set -e
-
             cd /opt/vocabulary_app
             git fetch origin main
-            git reset --hard origin/main
-
-            # 后端依赖
-            source .venv/bin/activate
-            pip install -r requirements.txt
-
-            # 前端：构建到临时目录，避免覆盖正在服务的 dist/
-            cd frontend
-            npm ci
-            npx vue-tsc -b
-            npx vite build --outDir dist_new
-            cd ..
-
-            # 前端：原子替换（mv 在同一文件系统上是原子操作）
-            cd frontend
-            rm -rf dist_old
-            mv dist dist_old 2>/dev/null || true
-            mv dist_new dist
-            cd ..
-
-            # 后端：优雅重载（SIGHUP），失败则 restart 兜底
-            sudo systemctl reload vocabulary-backend || \
-              sudo systemctl restart vocabulary-backend
-            sudo systemctl reload nginx
-
-            # 健康检查
-            sleep 2
-            HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
-              http://127.0.0.1:5001/api/health)
-            if [ "$HTTP_CODE" != "200" ]; then
-              echo "Health check failed (HTTP $HTTP_CODE), rolling back..."
-              cd frontend
-              rm -rf dist
-              mv dist_old dist
-              cd ..
-              sudo systemctl restart vocabulary-backend
-              sudo systemctl reload nginx
-              exit 1
-            fi
-
-            rm -rf frontend/dist_old
-            echo "Deploy successful"
+            DEPLOY=$(git show origin/main:scripts/deploy.sh)
+            bash -c "$DEPLOY"

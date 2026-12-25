@@ -47,29 +47,24 @@
       </div>
     </div>
 
-    <!-- 写作工作区 -->
+    <!-- 写作工作区。换会话必须换实例：正文、大纲、聊天、计时、面板 tab 都是会话级状态，
+         复用实例就得逐个重置，漏一个就会串到另一篇作文里 -->
     <WritingWorkspace
       v-else
+      :key="`${selectedPrompt.id}:${currentSession?.id}`"
       :prompt="selectedPrompt"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import type { WritingPrompt } from '@/shared/types/writing'
-import { PropType } from 'vue'
 import WritingWorkspace from '@/features/writing/components/WritingWorkspace.vue'
+import { useWritingContext } from '@/features/writing/composables'
+
+const { selectedPrompt, currentSession } = useWritingContext()
 
 const subtitle = '选择一个题目开始你的写作练习'
 const subtitleChars = subtitle.split('')
-
-defineProps({
-  selectedPrompt: {
-    type: Object as PropType<WritingPrompt | null>,
-    required: false,
-    default: null
-  }
-})
 </script>
 
 <style scoped>

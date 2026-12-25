@@ -80,17 +80,17 @@
         <button v-if="store.mode !== 'mode_lapse'" @click="toggleSpell" :class="['action-btn', isSpellStopped ? 'btn-secondary' : 'btn-success']">
           {{ isSpellStopped ? '恢复拼写' : '停止拼写' }}
         </button>
-        <button @click="handleMarkForgot" :disabled="isForgetButtonUsed" class="action-btn btn-warning">
+        <button @click="handleMarkForgot" :disabled="isBusy || isForgetButtonUsed" class="action-btn btn-warning">
           {{ isForgetButtonUsed ? '已设为忘记' : '设为忘记' }}
         </button>
         <button @click="handleDowngradeSpell" :disabled="isSpellDowngradeDisabled" class="action-btn btn-warning">
           拼写降级
         </button>
-        <button @click="handleResetSpelling" :disabled="isSpellResetDisabled" class="action-btn btn-warning">
+        <button @click="handleResetSpelling" :disabled="isBusy || isSpellResetDisabled" class="action-btn btn-warning">
           {{ isSpellResetDisabled ? '已重置拼写' : '重置拼写' }}
         </button>
         <button @click="store.startEdit()" class="action-btn btn-outline">编辑单词</button>
-        <button @click="handleDelete" class="action-btn btn-danger-ghost">删除单词</button>
+        <button @click="handleDelete" :disabled="isBusy" class="action-btn btn-danger-ghost">删除单词</button>
       </template>
     </div>
   </div>
@@ -101,14 +101,28 @@ import { computed, ref } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useWordEditorStore } from '../stores/wordEditor';
 import { useToast } from '@/shared/composables/useToast';
+import { useConfirm } from '@/shared/composables/useConfirm';
 
 // 使用 Pinia Store
 const store = useWordEditorStore();
 const { currentWord, isEditing, duplicateCheckState, isCreating, createContext, isFetchingDefinition } = storeToRefs(store);
 const toast = useToast();
+const { confirm } = useConfirm();
 
 // 本次浮窗内是否已执行过拼写降级（按一次即禁用，关闭重开浮窗组件重挂载自动复位）
 const spellDowngradedThisSession = ref(false);
+
+// 这几个操作等落库成功才更新界面，期间禁用按钮，避免重复提交
+const isBusy = ref(false);
+const runExclusive = async (action: () => Promise<boolean>) => {
+  if (isBusy.value) return;
+  isBusy.value = true;
+  try {
+    await action();
+  } finally {
+    isBusy.value = false;
+  }
+};
 
 // Computed property to check if word has been marked as forgotten (lapse > 0)
 const isForgetButtonUsed = computed(() => {
@@ -141,7 +155,7 @@ const toggleSpell = () => {
   if (isSpellStopped.value) {
     store.restoreSpell();
   } else {
-    store.markSpellMastered(false);
+    store.markSpellMastered();
   }
 };
 
@@ -149,24 +163,24 @@ const toggleReview = () => {
   if (isRemembered.value) {
     store.restoreReview();
   } else {
-    store.markMastered(false); // 不自动关闭
+    store.markMastered();
   }
 };
 
 const handleMarkForgot = () => {
   if (isForgetButtonUsed.value) return;
-  store.markForgot(); // async internally but fire-and-forget from UI
+  runExclusive(store.markForgot);
 };
 
-const handleDowngradeSpell = () => {
+const handleDowngradeSpell = async () => {
   if (isSpellDowngradeDisabled.value) return;
-  store.downgradeSpell();
   spellDowngradedThisSession.value = true;
+  spellDowngradedThisSession.value = await store.downgradeSpell();
 };
 
 const handleResetSpelling = () => {
   if (isSpellResetDisabled.value) return;
-  store.resetSpelling(); // async internally but fire-and-forget from UI
+  runExclusive(store.resetSpelling);
 };
 
 const saveButtonDisabled = computed(() => {
@@ -184,11 +198,12 @@ const saveButtonText = computed(() => {
   }
 });
 
-const handleDelete = () => {
-  if (!confirm('确定要删除这个单词吗？')) {
-    return;
-  }
-  store.deleteWord();
+const handleDelete = async () => {
+  const wordId = currentWord.value?.id;
+  if (!(await confirm({ message: '确定要删除这个单词吗？', danger: true }))) return;
+  // 等待确认期间弹窗可能换了词
+  if (currentWord.value?.id !== wordId) return;
+  runExclusive(store.deleteWord);
 };
 
 const handleSave = () => {

@@ -205,14 +205,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, nextTick, onMounted, onBeforeUnmount, watch } from 'vue'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import type { AudioType } from '@/features/vocabulary/stores/review'
 import { Word } from '@/shared/types'
 import RelatedWordsPanel from '@/features/vocabulary/relations/RelatedWordsPanel.vue'
 import KeyHint from '@/shared/components/controls/KeyHint.vue'
 import AppIcon from '@/shared/components/controls/Icons.vue'
-import { playWordAudio, stopWordAudio } from '@/shared/utils/playWordAudio'
+import { playWordAudio, stopWordAudio } from '@/shared/utils/audio'
 import { useAudioAccent } from '@/shared/composables/useAudioAccent'
 import { useWordLangConfig } from '@/shared/composables/useWordLangConfig'
 import { useHotkeys } from '@/shared/composables/useHotkeys'
@@ -229,14 +229,7 @@ interface Props {
   onSkip: () => Promise<void>
 }
 
-interface Emits {
-  (e: 'result', result: { remembered: boolean; elapsedTime: number }): void
-  (e: 'skip'): void
-  (e: 'audioTypeChange', type: AudioType): void
-}
-
 const props = defineProps<Props>()
-defineEmits<Emits>()
 
 // 状态
 const showDefinition = ref(false)
@@ -251,6 +244,9 @@ const displayWord = ref<Word>(props.word)
 
 // 延迟播放的定时器 ID（用于取消）
 let autoPlayTimer: ReturnType<typeof setTimeout> | null = null
+
+// 卸载后 await 仍会继续执行，据此避免离开页面后还注册快捷键或播放发音
+let isUnmounted = false
 
 // 使用计时器
 const timer = useTimer()
@@ -311,13 +307,15 @@ const handleChoice = (choice: string) => {
   }
 }
 
+// 按钮组切换有离场动画，动画期间旧按钮仍可点击，而此时队列已推进到下一个词。
+// pendingChoice 在提交时清空，为 null 说明当前词还没作答，这次点击不能算数
 const handleCorrection = async () => {
-  if (isSubmitting.value) return
+  if (isSubmitting.value || pendingChoice.value === null) return
   await submitResult(false, true)
 }
 
 const handleNext = async () => {
-  if (isSubmitting.value) return
+  if (isSubmitting.value || pendingChoice.value === null) return
   const unRemembered = pendingChoice.value === 'no'
   await submitResult(!unRemembered, false)
 }
@@ -339,6 +337,7 @@ const submitResult = async (remembered: boolean, forceResult: boolean = false) =
   if (isSubmitting.value) return
 
   isSubmitting.value = true
+  const submittedId = props.word.id
   try {
     const elapsedTime = timer.readAndReset(10.0)
     const isStop = pendingChoice.value === 'stop'
@@ -352,6 +351,10 @@ const submitResult = async (remembered: boolean, forceResult: boolean = false) =
     } else {
       await handleSkip()
     }
+
+    // 错题只剩一个词时，提交后队首还是它，下面按 id 触发的 watch 不会执行
+    await nextTick()
+    if (!isUnmounted && props.word.id === submittedId) startRound()
   } catch (error) {
     log.error('Submit result failed:', error)
   } finally {
@@ -409,39 +412,36 @@ const onRevealLeave = (_el: Element, done: () => void) => {
   done()
 }
 
-// 监听单词变化
-watch(() => props.word?.id, (newWordId, oldWordId) => {
-  if (newWordId && newWordId !== oldWordId) {
-    // 取消前一个单词的延迟播放
-    if (autoPlayTimer) {
-      clearTimeout(autoPlayTimer)
-      autoPlayTimer = null
-    }
-
-    showDefinition.value = false
-    pendingChoice.value = null
-    // 注意：不在这里更新 displayWord，等 @after-leave 动画完成后再更新
-    // 这样可以避免 leave 动画期间内容跳变
-    timer.reset()
-    timer.start()
-
-    if (autoPlayOnWordChange.value && props.word) {
-      playWordAudio(props.word.word, audioAccent.value, ttsLang.value, props.word.source)
-    }
+// 开始新一轮作答
+const startRound = () => {
+  // 取消上一轮的延迟播放
+  if (autoPlayTimer) {
+    clearTimeout(autoPlayTimer)
+    autoPlayTimer = null
   }
-}, { immediate: false })
+
+  showDefinition.value = false
+  pendingChoice.value = null
+  // 注意：不在这里更新 displayWord，等 @after-leave 动画完成后再更新
+  // 这样可以避免 leave 动画期间内容跳变
+  timer.reset()
+  // 覆盖层打开时先不计时，由 pauseCount 归零时启动
+  if (pauseCount.value === 0) timer.start()
+
+  if (autoPlayOnWordChange.value) playAudio()
+}
+
+watch(() => props.word.id, startRound)
 
 onMounted(async () => {
   await Promise.all([loadAudioAccent(), loadHotkeys()])
+  if (isUnmounted) return
   setupKeyboardShortcuts()
-  timer.start()
-
-  if (props.word && autoPlayOnWordChange.value) {
-    playWordAudio(props.word.word, audioAccent.value, ttsLang.value, props.word.source)
-  }
+  startRound()
 })
 
 onBeforeUnmount(() => {
+  isUnmounted = true
   if (autoPlayTimer) {
     clearTimeout(autoPlayTimer)
     autoPlayTimer = null
@@ -1037,8 +1037,6 @@ onBeforeUnmount(() => {
   }
 }
 
-/* fadeIn, slideUp: defined globally in animations.css */
-
 @keyframes slideInFromRight {
   from {
     opacity: 0;
@@ -1057,6 +1055,10 @@ onBeforeUnmount(() => {
 .action-switch-leave-active {
   transition: opacity 0.15s ease, transform 0.15s ease;
   will-change: transform, opacity;
+}
+
+.action-switch-leave-active {
+  pointer-events: none;
 }
 
 .action-switch-enter-from {

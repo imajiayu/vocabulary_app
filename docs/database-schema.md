@@ -7,12 +7,12 @@
 | Category | Count |
 |----------|-------|
 | Enum Types | 1 |
-| Functions | 6 |
-| Triggers | 3 |
-| Tables | 14 |
+| Functions | 9 |
+| Triggers | 5 |
+| Tables | 15 |
 | Views | 12 |
 | Storage Buckets | 2 |
-| Edge Functions | 3 |
+| Edge Functions | 4 |
 
 ---
 
@@ -58,6 +58,22 @@ CREATE OR REPLACE FUNCTION get_daily_spell_loads(
 $$ LANGUAGE sql STABLE SECURITY INVOKER;
 ```
 
+### get_daily_review_loads(p_source, p_days_ahead)
+
+Returns daily review load for the next N days (default 45). DB 端 GROUP BY 聚合，替代前端传输上万行原始数据；用于复习计划的负荷均衡。
+
+```sql
+CREATE OR REPLACE FUNCTION get_daily_review_loads(
+  p_source TEXT, p_days_ahead INT DEFAULT 45
+) RETURNS TABLE(day_offset INT, review_count BIGINT) AS $$
+  SELECT (next_review - CURRENT_DATE)::INT AS day_offset, COUNT(*) AS review_count
+  FROM words
+  WHERE user_id = auth.uid() AND source = p_source AND stop_review = 0
+    AND next_review BETWEEN CURRENT_DATE + 1 AND CURRENT_DATE + p_days_ahead
+  GROUP BY next_review ORDER BY day_offset;
+$$ LANGUAGE sql STABLE SECURITY INVOKER;
+```
+
 ### handle_new_user()
 
 Trigger function that auto-creates a `user_config` row for new users. Prevents Edge Functions from failing on `.single()` when no config row exists.
@@ -89,6 +105,10 @@ RETURNS void AS $$
 $$ LANGUAGE plpgsql SECURITY INVOKER;
 ```
 
+### delete_source_cascade(p_user_id, p_source)
+
+在一个事务里删除某来源的全部单词（含关系与生成日志，显式删除）与复习进度，返回删除数量。由 Edge Function `delete-source` 以 service role 调用（迁移 `20260613000002`；**必须先执行迁移再部署函数**）。`SECURITY INVOKER`：普通用户直接调用时受 RLS 约束，只能删自己的数据。
+
 ### batch_reschedule_review(p_word_ids, p_dates) / batch_reschedule_spell(p_word_ids, p_dates)
 
 Bulk update review/spelling dates via UNNEST array alignment. Only modifies `next_review` / `spell_next_review`, does not touch SM-2 parameters or spell_strength.
@@ -101,6 +121,20 @@ RETURNS VOID AS $$
   WHERE w.id = u.wid AND w.user_id = auth.uid();
 $$ LANGUAGE sql VOLATILE SECURITY INVOKER;
 ```
+
+### get_words_fingerprint()
+
+Returns `(word_count, max_updated_at)` for the current user's words — 前端缓存指纹，用于 reconcile 时判断本地词库缓存是否需要增量/全量重拉。
+
+```sql
+CREATE OR REPLACE FUNCTION public.get_words_fingerprint()
+RETURNS TABLE (word_count bigint, max_updated_at timestamptz)
+LANGUAGE sql STABLE SECURITY INVOKER AS $$
+  SELECT count(*)::bigint, max(updated_at) FROM words WHERE user_id = auth.uid();
+$$;
+```
+
+> **触发器**：`update_updated_at()` 被 4 个表的 BEFORE UPDATE 触发器复用——`trg_user_config_updated_at`、`trg_course_progress_updated_at`、`trg_ai_review_sessions_updated_at`、`trg_words_updated_at`；另有 `on_auth_user_created`（auth.users → handle_new_user）。共 5 个触发器。
 
 ---
 
@@ -134,7 +168,7 @@ SM-2 spaced repetition vocabulary.
 | last_spell | date | YES | — | Last spelling review date |
 | source | varchar(20) | NO | — | Word source (IELTS, GRE, etc.) |
 
-**Constraints:** PK `id`, UNIQUE `(word, user_id, source)`
+**Constraints:** PK `id`, UNIQUE `(word, user_id)`（`unique_word_per_user`：同一用户的同一个词只能存在一条，与 source 无关）
 
 **Indexes:**
 - `idx_words_user_id` ON (user_id)
@@ -158,7 +192,9 @@ Bidirectional word relationships (synonym, antonym, root, confused, topic).
 
 **Constraints:** PK `id`, FK `word_id → words.id`, FK `related_word_id → words.id`, UNIQUE `(word_id, related_word_id, relation_type)`
 
-**Indexes:** `idx_words_relations_user_id` ON (user_id)
+**Indexes:** `idx_words_relations_user_id` ON (user_id), `idx_words_relations_user_type` ON (user_id, relation_type), `idx_words_relations_related_word` ON (related_word_id)
+
+> 线上库里 `word_id` / `related_word_id` 的外键没有 `ON DELETE CASCADE`（`relation_generation_log.word_id` 同样），与 baseline 不一致。删除单词前必须先显式删除这两张表里的行。
 
 ---
 
@@ -170,8 +206,8 @@ Learning session progress per user (one row per user). Frontend direct access fo
 |--------|------|----------|---------|
 | id | serial | NO | auto |
 | user_id | uuid | NO | — |
-| mode | varchar(20) | YES | — |
-| source | varchar(10) | YES | — |
+| mode | varchar(30) | YES | — |
+| source | varchar(20) | YES | — |
 | shuffle | boolean | YES | — |
 | word_ids_snapshot | text | YES | — |
 | current_index | integer | YES | — |
@@ -214,7 +250,7 @@ AI relation generation progress tracking.
 
 **Constraints:** PK `id`, FK `word_id → words.id`, UNIQUE `(word_id, relation_type)`
 
-**Indexes:** `idx_relation_generation_log_user_id` ON (user_id)
+**Indexes:** `idx_relation_generation_log_user_id` ON (user_id), `idx_relation_generation_log_user_type` ON (user_id, relation_type)
 
 ---
 
@@ -358,7 +394,7 @@ Per-review event log for trend analysis and statistics. Written fire-and-forget 
 
 **Constraints:** PK `id`, FK `word_id → words.id ON DELETE CASCADE`, FK `user_id → auth.users(id) ON DELETE CASCADE`, CHECK `score >= 1 AND score <= 5`, CHECK `mode IN ('review', 'spelling')`
 
-**Indexes:** `idx_review_history_user_date` ON (user_id, reviewed_at)
+**Indexes:** `idx_review_history_user_date` ON (user_id, reviewed_at), `idx_review_history_word` ON (word_id)
 
 **RLS Policies:**
 
@@ -419,7 +455,32 @@ CREATE TABLE course_progress (
 
 ---
 
+### ai_review_sessions
+
+AI 复习会话：按 UTC 日期 + source 聚合当天 `review_history` 生成的翻译练习题，避免重复生成。
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | bigserial | PK |
+| user_id | uuid | FK → auth.users, ON DELETE CASCADE |
+| date | date | NOT NULL（UTC 日期） |
+| source | varchar(20) | NOT NULL（按 source 隔离，后加列） |
+| word_ids | integer[] | NOT NULL，本次会话覆盖的词 ID |
+| questions | jsonb | NOT NULL，生成的题目（含 AI 批改结果） |
+| created_at | timestamptz | DEFAULT now() |
+| updated_at | timestamptz | DEFAULT now()，trigger 维护 |
+
+- **UNIQUE**：`(user_id, date, source)`（原为 `(user_id, date)`，加 source 列时替换）
+- **Index**：`idx_ai_review_sessions_user_date (user_id, date DESC)`
+- **Trigger**：`trg_ai_review_sessions_updated_at` BEFORE UPDATE → `update_updated_at()`
+- **RLS**：`users_own_ai_review_sessions` ALL `auth.uid() = user_id`
+
+---
+
 ## Views
+
+> 全部视图都开启 `security_invoker`，以查询者身份执行、受 `words` 等底表的 RLS 约束；`anon` 无任何权限，`authenticated` 只有 `SELECT`（`20261224000001_secure_stats_views.sql`）。
+> 新建或 `CREATE OR REPLACE` 视图时必须写 `WITH (security_invoker = on)`：漏写会以属主 `postgres` 身份执行、绕过 RLS。
 
 ### stats_words_raw
 
@@ -607,7 +668,7 @@ Files organized by user folder: `user_{id}/{filename}`
 
 ## Edge Functions
 
-Located in `/supabase/functions/`.
+Located in `/supabase/functions/`. 4 个函数共用 `_shared/`（`cors.ts` / `auth.ts` / `response.ts`）：统一 CORS 头、函数内 `getUser` 鉴权 + service-role 客户端、JSON 响应封装。网关 `verify_jwt` 已关闭，鉴权在函数内完成——**部署必须带 `--no-verify-jwt`**。
 
 ### adjust-max-prep-days
 
@@ -617,9 +678,9 @@ When `maxPrepDays` setting decreases, adjusts words with `interval` or `next_rev
 
 **Authentication:** JWT Bearer token (user ID extracted from token)
 
-**Request:**
+**Request:** （`source` 必填——调整仅作用于该 source）
 ```json
-{ "maxPrepDays": 30 }
+{ "maxPrepDays": 30, "source": "IELTS" }
 ```
 
 **Response:**
@@ -635,9 +696,11 @@ When `maxPrepDays` setting decreases, adjusts words with `interval` or `next_rev
 ```
 
 **Logic:**
-1. Words with `interval > maxPrepDays` → set `interval = maxPrepDays`, `next_review = today + maxPrepDays`
-2. Words with `next_review > maxDate` (but interval OK) → cap `next_review` to `maxDate`
+1. Words with `interval > maxPrepDays` → cap `interval` to `maxPrepDays`
+2. Words with `next_review > maxDate` (`today + maxPrepDays`) → cap `next_review` to `maxDate`
 3. Words with `spell_next_review > maxDate` → cap `spell_next_review` to `maxDate`
+
+> 三步各自独立，`affected` 也是独立计数。第 1 步不能顺带改 `next_review`：interval 大只说明上次排得远，已到期或即将到期的词会因此被推迟 `maxPrepDays` 天。
 
 ---
 
@@ -668,10 +731,11 @@ Cascade deletes a vocabulary source and all associated data.
 **Logic:**
 1. Validate source exists in `user_config.config.sources.customSources`
 2. Require at least 1 source remaining after deletion
-3. Delete all words with matching source from `words` table
-4. Delete matching progress from `current_progress` table
-5. Remove source from `user_config.config.sources.customSources`
-6. Remove source from `user_config.config.sources.sourceOrder`
+3. Call `delete_source_cascade` — delete words + progress in one transaction
+4. Remove source from `user_config.config.sources.customSources`
+5. Remove source from `user_config.config.sources.sourceOrder`
+
+> **顺序说明**：先删数据（步骤 3），最后才从 config 摘除 source（步骤 4-5）。中途失败时 config 仍保留该 source → UI 可见 → 可安全重试（删除幂等）。
 
 ---
 
@@ -681,9 +745,11 @@ CORS proxy for fetching word definitions. Supports two sources: English (有道�
 
 **Endpoint:** `POST /fetch-definition`
 
-**Request:**
+**Authentication:** 用户 JWT，或 service role key（供 `quick-add-word` 内部调用）；都不是则返回 401。抓取失败则返回 200 + `success: false`。
+
+**Request:** （`lang` 可省略，默认英语；`uk` 走 Wiktionary）
 ```json
-{ "word": "abandon" }
+{ "word": "abandon", "lang": "en" }
 ```
 
 **Response:**
@@ -705,3 +771,18 @@ CORS proxy for fetching word definitions. Supports two sources: English (有道�
 2. Parse HTML with deno-dom (CSS selectors identical to previous BeautifulSoup implementation)
 3. Extract phonetic (UK/US), definitions, and up to 3 examples
 4. Return raw data — frontend applies `applyBoldToDefinition()` before writing to DB
+
+---
+
+### quick-add-word
+
+iOS 快捷指令快速添加单词到词库。**不走 Supabase JWT**，用 API Key 鉴权（`QUICK_ADD_USERS` env：`{ "key": { "user_id": "uuid", "default_source": "IELTS" }, ... }`）区分多用户。
+
+**Endpoints:**
+- `GET /quick-add-word` → 返回该用户的 source 列表 + 默认 source
+- `POST /quick-add-word` → `{ "word": "apple", "source": "IELTS" }`（source 可省略，用 default）
+  - source（含 `default_source`）必须仍在用户的 `customSources` 里，否则返回 400 并列出可用来源；读取配置失败返回 500
+  - 同步调用 `fetch-definition` 拿释义并入库（service-role 客户端）
+  - 返回的 `message` 含每个已添加单词的简短释义
+
+**Authentication:** `Authorization: Bearer {api_key}`，key 在 `QUICK_ADD_USERS` 中查表；无效返回 401。

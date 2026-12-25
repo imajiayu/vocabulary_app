@@ -80,6 +80,10 @@ const handleGlobalKeydown = async (event: KeyboardEvent) => {
   }
 
   // 4. 查找当前按键的处理器
+  //    handlers 为扁平 Map（不按 context 分桶）是有意设计：唯一消费方在每次
+  //    setupKeyboardShortcuts 时先 cleanup() 清空再按当前 context 重新注册，
+  //    故任一时刻只有一个 context 的 handler 存在，无跨 context 冲突。
+  //    currentContext 仅用于驱动上下文切换守卫期（lastContextChangeTime）。
   const handler = globalState.handlers.get(event.key)
   if (!handler) {
     return // 不是注册的快捷键，允许默认行为
@@ -173,10 +177,7 @@ export function useKeyboardManager() {
     setContext,
     registerKey,
     registerKeys,
-    cleanup,
-    // 暴露只读状态
-    currentContext: () => globalState.currentContext,
-    isHandling: () => globalState.isHandling
+    cleanup
   }
 }
 

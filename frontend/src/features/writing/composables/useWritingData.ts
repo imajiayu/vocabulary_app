@@ -24,6 +24,8 @@ import {
 } from '@/shared/services/writing-ai'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { logger } from '@/shared/utils/logger'
+import { useExpandableSet } from '@/shared/composables/useExpandableSet'
+import { useWritingDrafts, type DraftField } from './useWritingDrafts'
 
 const writingLogger = logger.create('Writing')
 
@@ -48,14 +50,26 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
   // 会话相关状态
   const currentSession = ref<WritingSession | null>(null)
   const promptSessions = ref<WritingSession[]>([])
-  const pageState = ref<WritingPageState>('idle')
   const sessionChecking = ref(false)
+  /** 正在等 AI 结果的会话。放在这一层：切会话、切 tab 会卸载工作区，但提交仍在进行 */
+  const submittingSessions = ref(new Set<number>())
+  /** 各会话已写作的秒数，供工作区切走再切回时接着计 */
+  const elapsedBySession = new Map<number, number>()
+  /** 未保存的题目笔记（key 为题目 id）；存在即表示正在编辑 */
+  const notesDrafts = ref(new Map<number, string>())
 
-  // 每个题目的会话列表（sidebar 初始化时加载）
-  const allSessions = ref<Map<number, WritingSession[]>>(new Map())
+  /** 阶段完全由选中的题目和会话决定，不单独存一份 */
+  const pageState = computed<WritingPageState>(() =>
+    currentSession.value?.status ?? (selectedPrompt.value ? 'prompt_selected' : 'idle')
+  )
+
+  // 每个题目的会话列表（sidebar 初始化时加载）。
+  // 用 shallowRef：所有更新均整体重新赋值 .value（见下方 new Map(...) 写法），从不原地 .set，
+  // 故无需对 Map 内每个 WritingSession 做深度响应式代理，省开销。
+  const allSessions = shallowRef<Map<number, WritingSession[]>>(new Map())
 
   // UI 状态
-  const expandedFolders = ref(new Set<number>())
+  const { set: expandedFolders, toggle: toggleFolder } = useExpandableSet<number>()
 
   // ============================================================================
   // 计算属性
@@ -117,25 +131,6 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
     }
   }
 
-  /**
-   * 加载会话详情
-   */
-  async function loadSession(sessionId: number) {
-    loading.value = true
-    try {
-      const session = await WritingApi.getSession(sessionId)
-      if (session) {
-        currentSession.value = session
-        updatePageState()
-      }
-    } catch (e) {
-      writingLogger.error('加载会话失败:', e)
-      throw e
-    } finally {
-      loading.value = false
-    }
-  }
-
   // ============================================================================
   // 文件夹操作
   // ============================================================================
@@ -187,13 +182,7 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
     }
   }
 
-  function toggleFolder(id: number) {
-    if (expandedFolders.value.has(id)) {
-      expandedFolders.value.delete(id)
-    } else {
-      expandedFolders.value.add(id)
-    }
-  }
+  // toggleFolder 由 useExpandableSet 提供（见上方解构）
 
   // ============================================================================
   // 题目操作
@@ -239,9 +228,9 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
       await WritingApi.deletePrompt(id)
       prompts.value = prompts.value.filter(p => p.id !== id)
       if (selectedPrompt.value?.id === id) {
-        selectedPrompt.value = null
-        pageState.value = 'idle'
+        clearSelection()
       }
+      allSessions.value.get(id)?.forEach(s => drafts.discard(s.id))
     } catch (e) {
       writingLogger.error('删除题目失败:', e)
       throw e
@@ -282,40 +271,43 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
     }
   }
 
+  /** 每次改变选中项都递增；异步加载返回时不是最新一次选择就丢弃 */
+  let selectionSeq = 0
+
+  function clearSelection() {
+    selectionSeq++
+    selectedPrompt.value = null
+    currentSession.value = null
+    promptSessions.value = []
+    sessionChecking.value = false
+  }
+
   async function selectPrompt(prompt: WritingPrompt | null) {
-    if (!prompt) {
-      selectedPrompt.value = null
-      currentSession.value = null
-      promptSessions.value = []
-      pageState.value = 'idle'
-      return
-    }
+    clearSelection()
+    if (!prompt) return
 
     // 立即更新选中状态，右侧显示 prompt_selected
     selectedPrompt.value = prompt
-    currentSession.value = null
-    promptSessions.value = []
-    pageState.value = 'prompt_selected'
+    const seq = selectionSeq
 
     // 加载该题目下的所有会话
     sessionChecking.value = true
     try {
       const sessions = await WritingApi.getSessions(prompt.id)
+      if (seq !== selectionSeq) return
       promptSessions.value = sessions
 
       // 如果有未完成的会话，自动加载它
       const inProgressSession = sessions.find(s => s.status !== 'completed')
       if (inProgressSession) {
         const session = await WritingApi.getSession(inProgressSession.id)
-        if (session) {
-          currentSession.value = session
-          updatePageState()
-        }
+        if (seq !== selectionSeq) return
+        currentSession.value = session
       }
     } catch (e) {
       writingLogger.error('加载会话失败:', e)
     } finally {
-      sessionChecking.value = false
+      if (seq === selectionSeq) sessionChecking.value = false
     }
   }
 
@@ -327,26 +319,27 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
    * 选中一个具体的会话
    */
   async function selectSession(sessionId: number) {
+    const seq = ++selectionSeq
     sessionChecking.value = true
     try {
+      // 刚切走就切回来时，上一次的保存可能还在路上；等它落库再读，否则会读到旧内容
+      await sessionWrites.get(sessionId)?.catch(() => {})
       const session = await WritingApi.getSession(sessionId)
-      if (session) {
-        currentSession.value = session
-        // 确保 selectedPrompt 和 promptSessions 也同步
-        if (session.prompt_id != null) {
-          const prompt = prompts.value.find(p => p.id === session.prompt_id)
-          if (prompt) {
-            selectedPrompt.value = prompt
-          }
-          promptSessions.value = allSessions.value.get(session.prompt_id) || []
+      if (!session || seq !== selectionSeq) return
+      currentSession.value = session
+      // 确保 selectedPrompt 和 promptSessions 也同步
+      if (session.prompt_id != null) {
+        const prompt = prompts.value.find(p => p.id === session.prompt_id)
+        if (prompt) {
+          selectedPrompt.value = prompt
         }
-        updatePageState()
+        promptSessions.value = allSessions.value.get(session.prompt_id) || []
       }
     } catch (e) {
       writingLogger.error('加载会话失败:', e)
       throw e
     } finally {
-      sessionChecking.value = false
+      if (seq === selectionSeq) sessionChecking.value = false
     }
   }
 
@@ -355,27 +348,14 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
    */
   async function deleteSession(sessionId: number) {
     try {
-      // 先找到 prompt_id 以便同步 allSessions
-      const session = promptSessions.value.find(s => s.id === sessionId)
       await WritingApi.deleteSession(sessionId)
-      promptSessions.value = promptSessions.value.filter(s => s.id !== sessionId)
-      // 同步 allSessions
-      if (session?.prompt_id != null) {
-        const pid = session.prompt_id
-        const existing = allSessions.value.get(pid) || []
-        const updated = existing.filter(s => s.id !== sessionId)
-        const newMap = new Map(allSessions.value)
-        if (updated.length > 0) {
-          newMap.set(pid, updated)
-        } else {
-          newMap.delete(pid)
-        }
-        allSessions.value = newMap
-      }
+      drafts.discard(sessionId)
+      const others = (list: WritingSession[]) => list.filter(s => s.id !== sessionId)
+      promptSessions.value = others(promptSessions.value)
+      allSessions.value = new Map([...allSessions.value].map(([pid, list]) => [pid, others(list)]))
       // 如果删除的是当前会话，清除它
       if (currentSession.value?.id === sessionId) {
         currentSession.value = null
-        pageState.value = selectedPrompt.value ? 'prompt_selected' : 'idle'
       }
     } catch (e) {
       writingLogger.error('删除会话失败:', e)
@@ -387,23 +367,22 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
    * 创建会话并进入大纲阶段
    */
   async function startSession() {
-    if (!selectedPrompt.value) return null
+    const prompt = selectedPrompt.value
+    if (!prompt) return
 
+    const seq = selectionSeq
     loading.value = true
     try {
-      const timeLimit = TASK_TIME_LIMITS[selectedPrompt.value.task_type]
       const session = await WritingApi.createSession({
-        prompt_id: selectedPrompt.value.id,
-        time_limit: timeLimit
+        prompt_id: prompt.id,
+        time_limit: TASK_TIME_LIMITS[prompt.task_type]
       })
-      currentSession.value = session
-      promptSessions.value = [session, ...promptSessions.value]
-      // 同步 allSessions
-      const pid = selectedPrompt.value.id
-      const existing = allSessions.value.get(pid) || []
-      allSessions.value = new Map(allSessions.value).set(pid, [session, ...existing])
-      pageState.value = 'outline'
-      return session
+      const existing = allSessions.value.get(prompt.id) || []
+      allSessions.value = new Map(allSessions.value).set(prompt.id, [session, ...existing])
+      if (seq === selectionSeq) {
+        currentSession.value = session
+        promptSessions.value = [session, ...promptSessions.value]
+      }
     } catch (e) {
       writingLogger.error('创建会话失败:', e)
       throw e
@@ -412,39 +391,40 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
     }
   }
 
-  async function updateSession(payload: UpdateSessionPayload) {
-    if (!currentSession.value) return null
-
-    try {
-      const session = await WritingApi.updateSession(currentSession.value.id, payload)
-      currentSession.value = session
-      // 同步 promptSessions 中对应的记录
-      promptSessions.value = promptSessions.value.map(s =>
-        s.id === session.id ? session : s
-      )
-      // 同步 allSessions
-      if (session.prompt_id != null) {
-        const pid = session.prompt_id
-        const existing = allSessions.value.get(pid) || []
-        const newMap = new Map(allSessions.value)
-        newMap.set(pid, existing.map(s => s.id === session.id ? session : s))
-        allSessions.value = newMap
-      }
-      return session
-    } catch (e) {
-      writingLogger.error('更新会话失败:', e)
-      throw e
-    }
+  /** 把已知的改动合进内存里该会话的各份副本；是否正在看它由 id 决定 */
+  function mergeSession(id: number, patch: UpdateSessionPayload) {
+    const merge = (s: WritingSession) => s.id === id ? { ...s, ...patch } : s
+    if (currentSession.value?.id === id) currentSession.value = merge(currentSession.value)
+    promptSessions.value = promptSessions.value.map(merge)
+    allSessions.value = new Map([...allSessions.value].map(([pid, list]) => [pid, list.map(merge)]))
   }
 
-  async function completeSession(timeSpent: number) {
-    if (!currentSession.value) return null
+  /** 每个会话最近一次写入 */
+  const sessionWrites = new Map<number, Promise<void>>()
 
-    return updateSession({
-      status: 'completed',
-      time_spent: timeSpent,
-      completed_at: new Date().toISOString()
+  /**
+   * 更新会话的唯一入口。目标由调用方在发起时确定，写入期间切走也不会写错会话。
+   *
+   * 同一会话的写入按发起顺序串行：自动保存和提交会前后脚发出，并行时旧稿可能后到、盖掉提交的内容。
+   * 只合并 payload 而不用回包整行替换：回包是写入那一刻的快照，其他字段可能已经更新过。
+   */
+  function updateSession(id: number, payload: UpdateSessionPayload): Promise<void> {
+    const previous = sessionWrites.get(id) ?? Promise.resolve()
+    const write = previous.catch(() => {}).then(async () => {
+      await WritingApi.updateSession(id, payload)
+      mergeSession(id, payload)
+      drafts.settle(id, payload)
     })
+    sessionWrites.set(id, write)
+    return write
+  }
+
+  const drafts = useWritingDrafts(updateSession)
+
+  /** 记录当前会话的一次编辑（自动保存） */
+  function editDraft(field: DraftField, text: string) {
+    const session = currentSession.value
+    if (session) drafts.edit(session.id, field, text, session[field])
   }
 
   // ============================================================================
@@ -455,14 +435,18 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
    * 保存大纲并进入写作阶段
    */
   async function saveOutline(text: string) {
-    if (!currentSession.value) return null
+    if (!currentSession.value) return
+    await updateSession(currentSession.value.id, { outline: text, status: 'writing' })
+  }
 
-    const session = await updateSession({
-      outline: text,
-      status: 'writing'
+  /** 进入修改阶段。界面先切换；写库失败不影响继续修改，提交终稿时会直接写 completed */
+  function startRevision() {
+    if (!currentSession.value) return
+    const { id } = currentSession.value
+    mergeSession(id, { status: 'revision' })
+    updateSession(id, { status: 'revision' }).catch(e => {
+      writingLogger.error('更新会话状态失败:', e)
     })
-    pageState.value = 'writing'
-    return session
   }
 
   /**
@@ -480,86 +464,92 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
     }
   }
 
+  /** 标记会话处于提交中，直到 task 结束 */
+  async function whileSubmitting(sessionId: number, task: () => Promise<void>) {
+    submittingSessions.value.add(sessionId)
+    try {
+      await task()
+    } finally {
+      submittingSessions.value.delete(sessionId)
+    }
+  }
+
   /**
    * 提交初稿并触发 AI 逐段反馈
    */
   async function submitDraft(content: string) {
-    if (!currentSession.value || !selectedPrompt.value) return null
-
+    const session = currentSession.value
     const prompt = selectedPrompt.value
-    const outline = currentSession.value.outline
-    const wordCount = WritingApi.countWords(content)
+    if (!session || !prompt) return
 
-    // 先存初稿内容，但不改 status——AI 失败时不会残留"feedback 状态但 feedback 为空"的卡死态
-    await updateSession({
-      draft_content: content,
-      word_count: wordCount
+    await whileSubmitting(session.id, async () => {
+      // 先存初稿内容，但不改 status——AI 失败时不会残留"feedback 状态但 feedback 为空"的卡死态
+      await updateSession(session.id, {
+        draft_content: content,
+        word_count: WritingApi.countWords(content)
+      })
+
+      // 调用 AI 获取逐段反馈（带大纲，保持论点方向；Task 1 另带题目图表）
+      const feedback = await getParagraphFeedback(
+        prompt.prompt_text,
+        content,
+        prompt.task_type,
+        session.outline,
+        promptImage(prompt)
+      )
+
+      // AI 成功后才落 feedback + status，页面随之切到反馈
+      await updateSession(session.id, { feedback, status: 'feedback' })
     })
-
-    // 调用 AI 获取逐段反馈（带大纲，保持论点方向；Task 1 另带题目图表）
-    const feedback = await getParagraphFeedback(
-      prompt.prompt_text,
-      content,
-      prompt.task_type,
-      outline,
-      promptImage(prompt)
-    )
-
-    // AI 成功后才落 feedback + status，并切到反馈页
-    await updateSession({ feedback, status: 'feedback' })
-    pageState.value = 'feedback'
-
-    return feedback
   }
 
   /**
    * 提交终稿并触发 AI 评分
    */
-  async function submitFinal(content: string, timeSpent?: number) {
-    if (!currentSession.value || !selectedPrompt.value) return null
+  async function submitFinal(content: string, timeSpent: number) {
+    const session = currentSession.value
+    const prompt = selectedPrompt.value
+    if (!session || !prompt) return
 
-    const wordCount = WritingApi.countWords(content)
+    await whileSubmitting(session.id, async () => {
+      // 保存终稿
+      await updateSession(session.id, {
+        final_content: content,
+        word_count: WritingApi.countWords(content)
+      })
 
-    // 保存终稿
-    await updateSession({
-      final_content: content,
-      word_count: wordCount
+      // 获取最终评分
+      const scores = await getFinalScores(
+        prompt.prompt_text,
+        content,
+        prompt.task_type,
+        promptImage(prompt)
+      )
+
+      // 保存评分、时间并完成会话（单次写入）
+      await updateSession(session.id, {
+        scores,
+        status: 'completed',
+        time_spent: timeSpent,
+        completed_at: new Date().toISOString()
+      })
     })
-
-    // 获取最终评分
-    const result = await getFinalScores(
-      selectedPrompt.value.prompt_text,
-      content,
-      selectedPrompt.value.task_type,
-      promptImage(selectedPrompt.value)
-    )
-
-    // 保存评分、时间并完成会话（单次写入）
-    await updateSession({
-      scores: result.scores,
-      status: 'completed',
-      time_spent: timeSpent ?? null,
-      completed_at: new Date().toISOString()
-    })
-    pageState.value = 'completed'
-
-    return result
   }
 
   /**
    * 大纲问答（流式 + 多轮记忆，不修改大纲）
+   * outline 由组件传入编辑框里的当前文本：库里的大纲要等自动保存，会落后
    */
   function handleOutlineAsk(
+    outline: string,
     question: string,
     history: AiChatMessage[] = [],
     selectedText?: string,
     signal?: AbortSignal
   ): AsyncGenerator<string> {
-    if (!currentSession.value || !selectedPrompt.value) {
-      throw new Error('No active session')
+    if (!selectedPrompt.value) {
+      throw new Error('No selected prompt')
     }
-
-    const outline = currentSession.value.outline || ''
 
     return streamOutlineQuestion(
       selectedPrompt.value.prompt_text,
@@ -576,14 +566,13 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
    * 编辑大纲选中文本
    */
   async function handleOutlineEdit(
+    outline: string,
     selectedText: string,
     instruction: string
   ): Promise<{ reply: string; modified: string }> {
-    if (!currentSession.value || !selectedPrompt.value) {
-      throw new Error('No active session')
+    if (!selectedPrompt.value) {
+      throw new Error('No selected prompt')
     }
-
-    const outline = currentSession.value.outline || ''
 
     return editOutlineText(
       selectedPrompt.value.prompt_text,
@@ -642,62 +631,6 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
   }
 
   // ============================================================================
-  // 页面状态管理
-  // ============================================================================
-
-  /**
-   * 根据 session 状态映射到页面状态
-   */
-  function updatePageState() {
-    if (!currentSession.value) {
-      pageState.value = selectedPrompt.value ? 'prompt_selected' : 'idle'
-      return
-    }
-
-    const status = currentSession.value.status
-    switch (status) {
-      case 'outline':
-        pageState.value = 'outline'
-        break
-      case 'writing':
-        pageState.value = 'writing'
-        break
-      case 'feedback':
-        pageState.value = 'feedback'
-        break
-      case 'revision':
-        pageState.value = 'revision'
-        break
-      case 'completed':
-        pageState.value = 'completed'
-        break
-      default:
-        pageState.value = 'prompt_selected'
-    }
-  }
-
-  function setPageState(state: WritingPageState) {
-    pageState.value = state
-  }
-
-  // ============================================================================
-  // 辅助函数
-  // ============================================================================
-
-  function clearSession() {
-    currentSession.value = null
-    pageState.value = selectedPrompt.value ? 'prompt_selected' : 'idle'
-  }
-
-  /**
-   * 取消选中会话（不清除 selectedPrompt）
-   */
-  function deselectSession() {
-    currentSession.value = null
-    pageState.value = 'idle'
-  }
-
-  // ============================================================================
   // 返回
   // ============================================================================
 
@@ -712,6 +645,9 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
     promptSessions,
     allSessions,
     pageState,
+    submittingSessions,
+    elapsedBySession,
+    notesDrafts,
     expandedFolders,
 
     // 计算属性
@@ -719,7 +655,6 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
 
     // 数据加载
     loadData,
-    loadSession,
 
     // 文件夹操作
     createFolder,
@@ -737,24 +672,23 @@ export function useWritingData(options: UseWritingDataOptions = {}) {
 
     // 会话操作
     selectSession,
-    deselectSession,
     deleteSession,
     startSession,
     updateSession,
-    completeSession,
+
+    // 草稿自动保存
+    editDraft,
+    restoreDraft: drafts.restore,
+    flushDrafts: drafts.flush,
 
     // 内容操作
     saveOutline,
+    startRevision,
     submitDraft,
     submitFinal,
     handleOutlineAsk,
     handleOutlineEdit,
     handleEssayAsk,
-    handleEssayEdit,
-
-    // 状态管理
-    updatePageState,
-    setPageState,
-    clearSession
+    handleEssayEdit
   }
 }

@@ -57,9 +57,10 @@ IELTS学习应用 - Vue3前端 + 最小化Flask后端，实现间隔重复记忆
 - **SSH**: `ssh root@8.152.193.35`
 - **域名**: `mieltsm.top`（HTTPS，Let's Encrypt）
 - **部署目录**: `/opt/vocabulary_app/`
-- **CI/CD**: GitHub Actions（`.github/workflows/deploy.yml`）— push 到 `main` 自动部署（git pull → pip install → npm ci + build → 重启后端 + reload nginx）
-- **后端服务**: systemd `vocabulary-backend`，gunicorn 2 workers，端口 5001
-- **nginx**: `www-data` 用户，配置文件 `/etc/nginx/sites-enabled/vocabulary-app`，静态文件 + `/api/` 反代 + `/tts-cache/` 静态服务
+- **CI/CD**: GitHub Actions（`.github/workflows/deploy.yml`）— push 到 `main` 先跑测试，通过后在服务器执行 `scripts/deploy.sh`（拉代码 → 装依赖 → 构建 → 替换 → 探活，任一步失败自动回滚）
+- **不在 CI 内、需手动执行**：数据库迁移、Edge Functions、nginx、systemd，步骤见 **[deploy/README.md](deploy/README.md)**。**禁止 `supabase db push`**：线上没有迁移历史表，它会从 baseline 重放
+- **后端服务**: systemd `vocabulary-backend`（`deploy/vocabulary-backend.service`），gunicorn **单 worker** 16 线程，端口 5001。生成任务的状态在进程内存里，不能改成多 worker
+- **nginx**: `www-data` 用户，配置文件 `/etc/nginx/sites-enabled/vocabulary-app`（仓库副本 `deploy/nginx-vocabulary-app.conf`），静态文件 + `/api/` 反代 + `/tts-cache/` 静态服务
 - **后端环境变量**: `backend/.env`（python-dotenv 加载）
 - **运行环境**: Python 3.9.5、Node v24.13.0
 - **部署策略**: 原子替换前端（dist_new → dist），后端 SIGHUP graceful reload，含健康检查 + 自动回滚
@@ -81,7 +82,6 @@ cd frontend && npm run dev
 ```
 app.py                        # Flask 入口（CORS/请求限制/健康检查）
 extensions.py                 # SQLAlchemy 引擎 + session 管理
-exceptions.py                 # 自定义异常类（AppError）
 middleware/user_context.py    # JWT 验证（JWKS P-256 + HS256 fallback）
 api/ai.py                     # 外部 AI 代理（chat 同步+流式 / STT / TTS），上游 4xx 透传、5xx 归一 502
 api/generation.py             # 关系生成/停止/进度 API（SSE 空闲超时 5min）
@@ -96,9 +96,9 @@ generators/                   # 5种关系生成器
   confused_generator.py       # 易混淆（编辑距离 + 语义检查）
   topic_generator.py          # 主题（WordNet 语义层级聚类）
 services/generation_service.py  # 生成任务管理（线程安全 + 优雅关闭）
-models/word.py                # SQLAlchemy 模型
 utils/response.py             # 统一 API 响应格式（api_success/api_error）
-tests/                        # pytest（AI 代理状态码契约）
+utils/error_handlers.py       # 全局异常处理（HTTPException 保留原状态码，其余 500）
+tests/                        # pytest（AI 代理契约 / 生成器增量等价 / 任务调度 / 错误处理）
 ```
 
 ### 前端 `frontend/src/` (Feature-Sliced Design)
@@ -112,7 +112,7 @@ shared/
   core/             # SM-2 算法、拼写强度算法、负荷均衡（TypeScript）
   services/         # 业务编排（wordResultService）+ AI 服务（ai.ts / aiTranscription.ts 经 Flask /api/ai/*）
   types/            # TypeScript 类型
-  composables/      # 可组合函数（15 个）
+  composables/      # 可组合函数
   components/       # 通用组件（base, charts, controls, feedback, layout）
   config/           # 配置（env, supabase, echarts, sourceLanguage）
   constants/        # 常量（version.ts）
@@ -127,9 +127,9 @@ shared/
 **迁移规范**：`supabase/migrations/` 中 baseline 文件（`00000000000*`）记录初始状态，不可修改；Schema 变更只通过新增迁移文件（时间戳前缀）实现。二者不可混用。
 
 - 15 张表：words, words_relations, current_progress, user_config, relation_generation_log, speaking_topics, speaking_questions, speaking_records, writing_folders, writing_prompts, writing_sessions, review_history, ai_prompt_cache, course_progress, ai_review_sessions
-- 12 个视图：stats_words_raw, stats_next/spell_next_review_distribution, stats_elapsed_time/review_count/added_date/interval_distribution, stats_mastered_overview, stats_daily_activity, stats_hourly_distribution, word_source_stats, relation_stats, stats_interval_distribution
-- 6 个函数：update_updated_at(), get_daily_spell_loads(), handle_new_user(), delete_words_cascade(), batch_reschedule_review(), batch_reschedule_spell()
-- 4 个触发器：trg_user_config_updated_at, on_auth_user_created, trg_course_progress_updated_at, trg_ai_review_sessions_updated_at
+- 12 个视图：stats_words_raw, stats_next_review_distribution, stats_spell_next_review_distribution, stats_elapsed_time_distribution, stats_review_count_distribution, stats_added_date_distribution, stats_interval_distribution, stats_mastered_overview, stats_daily_activity, stats_hourly_distribution, word_source_stats, relation_stats
+- 9 个函数：update_updated_at(), handle_new_user(), get_daily_spell_loads(), get_daily_review_loads(), get_words_fingerprint(), delete_words_cascade(), delete_source_cascade(), batch_reschedule_review(), batch_reschedule_spell()
+- 5 个触发器：trg_user_config_updated_at, on_auth_user_created, trg_course_progress_updated_at, trg_ai_review_sessions_updated_at, trg_words_updated_at
 - 2 个 Storage Bucket：speaking-audios, writing-images
 - 4 个 Edge Functions：adjust-max-prep-days, delete-source, fetch-definition, quick-add-word（LLM/STT/TTS 代理已迁到 Flask `/api/ai/*`）
 
@@ -138,7 +138,7 @@ shared/
 | 类型 | 用途 |
 |------|------|
 | Pinia Store | 全局状态 (useWordEditorStore, useReviewStore) |
-| Context | 组件树通信 (useReviewContext, useSpeakingContext, useWritingContext) |
+| Context | 组件树通信 (useSpeakingContext, useWritingContext) |
 
 ## 样式系统
 
@@ -202,6 +202,8 @@ AI_DEFAULT_TTS_VOICE=alloy                    # TTS 声音（OpenAI: alloy 系�
 ## 核心文档
 
 - **[数据库 Schema](docs/database-schema.md)** — 表、视图、函数、Storage、Edge Functions 完整定义
+- **[部署手册](deploy/README.md)** — 迁移、Edge Functions、nginx、systemd 的手动步骤
+- **[重构记录](docs/refactoring-plan.md)** — 最近一轮评估结论、已裁决不做的事、剩余待办
 
 ## 课程模块
 
@@ -252,12 +254,15 @@ courses/                # 仅保留学习资料，不再作为页面源
 
 ### 持久化架构
 
-课程练习状态采用**URL 无关 + 向前兼容 + Supabase 真相源**设计：
-- **Storage key**：`exercise.${courseId}.${lessonId}`（不与 URL 耦合，未来重构 URL 结构不丢数据）
-- **Envelope 格式**：`{ schemaVersion, updatedAt, data, ...unknownFields }`，未知字段透传保存
-- **Supabase 持久化**：完整练习状态（含 AI 批改结果）上行到 `course_progress.progress._exercises[lessonId]`
-- **合并策略**：加载时比较 localStorage 与 Supabase 的 `updatedAt`，取较新的；同时保留较旧的一方被更新到最新
-- 实现：`frontend/src/features/courses/composables/useExerciseState.ts` + `useCourseExerciseSync.ts`
+`course_progress.progress`（JSONB）是唯一真相源，按课程一行，装打卡和各课时练习状态：
+- **练习状态**：`_exercises[lessonId]`，信封 `{ schemaVersion, updatedAt, data }`，含 AI 批改结果
+- **写入只走 `updateCourseProgress(courseId, updater)`**：读最新行 → 改自己那部分 → 写回；读失败绝不写，未知键原样保留
+- **失败重试**：`useRetryingSync` 负责退避重试、恢复联网 / 切后台时立即补发、连续失败只提示一次
+- 不使用 `localStorage`：作答要等云端数据加载完才能写，避免旧副本盖掉新答案
+
+### 释义索引
+
+课时 JSON 里的 `data-def` 由 Vite 插件 `courseDefinitions()` 汇总成 `uk/definitions.json`（dev 与 build 都会生成，不入库），供点词气泡查询。
 
 ### 课程生成
 
@@ -280,9 +285,14 @@ courses/                # 仅保留学习资料，不再作为页面源
 - 关系生成通过后端 API 触发，前端设置页面提供 UI 控件
 - 释义爬取通过 Edge Function (`fetch-definition`) 代理，前端加粗
 - TTS 音频缓存：非英语单词首次播放经 Flask `/api/ai/synthesize` 合成后缓存到阿里云服务器（`/tts-cache/{source}/{sha256}.mp3`），后续直接从 nginx 静态文件获取
-- 当前版本号 `v2.1.55`，定义在 `frontend/src/shared/constants/version.ts`，每次 commit 须更新
+- 当前版本号以 `frontend/src/shared/constants/version.ts` 的 `APP_VERSION` 为准（单一来源），每次 commit 须更新
 - 写作 AI 的 Task 1 图表走多模态消息（`shared/utils/image.ts` 压缩成 data URI）；模型不支持 vision 时后端透传 4xx，前端自动去图重试一次并 toast 提示
 - `shared/utils/image.ts` 有两条互不相干的压缩链路：`fetchImageAsDataUri`（发给模型的副本，1600px 起逐级降质，有 700KB 字节预算）与 `compressImageFile`（上传前压缩原图，2000px / JPEG q0.85，压不小就回退原文件）。参数不通用，改动时别互相套用
+- 视图必须带 `security_invoker`：`CREATE OR REPLACE VIEW` 漏写会以属主身份执行、绕过 RLS，未登录即可读写全部单词
+- 写作未提交的内容由 `useWritingDrafts` 自动保存：本机 `writing.draft.{sessionId}.{field}` + 节流写库；AI 结果按发起时的 session id 落库
+- 词库缓存在 IndexedDB（`features/vocabulary/cache/`），按 `updated_at` 水位增量同步；改动 `words` 表结构后要升缓存版本
+- 首页除「单词」外的 tab 都是异步组件（`shared/utils/lazyPage.ts`）；`/speaking`、`/writing`、`/settings` 只是跳回对应 tab 的入口
+- 所有「回车提交」的输入框用 `@keydown.enter` + `isImeEnter`（`shared/utils/ime.ts`），否则中文输入法选词的回车会误提交
 - 课程页面复用主站的 Supabase 登录会话，用户需先在主站登录；未登录仍可浏览但练习无法同步到云端
 - 课时 JSON 的所有 `.uk-word` / `.term` 元素必须带 `data-def` 属性提供释义（单词点击气泡需要）
 - 新增课时同步更新 `frontend/src/features/courses/data/lessons.ts` 的索引数据

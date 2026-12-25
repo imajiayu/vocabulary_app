@@ -49,13 +49,7 @@ export class WritingApi {
 
     throwIfError(error, '获取文件夹失败')
 
-    return (data || []).map(row => ({
-      id: row.id as number,
-      user_id: row.user_id as string,
-      name: row.name as string,
-      sort_order: row.sort_order as number,
-      created_at: row.created_at as string
-    }))
+    return (data || []).map(row => this.mapFolder(row as Record<string, unknown>))
   }
 
   /**
@@ -75,13 +69,7 @@ export class WritingApi {
 
     throwIfError(error, '创建文件夹失败')
 
-    return {
-      id: data.id as number,
-      user_id: data.user_id as string,
-      name: data.name as string,
-      sort_order: data.sort_order as number,
-      created_at: data.created_at as string
-    }
+    return this.mapFolder(data as Record<string, unknown>)
   }
 
   /**
@@ -99,13 +87,7 @@ export class WritingApi {
 
     throwIfError(error, '更新文件夹失败')
 
-    return {
-      id: data.id as number,
-      user_id: data.user_id as string,
-      name: data.name as string,
-      sort_order: data.sort_order as number,
-      created_at: data.created_at as string
-    }
+    return this.mapFolder(data as Record<string, unknown>)
   }
 
   /**
@@ -161,17 +143,7 @@ export class WritingApi {
 
     throwIfError(error, '获取题目失败')
 
-    return (data || []).map(row => ({
-      id: row.id as number,
-      user_id: row.user_id as string,
-      folder_id: row.folder_id as number | null,
-      task_type: row.task_type as 1 | 2,
-      prompt_text: row.prompt_text as string,
-      image_url: row.image_url as string | null,
-      notes: row.notes as string | null,
-      sort_order: row.sort_order as number,
-      created_at: row.created_at as string
-    }))
+    return (data || []).map(row => this.mapPrompt(row as Record<string, unknown>))
   }
 
   /**
@@ -196,17 +168,7 @@ export class WritingApi {
 
     throwIfError(error, '获取题目失败')
 
-    return (data || []).map(row => ({
-      id: row.id as number,
-      user_id: row.user_id as string,
-      folder_id: row.folder_id as number | null,
-      task_type: row.task_type as 1 | 2,
-      prompt_text: row.prompt_text as string,
-      image_url: row.image_url as string | null,
-      notes: row.notes as string | null,
-      sort_order: row.sort_order as number,
-      created_at: row.created_at as string
-    }))
+    return (data || []).map(row => this.mapPrompt(row as Record<string, unknown>))
   }
 
   /**
@@ -242,17 +204,7 @@ export class WritingApi {
       throwIfError(error, '创建题目失败')
     }
 
-    return {
-      id: data.id as number,
-      user_id: data.user_id as string,
-      folder_id: data.folder_id as number | null,
-      task_type: data.task_type as 1 | 2,
-      prompt_text: data.prompt_text as string,
-      image_url: data.image_url as string | null,
-      notes: data.notes as string | null,
-      sort_order: data.sort_order as number,
-      created_at: data.created_at as string
-    }
+    return this.mapPrompt(data as Record<string, unknown>)
   }
 
   /**
@@ -270,17 +222,7 @@ export class WritingApi {
 
     throwIfError(error, '更新题目失败')
 
-    return {
-      id: data.id as number,
-      user_id: data.user_id as string,
-      folder_id: data.folder_id as number | null,
-      task_type: data.task_type as 1 | 2,
-      prompt_text: data.prompt_text as string,
-      image_url: data.image_url as string | null,
-      notes: data.notes as string | null,
-      sort_order: data.sort_order as number,
-      created_at: data.created_at as string
-    }
+    return this.mapPrompt(data as Record<string, unknown>)
   }
 
   /**
@@ -298,17 +240,7 @@ export class WritingApi {
 
     throwIfError(error, '更新笔记失败')
 
-    return {
-      id: data.id as number,
-      user_id: data.user_id as string,
-      folder_id: data.folder_id as number | null,
-      task_type: data.task_type as 1 | 2,
-      prompt_text: data.prompt_text as string,
-      image_url: data.image_url as string | null,
-      notes: data.notes as string | null,
-      sort_order: data.sort_order as number,
-      created_at: data.created_at as string
-    }
+    return this.mapPrompt(data as Record<string, unknown>)
   }
 
   /**
@@ -442,22 +374,38 @@ export class WritingApi {
   /**
    * 映射 session 行数据为 WritingSession
    */
+  private static mapFolder(row: Record<string, unknown>): WritingFolder {
+    return {
+      id: row.id as number,
+      user_id: row.user_id as string,
+      name: row.name as string,
+      sort_order: row.sort_order as number,
+      created_at: row.created_at as string
+    }
+  }
+
+  private static mapPrompt(row: Record<string, unknown>): WritingPrompt {
+    return {
+      id: row.id as number,
+      user_id: row.user_id as string,
+      folder_id: row.folder_id as number | null,
+      task_type: row.task_type as 1 | 2,
+      prompt_text: row.prompt_text as string,
+      image_url: row.image_url as string | null,
+      notes: row.notes as string | null,
+      sort_order: row.sort_order as number,
+      created_at: row.created_at as string
+    }
+  }
+
   private static mapSession(data: Record<string, unknown>): WritingSession {
     return {
       id: data.id as number,
       user_id: data.user_id as string,
       prompt_id: data.prompt_id as number | null,
-      prompt: data.writing_prompts ? {
-        id: (data.writing_prompts as Record<string, unknown>).id as number,
-        user_id: (data.writing_prompts as Record<string, unknown>).user_id as string,
-        folder_id: (data.writing_prompts as Record<string, unknown>).folder_id as number | null,
-        task_type: (data.writing_prompts as Record<string, unknown>).task_type as 1 | 2,
-        prompt_text: (data.writing_prompts as Record<string, unknown>).prompt_text as string,
-        image_url: (data.writing_prompts as Record<string, unknown>).image_url as string | null,
-        notes: (data.writing_prompts as Record<string, unknown>).notes as string | null,
-        sort_order: (data.writing_prompts as Record<string, unknown>).sort_order as number,
-        created_at: (data.writing_prompts as Record<string, unknown>).created_at as string
-      } : undefined,
+      prompt: data.writing_prompts
+        ? this.mapPrompt(data.writing_prompts as Record<string, unknown>)
+        : undefined,
       time_limit: data.time_limit as number,
       time_spent: data.time_spent as number | null,
       status: data.status as WritingSession['status'],

@@ -58,7 +58,6 @@
     <!-- 交互组件 -->
     <WordEditorModal v-if="lesson" />
     <CourseChat v-if="lesson" />
-    <CourseNoteSticky v-if="lesson" :course="courseId" :lesson-id="lessonId" />
   </div>
 </template>
 
@@ -79,7 +78,6 @@ import {
 import LessonRenderer from '@/features/courses/components/LessonRenderer.vue'
 import WordEditorModal from '@/features/vocabulary/editor/WordEditorModal.vue'
 import CourseChat from '@/features/courses/components/interactions/CourseChat.vue'
-import CourseNoteSticky from '@/features/courses/components/CourseNoteSticky.vue'
 import AlphabetPanel from '@/features/courses/components/AlphabetPanel.vue'
 import CourseTopBar from '@/features/courses/components/navigation/CourseTopBar.vue'
 import { useWordEditorStore } from '@/features/vocabulary/stores/wordEditor'
@@ -130,9 +128,14 @@ async function handleWordClick(e: MouseEvent) {
   })
 }
 
+let isUnmounted = false
 onMounted(async () => {
+  // 必须在 await 之前注册：等待期间离开页面的话，卸载钩子已经跑过，之后注册的监听没人移除
+  document.addEventListener('click', handleWordClick)
+
   // URL 直接进入课时页：检查准入，无对应语言 source 则跳回主页
   const access = await checkCourseAccess(config.value)
+  if (isUnmounted) return
   if (!access.allowed) {
     toast.warning(access.reason || '无法进入该课程')
     router.push('/')
@@ -141,16 +144,16 @@ onMounted(async () => {
   loadSources()
   // 后台预热跨课程释义索引，等用户选词/点词时已构建完毕
   prefetchCourseDefinitions(config.value.lang)
-  document.addEventListener('click', handleWordClick)
 })
 
 onBeforeUnmount(() => {
+  isUnmounted = true
   document.removeEventListener('click', handleWordClick)
 })
 
 // 错误态的"返回目录"：写入 activeTab 后跳 `/`，HomePage 恢复为对应课程 tab
 function returnToCourseIndex() {
-  localStorage.setItem('activeTab', 'course-uk')
+  localStorage.setItem('activeTab', config.value.tabId)
   router.push('/')
 }
 

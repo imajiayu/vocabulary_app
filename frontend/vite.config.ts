@@ -1,10 +1,11 @@
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
+import { courseDefinitions } from './src/features/courses/build/definitionsPlugin'
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [vue(), courseDefinitions()],
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
@@ -40,5 +41,13 @@ export default defineConfig({
       },
     },
     chunkSizeWarningLimit: 500,
+  },
+  test: {
+    // 固定的假凭证：单测不依赖 .env.local（CI 干净检出也能跑），也绝不会连到真实 Supabase
+    env: {
+      VITE_SUPABASE_URL: 'http://localhost:54321',
+      VITE_SUPABASE_ANON_KEY: 'test-anon-key',
+      VITE_API_BASE_URL: '',
+    },
   },
 })

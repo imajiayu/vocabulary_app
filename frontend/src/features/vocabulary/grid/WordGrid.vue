@@ -85,16 +85,21 @@ import { ChevronUp, ChevronDown, Square, CheckSquare, Trash2 } from 'lucide-vue-
 import type { Word } from '@/shared/types';
 import { api } from '@/shared/api';
 import { logger } from '@/shared/utils/logger';
-import { deleteTtsCache } from '@/shared/utils/playWordAudio';
-import { getSourceLangConfig } from '@/shared/config/sourceLanguage';
+import { deleteTtsCacheForWords } from '@/shared/utils/audio/ttsCacheCleanup';
 import { useSettings } from '@/shared/composables/useSettings';
+import { useToast } from '@/shared/composables/useToast';
+import { useConfirm } from '@/shared/composables/useConfirm';
 
 const log = logger.create('WordGrid');
+const toast = useToast();
+const { confirm } = useConfirm();
 
 interface Props {
     words: Word[];
     filteredWords: Word[];
     searchQuery: string;
+    /** 筛选条件的签名（含搜索词） */
+    filterKey: string;
 }
 
 const props = defineProps<Props>();
@@ -102,6 +107,7 @@ const props = defineProps<Props>();
 const emit = defineEmits<{
     showDetail: [word: Word];
     batchDelete: [ids: number[]];
+    batchUpdate: [words: Word[]];
 }>();
 
 const animatingIds = ref(new Set<number>());
@@ -214,8 +220,8 @@ const sortedWords = computed(() => {
 
 const visibleWords = computed(() => sortedWords.value.slice(0, renderCount.value));
 
-// 筛选/搜索/排序条件变化时重置 renderCount（加载新数据时不重置，避免列表闪回）
-watch([() => props.filteredWords, () => props.searchQuery, sortFieldIndex, sortOrderIndex], () => {
+// 只在筛选/搜索/排序条件变化时回到第一批；单词数据更新不能动，否则会丢失滚动位置
+watch([() => props.filterKey, sortFieldIndex, sortOrderIndex], () => {
   renderCount.value = RENDER_BATCH;
 });
 
@@ -368,18 +374,14 @@ const handleBatchToggleSpell = async () => {
         const idsToUpdate = Array.from(selectedWordIds.value);
         const updatedWords = await api.words.batchUpdateDirect(idsToUpdate, { stop_spell: newStatus });
 
-        updatedWords.forEach(updatedWord => {
-            const index = props.words.findIndex(w => w.id === updatedWord.id);
-            if (index !== -1) {
-                Object.assign(props.words[index], updatedWord);
-            }
-        });
+        // 交由父页面统一更新 words 数组 + 缓存同步（避免直接 mutate props 绕过缓存）
+        emit('batchUpdate', updatedWords);
 
         selectedWordIds.value.clear();
         isSelectionMode.value = false;
     } catch (error) {
         log.error('Batch toggle spell failed:', error);
-        alert(`批量${action}失败，请稍后重试`);
+        toast.error(`批量${action}失败，请稍后重试`);
     } finally {
         isBatchOperating.value = false;
     }
@@ -397,20 +399,15 @@ const handleBatchToggleReview = async () => {
         const idsToUpdate = Array.from(selectedWordIds.value);
         const updatedWords = await api.words.batchUpdateDirect(idsToUpdate, { stop_review: newStatus });
 
-        // 更新本地单词数据
-        updatedWords.forEach(updatedWord => {
-            const index = props.words.findIndex(w => w.id === updatedWord.id);
-            if (index !== -1) {
-                Object.assign(props.words[index], updatedWord);
-            }
-        });
+        // 交由父页面统一更新 words 数组 + 缓存同步（避免直接 mutate props 绕过缓存）
+        emit('batchUpdate', updatedWords);
 
         // 清空选择并退出多选模式
         selectedWordIds.value.clear();
         isSelectionMode.value = false;
     } catch (error) {
         log.error('Batch toggle review failed:', error);
-        alert(`批量${action}失败，请稍后重试`);
+        toast.error(`批量${action}失败，请稍后重试`);
     } finally {
         isBatchOperating.value = false;
     }
@@ -421,29 +418,18 @@ const handleBatchDelete = async () => {
     if (selectedWordIds.value.size === 0) return;
 
     const confirmMessage = `确定要删除选中的 ${selectedWordIds.value.size} 个单词吗？此操作不可恢复。`;
-    if (!confirm(confirmMessage)) return;
+    if (!(await confirm({ message: confirmMessage, danger: true }))) return;
 
     isBatchOperating.value = true;
     try {
         const idsToDelete = Array.from(selectedWordIds.value);
         await api.words.batchDeleteDirect(idsToDelete);
 
-        // 清理 TTS 缓存（fire-and-forget）
+        // 清理 TTS 缓存（fire-and-forget，按 source 分组）
         const { settings } = useSettings()
         const customSources = settings.value?.sources?.customSources || {}
         const wordsToDelete = props.words.filter(w => selectedWordIds.value.has(w.id))
-        const bySource = new Map<string, string[]>()
-        for (const w of wordsToDelete) {
-            if (!w.source) continue
-            const ttsLang = getSourceLangConfig(w.source, customSources).ttsLang
-            if (!ttsLang) continue
-            const arr = bySource.get(w.source) || []
-            arr.push(w.word)
-            bySource.set(w.source, arr)
-        }
-        for (const [source, words] of bySource) {
-            deleteTtsCache(words, source)
-        }
+        deleteTtsCacheForWords(wordsToDelete, customSources)
 
         // 通知父组件批量删除成功
         emit('batchDelete', idsToDelete);
@@ -453,7 +439,7 @@ const handleBatchDelete = async () => {
         isSelectionMode.value = false;
     } catch (error) {
         log.error('Batch delete failed:', error);
-        alert('批量删除失败，请稍后重试');
+        toast.error('批量删除失败，请稍后重试');
     } finally {
         isBatchOperating.value = false;
     }
@@ -461,13 +447,6 @@ const handleBatchDelete = async () => {
 </script>
 
 <style scoped>
-.word-grid-container {
-    background: white;
-    border-radius: 0.75rem;
-    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-    padding: 1.5rem;
-}
-
 .section-header {
     margin-bottom: 1rem;
 }

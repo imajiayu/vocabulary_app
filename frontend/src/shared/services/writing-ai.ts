@@ -18,10 +18,15 @@ import {
   type CallAIOptions,
   type ChatMessage,
 } from './ai'
-import type { ParagraphFeedback, ParagraphIssue, WritingScores } from '@/shared/types/writing'
+import type {
+  ParagraphFeedback,
+  ParagraphIssue,
+  WritingScoreDimension,
+  WritingScores,
+} from '@/shared/types/writing'
 import { logger } from '@/shared/utils/logger'
 import { parseJsonResponse } from '@/shared/utils/json'
-import { countWords } from '@/shared/utils/text'
+import { countWords, fillTemplate } from '@/shared/utils/text'
 import { fetchImageAsDataUri, ImageTooLargeError } from '@/shared/utils/image'
 import {
   PARAGRAPH_IMPROVEMENT_PROMPT,
@@ -226,7 +231,22 @@ export function ieltsRoundOverall(avg: number): number {
   return floor + 1
 }
 
-function computeOverall(scores: Omit<WritingScores, 'overall'>): number {
+/** 把 LLM 给的分项分数收敛到合法 band：1-9、0.5 为单位；不是分数就抛错 */
+function normalizeBand(value: unknown): number {
+  const score = typeof value === 'number' ? value : parseFloat(String(value))
+  if (!Number.isFinite(score)) throw new Error(`无效的分项分数: ${JSON.stringify(value)}`)
+  return Math.round(Math.min(9, Math.max(1, score)) * 2) / 2
+}
+
+/** Task 2 第一项的官方名称是 Task Response，模型偶尔会照官方名写键 */
+function pickDimension(source: Record<string, unknown>, key: WritingScoreDimension): unknown {
+  return source[key] ?? (key === 'taskAchievement' ? source.taskResponse : undefined)
+}
+
+const nonEmptyText = (value: unknown): string | undefined =>
+  typeof value === 'string' && value.trim() ? value.trim() : undefined
+
+function computeOverall(scores: Record<WritingScoreDimension, number>): number {
   const avg = (
     scores.taskAchievement +
     scores.coherenceCohesion +
@@ -249,11 +269,12 @@ export async function getParagraphFeedback(
   const paragraphs = splitParagraphs(essay)
   const numberedEssay = formatEssayForPrompt(paragraphs)
 
-  const systemPrompt = PARAGRAPH_IMPROVEMENT_PROMPT
-    .replace('{taskType}', String(taskType))
-    .replace('{prompt}', promptText)
-    .replace('{outline}', outline?.trim() || '（学生未提供大纲）')
-    .replace('{essay}', numberedEssay)
+  const systemPrompt = fillTemplate(PARAGRAPH_IMPROVEMENT_PROMPT, {
+    taskType,
+    prompt: promptText,
+    outline: outline?.trim() || '（学生未提供大纲）',
+    essay: numberedEssay
+  })
 
   const response = await callAIWithImage(
     systemPrompt,
@@ -278,6 +299,9 @@ export async function getParagraphFeedback(
   let arr: unknown[] = []
   if (Array.isArray(parsed)) {
     arr = parsed
+  } else if (parsed && typeof parsed === 'object' && typeof (parsed as Record<string, unknown>).improved === 'string') {
+    // 只有一段时模型可能直接返回该段的对象；要先认出它，否则下面会把 issues 当成段落数组
+    arr = [parsed]
   } else if (parsed && typeof parsed === 'object') {
     for (const value of Object.values(parsed)) {
       if (Array.isArray(value)) { arr = value; break }
@@ -320,25 +344,28 @@ export async function getParagraphFeedback(
 }
 
 /**
- * 获取最终评分（overall 由本函数按 IELTS 规则计算，不从 LLM 取）
+ * 获取最终评分，含总结与逐项点评（overall 由本函数按 IELTS 规则计算，不从 LLM 取）
+ *
+ * 任一分项无效即抛错：调用方会把结果连同 completed 状态一起落库，残缺的分数存进去就没法重评了。
  */
 export async function getFinalScores(
   promptText: string,
   finalEssay: string,
   taskType: 1 | 2,
   image?: WritingImageOptions
-): Promise<{ scores: WritingScores; summary: string }> {
+): Promise<WritingScores> {
   const wordCount = countWords(finalEssay)
   const minWords = TASK_MIN_WORDS[taskType]
   const rubric = taskType === 1 ? TASK1_RUBRIC : TASK2_RUBRIC
 
-  const systemPrompt = FINAL_SCORING_PROMPT
-    .replace(/\{taskType\}/g, String(taskType))
-    .replace('{prompt}', promptText)
-    .replace('{wordCount}', String(wordCount))
-    .replace(/\{minWords\}/g, String(minWords))
-    .replace('{rubric}', rubric)
-    .replace('{finalEssay}', finalEssay)
+  const systemPrompt = fillTemplate(FINAL_SCORING_PROMPT, {
+    taskType,
+    prompt: promptText,
+    wordCount,
+    minWords,
+    rubric,
+    finalEssay
+  })
 
   const response = await callAIWithImage(
     systemPrompt,
@@ -353,27 +380,34 @@ export async function getFinalScores(
 
   try {
     const parsed = parseJsonResponse<{
-      scores: Omit<WritingScores, 'overall'> & { overall?: number }
-      feedback?: unknown
-      summary: string
+      scores: Record<string, unknown>
+      feedback?: Record<string, unknown>
+      summary?: unknown
     }>(response)
 
-    const fourScores: Omit<WritingScores, 'overall'> = {
-      taskAchievement: parsed.scores.taskAchievement,
-      coherenceCohesion: parsed.scores.coherenceCohesion,
-      lexicalResource: parsed.scores.lexicalResource,
-      grammaticalRange: parsed.scores.grammaticalRange,
+    const band = (key: WritingScoreDimension) => normalizeBand(pickDimension(parsed.scores, key))
+    const comment = (key: WritingScoreDimension) => nonEmptyText(pickDimension(parsed.feedback ?? {}, key))
+
+    const scores = {
+      taskAchievement: band('taskAchievement'),
+      coherenceCohesion: band('coherenceCohesion'),
+      lexicalResource: band('lexicalResource'),
+      grammaticalRange: band('grammaticalRange'),
     }
 
     return {
-      scores: {
-        ...fourScores,
-        overall: computeOverall(fourScores),
+      ...scores,
+      overall: computeOverall(scores),
+      summary: nonEmptyText(parsed.summary),
+      feedback: {
+        taskAchievement: comment('taskAchievement'),
+        coherenceCohesion: comment('coherenceCohesion'),
+        lexicalResource: comment('lexicalResource'),
+        grammaticalRange: comment('grammaticalRange'),
       },
-      summary: parsed.summary,
     }
   } catch (error) {
-    log.error('解析 AI 评分失败:', response)
+    log.error('解析 AI 评分失败:', error, response)
     throw new Error('AI 评分格式错误，请重试')
   }
 }
@@ -401,9 +435,10 @@ export async function* streamWritingQuestion(
   signal?: AbortSignal,
   image?: WritingImageOptions
 ): AsyncGenerator<string> {
-  const systemPrompt = POST_FINAL_QA_PROMPT
-    .replace('{prompt}', promptText)
-    .replace('{essayContext}', essayContext)
+  const systemPrompt = fillTemplate(POST_FINAL_QA_PROMPT, {
+    prompt: promptText,
+    essayContext
+  })
 
   yield* streamAIWithImage(
     systemPrompt,
@@ -424,11 +459,12 @@ export async function editWritingText(
   instruction: string,
   image?: WritingImageOptions
 ): Promise<string> {
-  const systemPrompt = EDIT_TEXT_PROMPT
-    .replace('{prompt}', promptText)
-    .replace('{essayContext}', essayContext)
-    .replace('{selectedText}', selectedText)
-    .replace('{instruction}', instruction)
+  const systemPrompt = fillTemplate(EDIT_TEXT_PROMPT, {
+    prompt: promptText,
+    essayContext,
+    selectedText,
+    instruction
+  })
 
   const response = await callAIWithImage(
     systemPrompt,
@@ -454,9 +490,10 @@ export async function* streamOutlineQuestion(
   signal?: AbortSignal,
   image?: WritingImageOptions
 ): AsyncGenerator<string> {
-  const systemPrompt = OUTLINE_QA_PROMPT
-    .replace('{prompt}', promptText)
-    .replace('{outline}', outline)
+  const systemPrompt = fillTemplate(OUTLINE_QA_PROMPT, {
+    prompt: promptText,
+    outline
+  })
 
   yield* streamAIWithImage(
     systemPrompt,
@@ -477,11 +514,12 @@ export async function editOutlineText(
   instruction: string,
   image?: WritingImageOptions
 ): Promise<{ reply: string; modified: string }> {
-  const systemPrompt = EDIT_OUTLINE_TEXT_PROMPT
-    .replace('{prompt}', promptText)
-    .replace('{outline}', outline)
-    .replace('{selectedText}', selectedText)
-    .replace('{instruction}', instruction)
+  const systemPrompt = fillTemplate(EDIT_OUTLINE_TEXT_PROMPT, {
+    prompt: promptText,
+    outline,
+    selectedText,
+    instruction
+  })
 
   const response = await callAIWithImage(
     systemPrompt,

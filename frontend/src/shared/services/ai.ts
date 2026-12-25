@@ -9,14 +9,14 @@
  */
 
 import { API_BASE_URL } from '@/shared/config/env'
-import { supabase } from '@/shared/config/supabase'
+import { ApiError, getAccessToken, post } from '@/shared/api/client'
 import type { AiCaller } from '@/shared/constants/ai-callers'
 import { resolveModelForCaller } from './aiModelPrefs'
 
 /**
  * AI 调用失败。
  *
- * `status` 是网关返回的 HTTP 状态码；未登录、网络中断等"请求没到网关"的失败没有 status。
+ * `status` 是 HTTP 状态码（未登录为 401）；网络中断等"请求没到网关"的失败没有 status。
  * 调用方据此区分「网关拒绝了请求内容」（改内容重发有意义）与「链路本身有问题」（重发必然再失败）。
  */
 export class AIError extends Error {
@@ -75,13 +75,7 @@ export function messageText(content: string | ContentPart[]): string {
     .join('\n')
 }
 
-const CHAT_URL = `${API_BASE_URL}/api/ai/chat`
-
-async function getAccessToken(): Promise<string> {
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session?.access_token) throw new AIError('未登录，无法调用 AI')
-  return session.access_token
-}
+const CHAT_PATH = '/api/ai/chat'
 
 async function buildBody(
   messages: ChatMessage[],
@@ -112,7 +106,7 @@ export async function* streamAI(
   const token = await getAccessToken()
   const body = await buildBody(messages, options, true)
 
-  const response = await fetch(CHAT_URL, {
+  const response = await fetch(`${API_BASE_URL}${CHAT_PATH}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -177,30 +171,19 @@ export async function callAI(
     { role: 'user', content: buildUserContent(userMessage, options.imageDataUri) },
   ]
 
-  const token = await getAccessToken()
   const body = await buildBody(messages, options, false)
 
-  const response = await fetch(CHAT_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-    body: JSON.stringify(body),
-  })
-
-  let json: { success?: boolean; data?: { choices?: Array<{ message?: { content?: string } }> }; error?: string }
+  // 走 client.post：统一鉴权头 + envelope 解包。错误需转回 AIError 并保留 status，
+  // writing-ai 的「带图被拒 → 去图重试」靠它判断。
+  let result: { choices?: Array<{ message?: { content?: string } }> }
   try {
-    json = await response.json()
-  } catch {
-    throw new AIError(`AI 调用失败: HTTP ${response.status}`, response.status)
+    result = await post(CHAT_PATH, body)
+  } catch (error) {
+    if (error instanceof ApiError) throw new AIError(error.message, error.status)
+    throw error
   }
 
-  if (!response.ok || !json.success) {
-    throw new AIError(json.error || `AI 调用失败: HTTP ${response.status}`, response.status)
-  }
-
-  const content = json.data?.choices?.[0]?.message?.content
+  const content = result.choices?.[0]?.message?.content
   if (typeof content !== 'string') throw new AIError('AI 响应缺少 content 字段')
   return content
 }

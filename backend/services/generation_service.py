@@ -7,13 +7,12 @@
 import atexit
 import logging
 import time
-from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field
-from datetime import datetime
-from threading import Event, Lock
+from threading import Event, Lock, Thread
 from typing import Dict, List, Optional, Set, Tuple
 
-from sqlalchemy import text
+from sqlalchemy import bindparam, text
+from sqlalchemy.exc import IntegrityError
 
 from backend.extensions import get_session
 from backend.generators import (
@@ -34,16 +33,27 @@ GENERATOR_MAP = {
     "topic": TopicGenerator,
 }
 
+# 尚未结束的状态。queued = 已受理，在等前一个任务让出 _generation_lock
+ACTIVE_STATUSES = frozenset({"queued", "running"})
+
+# 同一时刻只允许一个任务在生成。NLTK 的 WordNet 读取器是进程级单例且不是线程安全的：首次加载时
+# 并发改写自身的 __class__，查询时对共享文件句柄先 seek 再 read，并发会随机抛错甚至静默读错。
+# 生成受 GIL 限制，串行并不更慢。
+_generation_lock = Lock()
+
+SAVE_ATTEMPTS = 3
+SHUTDOWN_TIMEOUT = 10
+
 
 @dataclass
 class GenerationTask:
     """单个生成任务的状态（线程安全）"""
     user_id: str
     relation_type: str
-    future: Optional[Future] = None
+    thread: Optional[Thread] = None
     stop_event: Event = field(default_factory=Event)
     _lock: Lock = field(default_factory=Lock)
-    status: str = "running"     # running | completed | stopped | error
+    status: str = "queued"      # queued | running | completed | stopped | error
     processed: int = 0
     total: int = 0
     found: int = 0
@@ -51,7 +61,15 @@ class GenerationTask:
     skipped: int = 0            # 因已生成过该类型关系而跳过的单词数
     save_errors: int = 0        # 保存失败的批次数
     error: Optional[str] = None
-    started_at: datetime = field(default_factory=datetime.now)
+
+    def set_status(self, status: str, error: Optional[str] = None):
+        with self._lock:
+            self.status = status
+            self.error = error
+
+    def is_active(self) -> bool:
+        with self._lock:
+            return self.status in ACTIVE_STATUSES
 
     def update_progress(self, processed: int, total: int, found: int):
         """线程安全地更新进度"""
@@ -92,7 +110,6 @@ class GenerationService:
         # key: (user_id, relation_type) 元组，支持多用户同时生成
         self._tasks: Dict[Tuple[str, str], GenerationTask] = {}
         self._lock = Lock()
-        self._executor = ThreadPoolExecutor(max_workers=10, thread_name_prefix="gen")
 
     def start(self, relation_type: str, user_id: str) -> bool:
         """启动生成任务。返回 True 表示成功启动，False 表示已在运行。"""
@@ -103,22 +120,21 @@ class GenerationService:
 
         with self._lock:
             task = self._tasks.get(task_key)
-            if task and task.status == "running":
+            if task and task.is_active():
                 return False
-
-            # 清理同 key 的已完成任务
-            if task and task.status != "running":
-                del self._tasks[task_key]
 
             new_task = GenerationTask(
                 user_id=user_id,
                 relation_type=relation_type,
             )
-            self._tasks[task_key] = new_task
-
-            new_task.future = self._executor.submit(
-                self._run_generation, new_task
+            # 必须是守护线程：解释器退出时会先等所有非守护线程（线程池同理）自然结束，之后才轮到
+            # atexit 回调，shutdown 的停止信号就永远发不出去
+            new_task.thread = Thread(
+                target=self._run_generation, args=(new_task,),
+                name=f"gen-{relation_type}", daemon=True,
             )
+            self._tasks[task_key] = new_task
+            new_task.thread.start()
             return True
 
     def stop(self, relation_type: str, user_id: str) -> bool:
@@ -126,7 +142,7 @@ class GenerationService:
         task_key = (user_id, relation_type)
         with self._lock:
             task = self._tasks.get(task_key)
-            if not task or task.status != "running":
+            if not task or not task.is_active():
                 return False
             task.stop_event.set()
             return True
@@ -143,55 +159,56 @@ class GenerationService:
             result[rt] = task.snapshot() if task else {"status": "idle"}
         return result
 
-    def has_active_tasks_for_user(self, user_id: str) -> bool:
-        """指定用户是否有正在运行的任务"""
-        with self._lock:
-            for rt in GENERATOR_MAP:
-                task = self._tasks.get((user_id, rt))
-                if task and task.status == "running":
-                    return True
-        return False
-
     def active_task_count(self) -> int:
-        """返回所有用户中正在运行的任务数"""
-        with self._lock:
-            return sum(1 for t in self._tasks.values() if t.status == "running")
+        """返回所有用户中尚未结束的任务数"""
+        return len(self._active_tasks())
+
+    def request_stop_all(self) -> List[GenerationTask]:
+        """向所有未结束的任务发停止信号（不等待），返回这些任务"""
+        active = self._active_tasks()
+        for task in active:
+            task.stop_event.set()
+        return active
 
     def shutdown(self):
-        """优雅关闭：停止所有运行中的任务并等待线程结束"""
-        with self._lock:
-            running = [
-                t for t in self._tasks.values() if t.status == "running"
-            ]
-
-        if not running:
+        """优雅关闭：停止所有任务，等最后一批结果落库"""
+        active = self.request_stop_all()
+        if not active:
             return
 
-        logger.info(f"Shutting down {len(running)} running generation tasks...")
-
-        for task in running:
-            task.stop_event.set()
-
-        for task in running:
-            if task.future:
-                try:
-                    task.future.result(timeout=10)
-                except Exception:
-                    if not task.future.done():
-                        logger.warning(
-                            f"Generation thread for {task.relation_type} "
-                            f"(user={task.user_id}) did not stop within 10s"
-                        )
-
-        self._executor.shutdown(wait=False)
+        logger.info(f"Shutting down {len(active)} active generation tasks...")
+        deadline = time.monotonic() + SHUTDOWN_TIMEOUT
+        for task in active:
+            task.thread.join(timeout=max(0, deadline - time.monotonic()))
+            if task.thread.is_alive():
+                logger.warning(
+                    f"Generation thread for {task.relation_type} (user={task.user_id}) "
+                    f"did not stop within {SHUTDOWN_TIMEOUT}s"
+                )
         logger.info("Generation service shutdown complete")
 
     # ═══════════════════════════════════════════════════════════════════════
     # 内部方法
     # ═══════════════════════════════════════════════════════════════════════
 
+    def _active_tasks(self) -> List[GenerationTask]:
+        with self._lock:
+            return [t for t in self._tasks.values() if t.is_active()]
+
     def _run_generation(self, task: GenerationTask):
-        """线程目标函数：执行完整的生成流程"""
+        """线程目标函数：排队等到独占权后执行生成"""
+        while not _generation_lock.acquire(timeout=0.5):
+            if task.stop_event.is_set():
+                task.set_status("stopped")
+                return
+        try:
+            task.set_status("running")
+            self._generate(task)
+        finally:
+            _generation_lock.release()
+
+    def _generate(self, task: GenerationTask):
+        """执行完整的生成流程"""
         relation_type = task.relation_type
         user_id = task.user_id
         stop_event = task.stop_event
@@ -213,26 +230,7 @@ class GenerationService:
                 task.update_progress(processed, total, found)
 
             def on_save(relations: List[Dict], logs: List[Dict]):
-                max_retries = 3
-                for attempt in range(max_retries):
-                    try:
-                        self._save_batch(relations, logs, user_id)
-                        task.add_saved(len(relations) // 2)
-                        return
-                    except Exception as e:
-                        if attempt < max_retries - 1:
-                            wait = 2 ** attempt
-                            logger.warning(
-                                f"Save batch failed (attempt {attempt + 1}/{max_retries}), "
-                                f"retrying in {wait}s: {e}"
-                            )
-                            time.sleep(wait)
-                        else:
-                            logger.error(
-                                f"Save batch failed after {max_retries} attempts, "
-                                f"skipping {len(relations)} relations: {e}"
-                            )
-                            task.add_save_error()
+                self._save_with_retry(task, relations, logs)
 
             # 3. 创建生成器
             generator_cls = GENERATOR_MAP[relation_type]
@@ -250,15 +248,9 @@ class GenerationService:
                 task.found = result.stats.get("total_found", 0)
                 task.status = "stopped" if stop_event.is_set() else "completed"
 
-        except (KeyboardInterrupt, SystemExit):
-            with task._lock:
-                task.status = "stopped"
-            raise
         except Exception as e:
             logger.exception(f"Generation failed for {relation_type}: {e}")
-            with task._lock:
-                task.status = "error"
-                task.error = str(e)
+            task.set_status("error", str(e))
 
     def _load_data(
         self, relation_type: str, user_id: str
@@ -299,6 +291,46 @@ class GenerationService:
             processed_ids: Set[int] = {r[0] for r in log_rows}
 
         return words, word_index, existing_relations, processed_ids
+
+    def _save_with_retry(self, task: GenerationTask, relations: List[Dict], logs: List[Dict]):
+        """落库一批结果，失败重试；最终仍失败则计入 save_errors（日志同批回滚，重新生成即可补上）"""
+        words_deleted = False
+        for attempt in range(1, SAVE_ATTEMPTS + 1):
+            try:
+                if words_deleted:
+                    relations, logs = self._drop_deleted_words(relations, logs)
+                self._save_batch(relations, logs, task.user_id)
+                task.add_saved(len(relations) // 2)
+                return
+            except IntegrityError as e:
+                # 词表在任务开始时一次性读入，其间被用户删除的词会触发外键冲突，原样重试必然再失败
+                words_deleted = True
+                logger.warning(f"Save batch hit a deleted word (attempt {attempt}): {e.orig}")
+            except Exception as e:
+                logger.warning(f"Save batch failed (attempt {attempt}/{SAVE_ATTEMPTS}): {e}")
+                if attempt < SAVE_ATTEMPTS:
+                    # 收到停止信号时不再等待，立即做下一次尝试
+                    task.stop_event.wait(2 ** (attempt - 1))
+
+        logger.error(f"Save batch gave up, dropping {len(relations)} relations")
+        task.add_save_error()
+
+    def _drop_deleted_words(
+        self, relations: List[Dict], logs: List[Dict]
+    ) -> Tuple[List[Dict], List[Dict]]:
+        """剔除涉及已删除单词的关系与日志"""
+        word_ids = {r["word_id"] for r in relations} | {entry["word_id"] for entry in logs}
+        with get_session() as session:
+            rows = session.execute(
+                text("SELECT id FROM words WHERE id IN :ids")
+                .bindparams(bindparam("ids", expanding=True)),
+                {"ids": list(word_ids)},
+            )
+            alive = {row[0] for row in rows}
+        return (
+            [r for r in relations if r["word_id"] in alive and r["related_word_id"] in alive],
+            [entry for entry in logs if entry["word_id"] in alive],
+        )
 
     def _save_batch(self, relations: List[Dict], logs: List[Dict], user_id: str):
         """增量保存一批关系和日志到数据库（独立事务）"""

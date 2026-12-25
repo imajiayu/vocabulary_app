@@ -5,11 +5,11 @@
  * 移植自 backend/services/word_update_service.py
  */
 import { calculateScore, calculateSrsParametersWithLoadBalancing, shouldStopReview } from '@/shared/core/reviewRepetition'
-import { calculateSpellStrengthWithLoadBalancing } from '@/shared/core/spellRepetition'
+import { calculateSpellStrengthWithLoadBalancing, MAX_SPELL_STRENGTH } from '@/shared/core/spellRepetition'
 import { WordsApi } from '@/shared/api/words'
 import type { ReviewNotificationData } from '@/shared/api/words'
 import type { Word, SpellingData, SpellingBreakdown, ReviewPersistData, SpellingPersistData, UserSettings } from '@/shared/types'
-import { addDays } from '@/shared/utils/date'
+import { addDays, getUtcToday } from '@/shared/utils/date'
 import { logger } from '@/shared/utils/logger'
 
 const log = logger.create('WordResultService')
@@ -61,7 +61,7 @@ export function calculateReviewResult(
   )
 
   const score = calculateScore(remembered, elapsedTime)
-  const today = new Date().toISOString().split('T')[0]
+  const today = getUtcToday()
   const sourceLearning = settings.sourceSettings[word.source]?.learning
   const maxPrepDays = sourceLearning?.maxPrepDays || 45
   const dailyReviewLimit = sourceLearning?.dailyReviewLimit || 100
@@ -179,7 +179,7 @@ export function calculateSpellingResult(
   const sourceLearning = settings.sourceSettings[word.source]?.learning
   const maxPrepDays = sourceLearning?.maxPrepDays || 45
   const dailySpellLimit = sourceLearning?.dailySpellLimit || 100
-  const today = new Date().toISOString().split('T')[0]
+  const today = getUtcToday()
 
   const result = calculateSpellStrengthWithLoadBalancing(
     spellingData,
@@ -193,10 +193,10 @@ export function calculateSpellingResult(
     maxPrepDays
   )
 
-  const newStrength = Math.max(0, Math.min(5.0, currentStrength + result.strengthChange))
+  const newStrength = Math.max(0, Math.min(MAX_SPELL_STRENGTH, currentStrength + result.strengthChange))
   const roundedNewStrength = Math.round(newStrength * 100) / 100
   const nextReviewDate = addDays(today, result.interval)
-  const shouldStopSpell = currentStrength >= 5.0 && roundedNewStrength >= 5.0
+  const shouldStopSpell = currentStrength >= MAX_SPELL_STRENGTH && roundedNewStrength >= MAX_SPELL_STRENGTH
 
   return {
     notification: {

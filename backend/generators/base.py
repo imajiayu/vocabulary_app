@@ -5,9 +5,10 @@
 服务模式：通过 on_progress 回调报告进度，通过 stop_event 支持中断，
 通过 on_save 回调增量保存结果（达到阈值自动刷入数据库）。
 """
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import datetime
-from typing import Callable, Dict, List, Optional, Set, Tuple
+from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 from threading import Event
 from abc import ABC, abstractmethod
 
@@ -34,7 +35,6 @@ class BaseGenerator(ABC):
         flush_threshold: int = DEFAULT_FLUSH_THRESHOLD,
     ):
         self.flush_threshold = flush_threshold
-        self.processed_pairs: Set[Tuple[int, int]] = set()
         self._on_progress = on_progress  # (processed, total, found)
         self._stop_event = stop_event
         self._on_save = on_save          # (relations, logs) → save to DB
@@ -69,6 +69,84 @@ class BaseGenerator(ABC):
         - GenerationResult: 统计信息；关系和日志已通过 on_save 增量保存
         """
         pass
+
+    def _generate_pairs(
+        self,
+        words: List[Dict],
+        existing_relations: Set[Tuple[int, int, str]],
+        processed_word_ids: Set[int],
+        candidates: Callable[[Dict], Iterable[int]],
+        score: Callable[[Dict, Dict], Tuple[bool, float]],
+    ) -> GenerationResult:
+        """
+        逐词配对并增量保存。
+
+        - candidates(word): 可能与 word 相关的词 ID。必须对称：a 的候选里有 b，b 的候选里就有 a
+        - score(lo, hi): 判定一对词是否相关，返回 (是否相关, 置信度)
+
+        分批增量的结果必须与一次全量相同，由两点保证：
+        - 候选取自全量词表。旧词已记入 log、不会再轮到它，新×旧只能从新词这一侧发现
+        - 总是把 id 小的词放在前面打分。有的判定不对称（SequenceMatcher.ratio 与参数顺序有关），
+          顺序固定后，结果才与两个词分属哪一批无关
+        """
+        unprocessed = [w for w in words if w['id'] not in processed_word_ids]
+        if not unprocessed:
+            return GenerationResult(stats={'skipped': True})
+
+        words_by_id = {w['id']: w for w in words}
+        unprocessed_ids = {w['id'] for w in unprocessed}
+        total_found = 0
+
+        for i, word in enumerate(unprocessed):
+            if self._is_stopped():
+                break
+
+            word_id = word['id']
+            found_count = 0
+
+            for other_id in sorted(candidates(word)):
+                # 自身，或两个都是新词且已在 id 较小的那一侧比过
+                if other_id == word_id or (other_id < word_id and other_id in unprocessed_ids):
+                    continue
+
+                lo, hi = sorted((word_id, other_id))
+                related, confidence = score(words_by_id[lo], words_by_id[hi])
+                if related and self._add_relation(lo, hi, confidence, existing_relations):
+                    found_count += 1
+
+            total_found += found_count
+            self._add_log(word_id, found_count)
+            self._flush()
+            self._report_progress(i + 1, len(unprocessed), total_found)
+
+        return self._finalize({
+            'total_found': total_found,
+            'processed_count': len(unprocessed),
+        })
+
+    def _generate_from_edges(
+        self,
+        words: List[Dict],
+        existing_relations: Set[Tuple[int, int, str]],
+        processed_word_ids: Set[int],
+        edges: Dict[Tuple[int, int], float],
+    ) -> GenerationResult:
+        """
+        关系已全部算出时的配对入口。edges: {(小 id, 大 id): 置信度}
+
+        供单向查找的来源使用：WordNet 里 running 能查到 run、反过来查不到，只从新词一侧查会漏掉
+        「旧词指向新词」的关系，因此须先对全量词表求出所有边。
+        """
+        neighbours: Dict[int, Set[int]] = defaultdict(set)
+        for a, b in edges:
+            neighbours[a].add(b)
+            neighbours[b].add(a)
+
+        return self._generate_pairs(
+            words, existing_relations, processed_word_ids,
+            candidates=lambda w: neighbours.get(w['id'], ()),
+            score=lambda lo, hi: (True, edges[(lo['id'], hi['id'])]),
+        )
 
     def _is_relation_exists(
         self,
@@ -122,7 +200,7 @@ class BaseGenerator(ABC):
         self._pending_logs.append({
             'word_id': word_id,
             'relation_type': self.relation_type,
-            'processed_at': datetime.now().isoformat(),
+            'processed_at': datetime.utcnow().isoformat(),
             'found_count': found_count
         })
 

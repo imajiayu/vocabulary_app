@@ -7,13 +7,15 @@ import type {
   WritingFolder,
   WritingPrompt,
   WritingSession,
-  ParagraphFeedback,
   WritingPageState,
   CreatePromptPayload,
   UpdateSessionPayload,
 } from '@/shared/types/writing'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { useWritingData } from './useWritingData'
+import type { DraftField, RestoredDraft } from './useWritingDrafts'
+import { useConfirm } from '@/shared/composables/useConfirm'
+import { useToast } from '@/shared/composables/useToast'
 
 /**
  * Writing Context 接口
@@ -28,7 +30,10 @@ export interface WritingContext {
   currentSession: Ref<WritingSession | null>
   promptSessions: Ref<WritingSession[]>
   allSessions: Ref<Map<number, WritingSession[]>>
-  pageState: Ref<WritingPageState>
+  pageState: ComputedRef<WritingPageState>
+  submittingSessions: Ref<Set<number>>
+  elapsedBySession: Map<number, number>
+  notesDrafts: Ref<Map<number, string>>
   expandedFolders: Ref<Set<number>>
 
   // 计算属性
@@ -50,23 +55,32 @@ export interface WritingContext {
 
   // 会话操作
   selectSession: (sessionId: number) => Promise<void>
-  deselectSession: () => void
   deleteSession: (sessionId: number) => Promise<void>
-  startSession: () => Promise<WritingSession | null>
-  updateSession: (payload: UpdateSessionPayload) => Promise<WritingSession | null>
-  completeSession: (timeSpent: number) => Promise<WritingSession | null>
+  startSession: () => Promise<void>
+  updateSession: (id: number, payload: UpdateSessionPayload) => Promise<void>
+
+  // 草稿自动保存
+  editDraft: (field: DraftField, text: string) => void
+  restoreDraft: (session: WritingSession, field: DraftField) => RestoredDraft
+  flushDrafts: () => Promise<void>
 
   // 内容操作
-  saveOutline: (text: string) => Promise<WritingSession | null>
-  submitDraft: (content: string) => Promise<ParagraphFeedback[] | null>
-  submitFinal: (content: string, timeSpent?: number) => Promise<{ scores: import('@/shared/types/writing').WritingScores; summary: string } | null>
+  saveOutline: (text: string) => Promise<void>
+  startRevision: () => void
+  submitDraft: (content: string) => Promise<void>
+  submitFinal: (content: string, timeSpent: number) => Promise<void>
   handleOutlineAsk: (
+    outline: string,
     question: string,
     history: AiChatMessage[],
     selectedText?: string,
     signal?: AbortSignal
   ) => AsyncGenerator<string>
-  handleOutlineEdit: (selectedText: string, instruction: string) => Promise<{ reply: string; modified: string }>
+  handleOutlineEdit: (
+    outline: string,
+    selectedText: string,
+    instruction: string
+  ) => Promise<{ reply: string; modified: string }>
   handleEssayAsk: (
     essayContext: string,
     question: string,
@@ -80,22 +94,14 @@ export interface WritingContext {
     instruction: string
   ) => Promise<string>
 
-  // 状态管理
-  setPageState: (state: WritingPageState) => void
-  clearSession: () => void
-
   // 数据加载
   loadData: () => Promise<void>
-
-  // 回调
-  onPromptSelected?: (prompt: WritingPrompt | null) => void
 }
 
 /**
  * 创建 Writing Context 的参数
  */
 export interface CreateWritingContextOptions {
-  onPromptSelected?: (prompt: WritingPrompt | null) => void
   /** Task 1 题目图表未能送达模型时的提示回调，由页面层接到 toast */
   onImageSkipped?: (reason: string) => void
 }
@@ -104,84 +110,46 @@ const WRITING_CONTEXT_KEY: InjectionKey<WritingContext> = Symbol('writing-contex
 
 /**
  * 创建并提供 Writing Context
- * 在 WritingSidebar 中调用
+ * 在 HomePage 中调用，供 WritingSidebar 和 WritingPage 共享
  */
 export function createWritingContext(options: CreateWritingContextOptions = {}) {
   const data = useWritingData({ onImageSkipped: options.onImageSkipped })
+  const { confirm } = useConfirm()
+  const toast = useToast()
 
-  // 包装删除操作，添加确认
-  async function handleDeleteFolder(id: number) {
-    if (!confirm('删除文件夹？文件夹内的题目将移至"未分类"。')) return
-    await data.deleteFolder(id)
-  }
-
-  async function handleDeletePrompt(id: number) {
-    if (!confirm('确定要删除此题目吗？相关的练习记录也会被删除。')) return
-    await data.deletePrompt(id)
-    options.onPromptSelected?.(null)
-  }
-
-  async function handleDeleteSession(sessionId: number) {
-    if (!confirm('确定要删除此练习记录吗？')) return
-    await data.deleteSession(sessionId)
-  }
-
-  // 包装会话选中操作
-  async function handleSelectSession(sessionId: number) {
-    await data.selectSession(sessionId)
-    // selectSession 内部设置了 data.selectedPrompt，同步通知父组件
-    if (data.selectedPrompt.value) {
-      options.onPromptSelected?.(data.selectedPrompt.value)
+  /** 用于点一下就执行、没有输入要保留的操作：失败时提示即可（data 层已记日志） */
+  async function withErrorToast(label: string, action: () => Promise<void>) {
+    try {
+      await action()
+    } catch {
+      toast.error(`${label}失败，请检查网络后重试`)
     }
   }
 
-  function handleDeselectSession() {
-    data.deselectSession()
-    options.onPromptSelected?.(null)
+  // 包装删除操作，添加确认
+  async function handleDeleteFolder(id: number) {
+    if (!(await confirm('删除文件夹？文件夹内的题目将移至"未分类"。'))) return
+    await withErrorToast('删除文件夹', () => data.deleteFolder(id))
+  }
+
+  async function handleDeletePrompt(id: number) {
+    if (!(await confirm({ message: '确定要删除此题目吗？相关的练习记录也会被删除。', danger: true }))) return
+    await withErrorToast('删除题目', () => data.deletePrompt(id))
+  }
+
+  async function handleDeleteSession(sessionId: number) {
+    if (!(await confirm({ message: '确定要删除此练习记录吗？', danger: true }))) return
+    await withErrorToast('删除练习记录', () => data.deleteSession(sessionId))
   }
 
   // 包装选中操作
   async function handleSelectPrompt(prompt: WritingPrompt | null) {
-    if (!prompt) {
-      options.onPromptSelected?.(null)
-      await data.selectPrompt(null)
-      return
-    }
-
     // 有 session 的题目：不走 selectPrompt（由 PromptItem 内部展开 session 列表）
-    const hasSessions = (data.allSessions.value.get(prompt.id) || []).length > 0
-    if (hasSessions) {
-      return
-    }
+    if (prompt && (data.allSessions.value.get(prompt.id) || []).length > 0) return
 
-    // 无 session 的题目：保持原有 toggle 逻辑
-    if (data.selectedPrompt.value?.id === prompt.id) {
-      options.onPromptSelected?.(null)
-      await data.selectPrompt(null)
-    } else {
-      options.onPromptSelected?.(prompt)
-      await data.selectPrompt(prompt)
-    }
-  }
-
-  // 包装"原地更新选中题目"的操作：这些方法会把 data.selectedPrompt 替换成新对象，
-  // 但父组件（HomePage）持有的是通过 onPromptSelected 同步的快照，只在选中/取消选中时
-  // 更新，不会自动跟随 mutation。这里显式回传，修复"保存笔记 / 改题后工作区不更新、
-  // 要刷新才生效"的问题。与 handleSelectPrompt/handleDeletePrompt 保持一致的同步模式。
-  async function handleUpdatePromptNotes(promptId: number, notes: string) {
-    const updated = await data.updatePromptNotes(promptId, notes)
-    if (data.selectedPrompt.value?.id === promptId) {
-      options.onPromptSelected?.(data.selectedPrompt.value)
-    }
-    return updated
-  }
-
-  async function handleUpdatePrompt(id: number, payload: Partial<WritingPrompt>) {
-    const updated = await data.updatePrompt(id, payload)
-    if (data.selectedPrompt.value?.id === id) {
-      options.onPromptSelected?.(data.selectedPrompt.value)
-    }
-    return updated
+    // 无 session 的题目：再点一次取消选中
+    const isToggleOff = data.selectedPrompt.value?.id === prompt?.id
+    await data.selectPrompt(isToggleOff ? null : prompt)
   }
 
   const context: WritingContext = {
@@ -195,6 +163,9 @@ export function createWritingContext(options: CreateWritingContextOptions = {}) 
     promptSessions: data.promptSessions,
     allSessions: data.allSessions,
     pageState: data.pageState,
+    submittingSessions: data.submittingSessions,
+    elapsedBySession: data.elapsedBySession,
+    notesDrafts: data.notesDrafts,
     expandedFolders: data.expandedFolders,
 
     // 计算属性
@@ -208,22 +179,26 @@ export function createWritingContext(options: CreateWritingContextOptions = {}) 
 
     // 题目操作
     createPrompt: data.createPrompt,
-    updatePrompt: handleUpdatePrompt,
-    updatePromptNotes: handleUpdatePromptNotes,
+    updatePrompt: data.updatePrompt,
+    updatePromptNotes: data.updatePromptNotes,
     deletePrompt: handleDeletePrompt,
     movePrompt: data.movePrompt,
     selectPrompt: handleSelectPrompt,
 
     // 会话操作
-    selectSession: handleSelectSession,
-    deselectSession: handleDeselectSession,
+    selectSession: (sessionId) => withErrorToast('打开练习', () => data.selectSession(sessionId)),
     deleteSession: handleDeleteSession,
-    startSession: data.startSession,
+    startSession: () => withErrorToast('开始练习', data.startSession),
     updateSession: data.updateSession,
-    completeSession: data.completeSession,
+
+    // 草稿自动保存
+    editDraft: data.editDraft,
+    restoreDraft: data.restoreDraft,
+    flushDrafts: data.flushDrafts,
 
     // 内容操作
     saveOutline: data.saveOutline,
+    startRevision: data.startRevision,
     submitDraft: data.submitDraft,
     submitFinal: data.submitFinal,
     handleOutlineAsk: data.handleOutlineAsk,
@@ -231,22 +206,13 @@ export function createWritingContext(options: CreateWritingContextOptions = {}) 
     handleEssayAsk: data.handleEssayAsk,
     handleEssayEdit: data.handleEssayEdit,
 
-    // 状态管理
-    setPageState: data.setPageState,
-    clearSession: data.clearSession,
-
     // 数据加载
-    loadData: data.loadData,
-
-    onPromptSelected: options.onPromptSelected
+    loadData: data.loadData
   }
 
   provide(WRITING_CONTEXT_KEY, context)
 
-  return {
-    context,
-    data
-  }
+  return context
 }
 
 /**
@@ -255,7 +221,7 @@ export function createWritingContext(options: CreateWritingContextOptions = {}) 
 export function useWritingContext(): WritingContext {
   const context = inject(WRITING_CONTEXT_KEY)
   if (!context) {
-    throw new Error('useWritingContext must be used within WritingSidebar')
+    throw new Error('useWritingContext must be used within HomePage')
   }
   return context
 }

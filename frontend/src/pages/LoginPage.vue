@@ -134,18 +134,22 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import { useAuth } from '@/shared/composables/useAuth'
+import { rememberLoginRedirect } from '@/shared/utils/loginRedirect'
 import AppIcon from '@/shared/components/controls/Icons.vue'
 
+const route = useRoute()
 const { signInWithGoogle, signInWithGitHub } = useAuth()
 
 const loading = ref<'google' | 'github' | null>(null)
-const errorMsg = ref('')
+const errorMsg = ref(route.query.failed ? '登录未完成，请重试' : '')
 
 async function handleGoogleLogin() {
   loading.value = 'google'
   errorMsg.value = ''
   try {
+    rememberLoginRedirect(route.query.redirect)
     await signInWithGoogle()
   } catch (e: unknown) {
     errorMsg.value = e instanceof Error ? e.message : '登录失败，请重试'
@@ -157,6 +161,7 @@ async function handleGitHubLogin() {
   loading.value = 'github'
   errorMsg.value = ''
   try {
+    rememberLoginRedirect(route.query.redirect)
     await signInWithGitHub()
   } catch (e: unknown) {
     errorMsg.value = e instanceof Error ? e.message : '登录失败，请重试'
@@ -742,10 +747,6 @@ async function handleGitHubLogin() {
 
   .section-divider {
     margin: 16px 0;
-  }
-
-  .footer-credit {
-    margin-top: 16px;
   }
 }
 

@@ -93,7 +93,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import type { Word } from '@/shared/types';
-import { playWordAudio } from '@/shared/utils/playWordAudio';
+import { playWordAudio } from '@/shared/utils/audio';
 import { useWordLangConfig } from '@/shared/composables/useWordLangConfig';
 import AppIcon from '@/shared/components/controls/Icons.vue';
 

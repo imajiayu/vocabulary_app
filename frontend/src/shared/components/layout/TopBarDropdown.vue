@@ -186,7 +186,7 @@ onUnmounted(() => {
     0 4px 16px rgba(0, 0, 0, 0.08),
     0 2px 4px rgba(0, 0, 0, 0.04);
   overflow: hidden;
-  z-index: 10001;
+  z-index: var(--z-dropdown);
 }
 
 .menu-decoration {

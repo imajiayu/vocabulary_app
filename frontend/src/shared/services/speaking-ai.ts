@@ -20,21 +20,13 @@ type QuestionType = 'part1' | 'part2' | 'part3'
  * - part=2 且 question_text 包含多行（提示卡）→ Part 2
  * - part=2 且 question_text 是单行问题 → Part 3
  */
-function detectQuestionType(questionText: string, part?: number): QuestionType {
+function detectQuestionType(questionText: string, part: number): QuestionType {
   if (part === 1) return 'part1'
 
-  if (part === 2) {
-    const isPromptCard = questionText.includes('\n') &&
-      (questionText.toLowerCase().includes('you should say') ||
-       questionText.toLowerCase().includes('describe'))
-    return isPromptCard ? 'part2' : 'part3'
-  }
-
-  if (questionText.includes('\n') && questionText.toLowerCase().includes('you should say')) {
-    return 'part2'
-  }
-
-  return 'part1'
+  const isPromptCard = questionText.includes('\n') &&
+    (questionText.toLowerCase().includes('you should say') ||
+     questionText.toLowerCase().includes('describe'))
+  return isPromptCard ? 'part2' : 'part3'
 }
 
 function getPromptForType(type: QuestionType): string {
@@ -77,15 +69,11 @@ function normalizeScore(raw: unknown): number {
 export async function getSpeakingFeedback(
   questionText: string,
   userAnswer: string,
-  topicTitle?: string,
-  part?: number
+  topicTitle: string,
+  part: number
 ): Promise<SpeakingFeedbackResult> {
   const questionType = detectQuestionType(questionText, part)
-  let systemPrompt = getPromptForType(questionType)
-
-  if (topicTitle) {
-    systemPrompt = `当前话题: ${topicTitle}\n\n${systemPrompt}`
-  }
+  const systemPrompt = `当前话题: ${topicTitle}\n\n${getPromptForType(questionType)}`
 
   let userMessage: string
   if (questionType === 'part2') {

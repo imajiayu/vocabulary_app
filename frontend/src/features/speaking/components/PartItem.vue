@@ -39,7 +39,7 @@
           ref="addInputRef"
           class="topic-input"
           placeholder="输入主题标题..."
-          @keyup.enter="submitNewTopic"
+          @keydown.enter="!isImeEnter($event) && submitNewTopic()"
           @keyup.escape="cancelAddTopic"
           @blur="cancelAddTopic"
         />
@@ -74,6 +74,7 @@ import { ref, nextTick, watch, computed } from 'vue'
 import AppIcon from '@/shared/components/controls/Icons.vue'
 import TopicItem from './TopicItem.vue'
 import type { PartGroup } from '@/shared/types'
+import { isImeEnter } from '@/shared/utils/ime'
 import { useSpeakingContext } from '../composables/useSpeakingContext'
 
 const props = defineProps<{
@@ -115,16 +116,28 @@ const showAddTopicInput = ref(false)
 const newTopicTitle = ref('')
 const addInputRef = ref<HTMLInputElement | null>(null)
 
+// 落库期间输入框还开着，紧跟着的失焦不能把草稿清掉（失败时要留给用户重试）
+let submitting = false
+
 const submitNewTopic = async () => {
+  if (submitting) return
   const title = newTopicTitle.value.trim()
   if (title) {
-    await addTopic(props.part.number, title)
+    submitting = true
+    try {
+      await addTopic(props.part.number, title)
+    } catch {
+      return // context 已提示，保留输入
+    } finally {
+      submitting = false
+    }
     newTopicTitle.value = ''
   }
   showAddTopicInput.value = false
 }
 
 const cancelAddTopic = () => {
+  if (submitting) return
   showAddTopicInput.value = false
   newTopicTitle.value = ''
 }

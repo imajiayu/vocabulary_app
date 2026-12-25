@@ -33,7 +33,10 @@ function makeTopics(): TopicGroup[] {
       title: 'Describe a book you enjoyed',
       questions: [{ id: 31, question_text: 'You should say why you read it.' }]
     }
-  ]
+  ].map(topic => ({
+    ...topic,
+    questions: topic.questions.map(q => ({ ...q, topic_id: topic.id, topic_title: topic.title, part: topic.part }))
+  }))
 }
 
 function setup() {

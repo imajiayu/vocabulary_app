@@ -27,18 +27,13 @@ export interface SourceStats {
 }
 
 // Supabase VIEW 返回的原始数据类型
+// 仅声明实际被消费的列；spell_available 由前端按拼写队列口径重算（不取视图列），
+// ef_rounded/spell_strength_rounded/elapsed_time_rounded/interval/last_score/lapse 此处从不读取
 interface StatsWordRaw {
   word: string
   ease_factor: number | string | null
-  ef_rounded: number | string | null
-  elapsed_time_rounded: number | string | null
   spell_strength: number | string | null
-  spell_strength_rounded: number | string | null
   repetition: number | string | null
-  spell_available: boolean | string
-  interval: number | string | null
-  last_score: number | string | null
-  lapse: number | string | null
   remember_count: number | string | null
   forget_count: number | string | null
   stop_review: number | string | null
@@ -212,7 +207,7 @@ export class StatsApi {
       // 原始单词数据（用于ef_dict, spell_strength_dict, 热力图, accuracy_dict）
       fetchAllRows<StatsWordRaw>(
         'stats_words_raw',
-        'word, ease_factor, ef_rounded, elapsed_time_rounded, spell_strength, spell_strength_rounded, repetition, spell_available, interval, last_score, lapse, remember_count, forget_count, stop_review, stop_spell',
+        'word, ease_factor, spell_strength, repetition, remember_count, forget_count, stop_review, stop_spell',
         sourceFilter
       ),
       // 复习日期分布（聚合后行数较少，通常不需要分页）

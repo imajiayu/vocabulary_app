@@ -11,13 +11,16 @@
   2) 内容层 —— 题目级必填字段 + 与渲染器一致的判题不变式：
        · quiz   : options 必须是字符串数组（渲染器 stripHtml(opt) 不接受对象，会崩）；
                   stripHtml(answer) 必须恰好命中一个 stripHtml(option)
-                  （QuizExercise.vue 的判题逻辑：`stripHtml(opt) === stripHtml(q.answer)`）
+                  （QuizExercise.vue 的判题逻辑：`stripHtml(opt) === stripHtml(q.answer)`）；
+                  stripHtml 后选项不得重复（判题与选中都按文本比较，重复项会同时标绿 / 选中）
        · fill-blank: prompt 必须恰好包含一个 "____"（FillBlankExercise 按 "____" 切分，
                   但只校验一个 answer；0 个则无法作答，>1 个则多出的输入框无判题）
        · translation: 必须有 source（AI 批改的唯一原文来源）
 
+另统计缺 data-def 的 .uk-word，只作警告：存量较多，点击时会退回跨课程释义索引查询。
+
 用法：python3 scripts/validate_course_schema.py
-退出码：0 = 全部通过，1 = 有违规项
+退出码：0 = 全部通过（可能有警告），1 = 有违规项
 """
 from __future__ import annotations
 
@@ -44,11 +47,34 @@ CONTENT_BLOCK_TYPES = {'p', 'h3', 'h4', 'tip', 'note', 'error-warn', 'grammar-bo
 EXERCISE_STYLES = {'quiz', 'fill-blank', 'translation'}
 
 _TAG_RE = re.compile(r'<[^>]*>')
+_UK_WORD_TAG_RE = re.compile(r'<span\b[^>]*\bclass="[^"]*\buk-word\b[^"]*"[^>]*>')
 
 
 def strip_html(s: str) -> str:
     """镜像 frontend utils/grading.ts 的 stripHtml：去标签 + trim。"""
     return _TAG_RE.sub('', s).strip()
+
+
+def iter_strings(node: object):
+    """深度遍历 JSON，产出所有字符串值。"""
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, dict):
+        for v in node.values():
+            yield from iter_strings(v)
+    elif isinstance(node, list):
+        for v in node:
+            yield from iter_strings(v)
+
+
+def count_missing_defs(path: Path) -> tuple[int, int]:
+    """返回 (缺 data-def 的 .uk-word 数, .uk-word 总数)。"""
+    tags = [
+        tag
+        for text in iter_strings(json.loads(path.read_text(encoding='utf-8')))
+        for tag in _UK_WORD_TAG_RE.findall(text)
+    ]
+    return sum('data-def=' not in tag for tag in tags), len(tags)
 
 
 def validate_file(path: Path, errors: list[str]) -> None:
@@ -176,6 +202,8 @@ def _check_exercise_group(g: dict, gid: str, errors: list[str]) -> None:
                 errors.append(f'{qid}: quiz missing answer')
                 continue
             stripped = [strip_html(o) for o in opts]
+            if len(set(stripped)) != len(stripped):
+                errors.append(f'{qid}: quiz has duplicate options {stripped} (after stripHtml)')
             if strip_html(str(ans)) not in stripped:
                 errors.append(f'{qid}: quiz answer {strip_html(str(ans))!r} does not match '
                               f'any option {stripped} (after stripHtml) — would never grade correct')
@@ -219,17 +247,25 @@ def _check_blocks(blocks: list[dict], sid: str, errors: list[str]) -> None:
 
 def main() -> int:
     errors: list[str] = []
-    count = 0
-    for d in COURSE_DIRS:
-        for f in sorted(d.glob('*.json')):
-            count += 1
-            validate_file(f, errors)
+    files = [f for d in COURSE_DIRS for f in sorted(d.glob('*.json'))]
+    for f in files:
+        validate_file(f, errors)
     if errors:
-        print(f'{len(errors)} error(s) across {count} files:')
+        print(f'{len(errors)} error(s) across {len(files)} files:')
         for e in errors:
             print(f'  {e}')
         return 1
-    print(f'OK — all {count} course JSON files conform to canonical schema.')
+
+    missing = {f.stem: count_missing_defs(f) for f in files}
+    total_missing = sum(m for m, _ in missing.values())
+    if total_missing:
+        total = sum(n for _, n in missing.values())
+        print(f'WARN — {total_missing}/{total} .uk-word 缺 data-def：')
+        for stem, (m, n) in missing.items():
+            if m:
+                print(f'  {stem}: {m}/{n}')
+
+    print(f'OK — all {len(files)} course JSON files conform to canonical schema.')
     return 0
 
 

@@ -9,16 +9,14 @@ npm install
 npm run dev         # 开发服务器
 npm run build       # 生产构建（type-check + vite build）
 npm run type-check  # 仅 TypeScript 类型检查
-npm run test        # vitest 单元测试（core 算法 + shared/services、shared/utils + features 内 __tests__）
-npm run lint        # ESLint（需安装 eslint）
-npm run format      # Prettier（需安装 prettier）
+npm run test        # vitest（纯逻辑 + happy-dom 挂载组件；组件测试文件首行写 // @vitest-environment happy-dom）
 ```
 
 ## 认证
 
 - **登录**: Google OAuth via Supabase Auth (`LoginPage.vue`)
 - **状态管理**: `useAuth.ts` — 单例状态，`getCurrentUserId()` 获取用户 UUID
-- **路由守卫**: `router/index.ts` — `meta.public` 标记公开路由，其他需认证
+- **路由守卫**: `router/index.ts` — `meta.public` 标记公开路由，其他需认证；会话中途失效也会跳登录页，登录后回原页面（`shared/utils/loginRedirect.ts`，只接受站内路径）
 - **Supabase 配置**: `config/supabase.ts` — autoRefreshToken, persistSession, detectSessionInUrl
 - **API 客户端**: `api/client.ts` — 自动附加 JWT Bearer token，SSE 使用 query param
 
@@ -31,6 +29,7 @@ npm run format      # Prettier（需安装 prettier）
 | writing.ts | — | 全部（Folders, Prompts, Sessions, Storage） |
 | settings-supabase.ts | — | 全部 |
 | stats.ts | getIndexSummary | getStats（查询 Views） |
+| progress.ts | — | 全部（复习进度保存与恢复） |
 | relations.ts | — | getStatsDirect, startGeneration, stopGeneration, clearByType |
 
 ## 核心算法（前端 TypeScript）
@@ -41,6 +40,7 @@ npm run format      # Prettier（需安装 prettier）
 | `shared/core/reviewRepetition.ts` | SM-2 间隔重复算法 + 负荷均衡 |
 | `shared/core/spellRepetition.ts` | 拼写强度算法 + 负荷均衡 |
 | `shared/services/wordResultService.ts` | 编排：算法调用 → 通知生成 → 持久化 |
+| `shared/services/importLoadBalance.ts` | 新词首次排期用的负荷参数（单个添加 / 批量导入 / 课程加词共用） |
 
 ## 目录结构
 
@@ -67,6 +67,7 @@ src/
 │   │   ├── editor/         # 编辑功能
 │   │   ├── grid/           # 列表展示
 │   │   ├── relations/      # 词汇关系
+│   │   ├── cache/          # 词库 IndexedDB 缓存 + 增量同步
 │   │   └── stores/         # Pinia Stores
 │   │       └── review/     # Review Store 子模块（5 个 composable）
 │   ├── speaking/           # 口语练习
@@ -92,14 +93,15 @@ src/
 | Store | 文件 | 用途 |
 |-------|------|------|
 | useReviewStore | `vocabulary/stores/review.ts` | 复习会话状态（薄编排层） |
-| useWordEditorStore | `vocabulary/stores/wordEditor.ts` | 单词编辑器状态 |
+| useWordEditorStore | `vocabulary/stores/wordEditor.ts` | 单词编辑器状态（乐观写入，失败回滚） |
+| useSpeakingPendingRecordsStore | `speaking/stores/pendingRecords.ts` | 还没入库的录音，切页不丢 |
 
 **Review Store 子模块**（`vocabulary/stores/review/`）：
 
 | 模块 | 职责 |
 |------|------|
 | `useReviewQueue.ts` | 队列管理、分页加载、进度恢复 |
-| `useReviewProgress.ts` | debounced index 持久化、beforeunload |
+| `useReviewProgress.ts` | 每答一词直接写进度（只增不减），离开页面时冲刷 |
 | `useReviewResult.ts` | 结果计算、通知、负荷缓存 |
 | `useLapseSession.ts` | Expanding Retrieval Practice |
 | `useAudioPreloader.ts` | 音频预加载、缓存清理 |
@@ -108,9 +110,8 @@ src/
 
 | Context | 文件 | 用途 |
 |---------|------|------|
-| ReviewContext | `vocabulary/review/context.ts` | 复习页组件通信 |
-| SpeakingContext | `speaking/composables/useSpeakingContext.ts` | 口语页组件通信 |
-| WritingContext | `writing/composables/useWritingContext.ts` | 写作页组件通信 |
+| SpeakingContext | `speaking/composables/useSpeakingContext.ts` | 口语侧栏组件通信；选中的题由 HomePage 持有，这里只读 |
+| WritingContext | `writing/composables/useWritingContext.ts` | 写作侧栏与工作区共享；选中的题目 / 会话只存在这里 |
 
 ## 样式系统
 
@@ -163,4 +164,10 @@ src/
    - 深层嵌套：Provide/Inject 或 Pinia Store
    - 跨模块：Pinia Store
 
-3. **样式**：优先使用 CSS 变量，避免硬编码颜色/间距
+3. **样式**：优先使用 CSS 变量，避免硬编码颜色/间距；浮层层级只用 `--z-*` token（`tokens.test.ts` 会拦硬编码和未定义的变量）
+
+4. **提示与确认**：`useToast()`（模块单例，store 里也能用）、`useConfirm()`。单测断言提示用 `shared/testing/spyToast`
+
+5. **浮层**：打开期间用 `useOverlayLock` 锁滚动（引用计数，嵌套安全），需要屏蔽页面快捷键时用 `suspendShortcuts` / `resumeShortcuts` 配对
+
+6. **行内编辑**：`useInlineEdit`。`onSubmit` 失败时自行提示并抛错，编辑框与草稿会保留

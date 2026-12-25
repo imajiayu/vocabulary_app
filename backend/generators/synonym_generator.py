@@ -2,54 +2,15 @@
 """
 同义词关系生成器
 
-使用 WordNet 直接同义词 + 语义相似度两种方法找同义词。
+使用 WordNet 直接同义词 + 主要义项相同两种方法找同义词。
 """
+from collections import defaultdict
+from itertools import combinations
 from typing import Callable, Dict, List, Optional, Set, Tuple
-from concurrent.futures import ProcessPoolExecutor, as_completed
 from threading import Event
-import os
 
 from .base import BaseGenerator, GenerationResult
 from .wordnet_utils import get_synsets, NLTK_AVAILABLE
-
-try:
-    from nltk.corpus import wordnet
-except ImportError:
-    pass
-
-
-def _compute_similarity_batch(args):
-    """
-    计算一批词对的语义相似度（用于并行处理）
-
-    为了支持多进程，传递 word 字符串而非 synset 对象
-    """
-    batch_indices, words_data, threshold = args
-    batch_results = {}
-
-    for i in batch_indices:
-        w1 = words_data[i]
-        w1_synsets = wordnet.synsets(w1['word'].lower())[:2]
-
-        for j in range(i + 1, len(words_data)):
-            w2 = words_data[j]
-            w2_synsets = wordnet.synsets(w2['word'].lower())[:2]
-
-            max_similarity = 0
-            for s1 in w1_synsets:
-                for s2 in w2_synsets:
-                    sim = s1.path_similarity(s2)
-                    if sim and sim > max_similarity:
-                        max_similarity = sim
-                        if sim >= threshold:
-                            break
-                if max_similarity >= threshold:
-                    break
-
-            if max_similarity >= threshold:
-                batch_results[(w1['id'], w2['id'])] = max_similarity
-
-    return batch_results
 
 
 class SynonymGenerator(BaseGenerator):
@@ -63,11 +24,9 @@ class SynonymGenerator(BaseGenerator):
         stop_event: Optional[Event] = None,
         on_save: Optional[Callable] = None,
         min_confidence: float = 0.6,
-        semantic_threshold: float = 0.8,
     ):
         super().__init__(on_progress=on_progress, stop_event=stop_event, on_save=on_save)
         self.min_confidence = min_confidence
-        self.semantic_threshold = semantic_threshold
 
     def _calculate_confidence(self, synset, lemma) -> float:
         """计算 WordNet 同义词的置信度"""
@@ -104,39 +63,6 @@ class SynonymGenerator(BaseGenerator):
 
         return {k: v for k, v in synonyms.items() if v >= self.min_confidence}
 
-    def _compute_semantic_similarities(
-        self,
-        words: List[Dict],
-    ) -> Dict[Tuple[int, int], float]:
-        """使用并行计算语义相似度"""
-        words_with_synsets = [w for w in words if get_synsets(w['word'])]
-        total = len(words_with_synsets)
-
-        if total == 0:
-            return {}
-
-        similar_pairs = {}
-
-        n_workers = min(os.cpu_count() or 4, 8)
-        batch_size = 100
-        batches = []
-
-        for i in range(0, total, batch_size):
-            batch_indices = list(range(i, min(i + batch_size, total)))
-            batches.append((batch_indices, words_with_synsets, self.semantic_threshold))
-
-        with ProcessPoolExecutor(max_workers=n_workers) as executor:
-            futures = [executor.submit(_compute_similarity_batch, b) for b in batches]
-
-            for future in as_completed(futures):
-                if self._is_stopped():
-                    for f in futures:
-                        f.cancel()
-                    break
-                similar_pairs.update(future.result())
-
-        return similar_pairs
-
     def generate(
         self,
         words: List[Dict],
@@ -149,66 +75,23 @@ class SynonymGenerator(BaseGenerator):
         if not NLTK_AVAILABLE:
             return GenerationResult(stats={'error': 'nltk not available'})
 
-        unprocessed = [w for w in words if w['id'] not in processed_word_ids]
+        edges: Dict[Tuple[int, int], float] = {}
 
-        if not unprocessed:
-            return GenerationResult(stats={'skipped': True})
-
-        total_found = 0
-        skipped_existing = 0
-        phase1_found_counts: Dict[int, int] = {}
-
-        # Phase 1: WordNet 直接同义词
-        for i, word_data in enumerate(unprocessed):
+        # 1. WordNet 直接同义词
+        for w in words:
             if self._is_stopped():
                 break
+            for synonym, confidence in self._get_wordnet_synonyms(w['word']).items():
+                if synonym in word_index:
+                    edges.setdefault(tuple(sorted((w['id'], word_index[synonym]))), confidence)
 
-            word = word_data['word']
-            word_id = word_data['id']
-            found_count = 0
+        # 2. 主要义项（前两个）落在同一 synset 的词，补上两侧都查不到对方的情况（如两个词都是屈折形式）
+        ids_by_synset: Dict[str, List[int]] = defaultdict(list)
+        for w in words:
+            for synset in get_synsets(w['word'])[:2]:
+                ids_by_synset[synset.name()].append(w['id'])
+        for ids in ids_by_synset.values():
+            for pair in combinations(sorted(ids), 2):
+                edges.setdefault(pair, 1.0)
 
-            synonyms = self._get_wordnet_synonyms(word)
-
-            for syn_word, confidence in synonyms.items():
-                if syn_word in word_index:
-                    related_id = word_index[syn_word]
-                    if self._add_relation(word_id, related_id, confidence, existing_relations):
-                        found_count += 1
-                        total_found += 1
-                    else:
-                        skipped_existing += 1
-
-            phase1_found_counts[word_id] = found_count
-            self._add_log(word_id, found_count)
-            self._flush()
-            self._report_progress(i + 1, len(unprocessed), total_found)
-
-        # Phase 2: 语义相似度（如果未停止）
-        semantic_found = 0
-        if not self._is_stopped():
-            semantic_pairs = self._compute_semantic_similarities(unprocessed)
-
-            semantic_counts: Dict[int, int] = {}
-            for (w1_id, w2_id), confidence in semantic_pairs.items():
-                if self._add_relation(w1_id, w2_id, confidence, existing_relations):
-                    semantic_found += 1
-                    total_found += 1
-                    semantic_counts[w1_id] = semantic_counts.get(w1_id, 0) + 1
-                    semantic_counts[w2_id] = semantic_counts.get(w2_id, 0) + 1
-                else:
-                    skipped_existing += 1
-
-            # 更新有语义新增关系的词的 log found_count
-            for wid, sem_count in semantic_counts.items():
-                self._add_log(wid, phase1_found_counts.get(wid, 0) + sem_count)
-
-            self._flush()
-            self._report_progress(len(unprocessed), len(unprocessed), total_found)
-
-        return self._finalize({
-            'total_found': total_found,
-            'skipped_existing': skipped_existing,
-            'wordnet_found': total_found - semantic_found,
-            'semantic_found': semantic_found,
-            'processed_count': len(unprocessed),
-        })
+        return self._generate_from_edges(words, existing_relations, processed_word_ids, edges)

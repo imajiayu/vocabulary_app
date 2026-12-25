@@ -9,9 +9,11 @@ AI 代理的状态码契约测试。
 对应前端契约测试：frontend/src/shared/services/__tests__/ai-image-fallback.test.ts
 """
 import base64
+import io
 import json
 
 import pytest
+import requests
 
 from backend.api.ai import _error_stream, _proxy_status
 from backend.tests.conftest import FakeResponse
@@ -93,14 +95,14 @@ class TestRoutesUseProxyStatus:
     @pytest.mark.parametrize("code", [400, 429])
     def test_4xx_passthrough(self, client, monkeypatch, path, payload, code):
         monkeypatch.setattr(
-            "backend.api.ai.requests.post", lambda *a, **kw: FakeResponse(code, "upstream said no")
+            "backend.api.ai._session.post", lambda *a, **kw: FakeResponse(code, "upstream said no")
         )
         assert client.post(path, json=payload).status_code == code
 
     @pytest.mark.parametrize("path,payload", ROUTES)
     def test_5xx_collapses_to_502(self, client, monkeypatch, path, payload):
         monkeypatch.setattr(
-            "backend.api.ai.requests.post", lambda *a, **kw: FakeResponse(500, "upstream broke")
+            "backend.api.ai._session.post", lambda *a, **kw: FakeResponse(500, "upstream broke")
         )
         assert client.post(path, json=payload).status_code == 502
 
@@ -108,7 +110,7 @@ class TestRoutesUseProxyStatus:
     def test_upstream_detail_reaches_client(self, client, monkeypatch, path, payload):
         """状态码之外，上游原文也要带出去 —— 否则前端只能提示'请求失败'，无从排障"""
         monkeypatch.setattr(
-            "backend.api.ai.requests.post", lambda *a, **kw: FakeResponse(400, "upstream detail")
+            "backend.api.ai._session.post", lambda *a, **kw: FakeResponse(400, "upstream detail")
         )
         body = client.post(path, json=payload).get_json()
         assert body["success"] is False
@@ -134,7 +136,7 @@ class TestStreamChatStatus:
     @pytest.mark.parametrize("code,expected", [(400, 400), (429, 429), (500, 502)])
     def test_frame_carries_proxied_status(self, client, monkeypatch, code, expected):
         monkeypatch.setattr(
-            "backend.api.ai.requests.post", lambda *a, **kw: FakeResponse(code, "upstream detail")
+            "backend.api.ai._session.post", lambda *a, **kw: FakeResponse(code, "upstream detail")
         )
         response = client.post("/api/ai/chat", json=self.PAYLOAD)
 
@@ -142,3 +144,28 @@ class TestStreamChatStatus:
         frame = self._first_frame(response)
         assert frame["status"] == expected
         assert "upstream detail" in frame["error"]
+
+
+class TestStreamChatBytes:
+    """
+    流式转发必须按字节透传，不能经过解码。
+
+    用真实的 requests.Response 而不是替身：没有 charset 的 text/event-stream 会被 requests 猜成
+    ISO-8859-1，乱码之外，「充」的 UTF-8 里有 0x85 字节，按文本切行时会被当成换行把 JSON 切断。
+    """
+
+    @pytest.mark.parametrize("content_type", ["text/event-stream", "text/event-stream; charset=utf-8"])
+    def test_utf8_frames_survive(self, client, monkeypatch, content_type):
+        contents = ["你好，充分", "行内\u2028分隔符", "naïve café"]
+        frames = [json.dumps({"content": c}, ensure_ascii=False) for c in contents] + ["[DONE]"]
+
+        upstream = requests.Response()
+        upstream.status_code = 200
+        upstream.headers["Content-Type"] = content_type
+        upstream.encoding = requests.utils.get_encoding_from_headers(upstream.headers)
+        upstream.raw = io.BytesIO("".join(f"data: {f}\n\n" for f in frames).encode("utf-8"))
+        monkeypatch.setattr("backend.api.ai._session.post", lambda *a, **kw: upstream)
+
+        response = client.post("/api/ai/chat", json=TestStreamChatStatus.PAYLOAD)
+        lines = [line for line in response.get_data().split(b"\n") if line]
+        assert lines == [f"data: {f}".encode("utf-8") for f in frames]

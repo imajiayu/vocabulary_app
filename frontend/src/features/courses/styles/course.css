@@ -202,15 +202,9 @@
   line-height: 1.9;
 }
 
-.course-example .uk-text,
-.course-example .en-text {
+.course-example .uk-text {
   font-weight: 600;
   font-size: 1.05em;
-}
-
-.course-example .en-text {
-  font-style: italic;
-  font-size: 1.02em;
 }
 
 .course-example .translation {
@@ -474,6 +468,11 @@
   color: var(--color-state-success, #16a34a);
 }
 
+.course-fill-blank-input.fb-close {
+  border-bottom-color: var(--color-state-warning);
+  color: var(--color-state-warning);
+}
+
 .course-fill-blank-input.fb-wrong {
   border-bottom-color: #dc2626;
   color: #dc2626;
@@ -490,6 +489,11 @@
 .course-fill-blank-result.correct {
   background: #f0fdf4;
   border-left: 3px solid var(--color-state-success, #16a34a);
+}
+
+.course-fill-blank-result.close {
+  background: var(--color-state-warning-light);
+  border-left: 3px solid var(--color-state-warning);
 }
 
 .course-fill-blank-result.wrong {

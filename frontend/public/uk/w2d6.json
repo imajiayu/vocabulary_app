@@ -73,7 +73,9 @@
     {
       "type": "exercises",
       "heading": "2. 练习题",
-      "intro": "下面共有 <strong>28 道题</strong>，分为 5 组不同题型。加油！",
+      "blocks": [
+        { "type": "p", "html": "下面共有 <strong>28 道题</strong>，分为 5 组不同题型。加油！" }
+      ],
       "groups": [
         {
           "style": "quiz",

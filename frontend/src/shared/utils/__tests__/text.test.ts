@@ -1,5 +1,5 @@
 import { describe, test, expect } from 'vitest'
-import { escapeHtml, escapeRegExp, normalizeForSearch, highlightKeyword } from '../text'
+import { escapeHtml, escapeRegExp, normalizeForSearch, highlightKeyword, fillTemplate } from '../text'
 
 describe('escapeHtml', () => {
   test('转义五个 HTML 敏感字符', () => {
@@ -86,5 +86,14 @@ describe('highlightKeyword', () => {
 
   test('保留换行', () => {
     expect(highlightKeyword('a\nb', 'b')).toBe('a\n<mark class="kw-hit">b</mark>')
+  })
+})
+
+describe('fillTemplate', () => {
+  test('填进去的内容原样保留：特殊替换符、长得像占位符的文字、未提供的占位符', () => {
+    expect(fillTemplate('题目：{prompt}\n作文：{essay}\n格式：{"score": 0} {other}', {
+      prompt: '费用 $& 与 {essay}',
+      essay: "It costs $5, $' and $1.",
+    })).toBe('题目：费用 $& 与 {essay}\n作文：It costs $5, $\' and $1.\n格式：{"score": 0} {other}')
   })
 })

@@ -9,15 +9,16 @@ import { ref, computed, onUnmounted } from 'vue'
 export interface UseWritingTimerOptions {
   /** 时间限制（秒），仅用于判断是否超时（变红） */
   timeLimit: number
+  /** 起始已用秒数（继续之前写到一半的会话） */
+  initialSeconds?: number
 }
 
 export function useWritingTimer(options: UseWritingTimerOptions) {
-  const { timeLimit } = options
+  const { timeLimit, initialSeconds = 0 } = options
 
   // 状态
-  const elapsedSeconds = ref(0)
+  const elapsedSeconds = ref(initialSeconds)
   const isRunning = ref(false)
-  const isPaused = ref(false)
 
   // 内部变量
   let intervalId: ReturnType<typeof setInterval> | null = null
@@ -47,39 +48,13 @@ export function useWritingTimer(options: UseWritingTimerOptions) {
   // ============================================================================
 
   /**
-   * 开始计时
+   * 开始计时（停止后再次开始会接着累加）
    */
   function start() {
     if (isRunning.value) return
 
     isRunning.value = true
-    isPaused.value = false
 
-    intervalId = setInterval(() => {
-      elapsedSeconds.value++
-    }, 1000)
-  }
-
-  /**
-   * 暂停计时
-   */
-  function pause() {
-    if (!isRunning.value || isPaused.value) return
-
-    isPaused.value = true
-    if (intervalId) {
-      clearInterval(intervalId)
-      intervalId = null
-    }
-  }
-
-  /**
-   * 恢复计时
-   */
-  function resume() {
-    if (!isPaused.value) return
-
-    isPaused.value = false
     intervalId = setInterval(() => {
       elapsedSeconds.value++
     }, 1000)
@@ -90,19 +65,10 @@ export function useWritingTimer(options: UseWritingTimerOptions) {
    */
   function stop() {
     isRunning.value = false
-    isPaused.value = false
     if (intervalId) {
       clearInterval(intervalId)
       intervalId = null
     }
-  }
-
-  /**
-   * 重置计时器
-   */
-  function reset() {
-    stop()
-    elapsedSeconds.value = 0
   }
 
   /**
@@ -121,7 +87,6 @@ export function useWritingTimer(options: UseWritingTimerOptions) {
     // 状态
     elapsedSeconds,
     isRunning,
-    isPaused,
 
     // 计算属性
     isOvertime,
@@ -129,10 +94,7 @@ export function useWritingTimer(options: UseWritingTimerOptions) {
 
     // 操作
     start,
-    pause,
-    resume,
     stop,
-    reset,
     getElapsedSeconds
   }
 }

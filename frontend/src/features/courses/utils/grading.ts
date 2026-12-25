@@ -3,10 +3,11 @@
  */
 
 import type { RubricItem } from '../types/lesson'
+import { normalizeWordText } from '@/shared/config/sourceLanguage'
 
-// ── Levenshtein 距离（填空题模糊匹配） ──
+// ── Levenshtein 距离（填空题区分「差一个字母」与完全答错） ──
 
-export function levenshtein(a: string, b: string): number {
+function levenshtein(a: string, b: string): number {
   const m = a.length, n = b.length
   const dp: number[][] = []
   for (let i = 0; i <= m; i++) {
@@ -34,11 +35,12 @@ export function stripHtml(s: string): string {
 
 // ── 文本归一化 ──
 
-export function normalize(s: string): string {
-  return s.toLowerCase()
-    .replace(/['']/g, "'")
-    .replace(/[""]/g, '"')
-    .replace(/[.,;:!?，。；：！？、（）()\[\]【】{}"'"'—\-–…]/g, ' ')
+/** NFC、小写、撇号统一（' ’ → ʼ）。课时 JSON 用 ASCII 撇号，手机键盘常输入弯撇号，须归一后再比较 */
+const normalizeText = (s: string) => normalizeWordText(s, 'uk')
+
+function normalize(s: string): string {
+  return normalizeText(s)
+    .replace(/[.,;:!?，。；：！？、（）()\[\]【】{}"“”—\-–…]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
 }
@@ -112,15 +114,13 @@ export function gradeWithRubric(userText: string, rubric: RubricItem[]): GradeRe
       }
     }
 
-    // 英文原文作为部分分
-    if (entry.status === 'missing' || entry.status === 'error') {
+    // 英文原文作为部分分（仅 missing 适用；error 命中时原内层守卫必跳过，故整块对 error 无作用）
+    if (entry.status === 'missing') {
       const enNorm = normalize(item.en)
       if (enNorm.length > 3 && normUser.includes(enNorm)) {
-        if (entry.status !== 'error') {
-          entry.status = 'acceptable'
-          entry.acceptText = item.en + '（原文）'
-          score += 0.3
-        }
+        entry.status = 'acceptable'
+        entry.acceptText = item.en + '（原文）'
+        score += 0.3
       }
     }
 
@@ -130,25 +130,25 @@ export function gradeWithRubric(userText: string, rubric: RubricItem[]): GradeRe
   return { score, total: totalPoints, results }
 }
 
-// ── 填空题匹配 ──
+// ── 填空题判题 ──
 
-export function matchFillBlank(userVal: string, answer: string, acceptList: string[] = []): boolean {
-  // answer / acceptList 可能含 <span class="term"...>，需先剥 HTML
-  const accepted = [
-    stripHtml(answer).toLowerCase(),
-    ...acceptList.map(a => stripHtml(a).toLowerCase().trim())
-  ]
-  const userNorm = stripHtml(userVal).toLowerCase().trim()
+export type FillBlankStatus = 'correct' | 'close' | 'wrong'
 
-  // 精确匹配
-  if (accepted.includes(userNorm)) return true
+function normalizeAnswer(s: string): string {
+  return normalizeText(stripHtml(s))
+    .replace(/^[\s\p{P}]+|[\s\p{P}]+$/gu, '')
+    .replace(/\s+/g, ' ')
+}
 
-  // 模糊匹配（长词允许 Levenshtein <= 1）
-  if (userNorm.length > 4) {
-    for (const a of accepted) {
-      if (a.length > 4 && levenshtein(userNorm, a) <= 1) return true
-    }
-  }
+/**
+ * 必须与答案（或 accept 中的写法）一致才算正确。乌语的性、数、格往往只差词尾一个字母，
+ * 因此长词只差一个字母单独归为 close 供界面提示，不能当拼写误差放行。
+ */
+export function gradeFillBlank(userVal: string, answer: string, acceptList: string[] = []): FillBlankStatus {
+  const accepted = [answer, ...acceptList].map(normalizeAnswer)
+  const user = normalizeAnswer(userVal)
 
-  return false
+  if (accepted.includes(user)) return 'correct'
+  if (user.length > 4 && accepted.some(a => a.length > 4 && levenshtein(user, a) <= 1)) return 'close'
+  return 'wrong'
 }

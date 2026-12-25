@@ -26,29 +26,18 @@
     </RouterView>
 
     <!-- 全局 Toast 通知容器 -->
-    <ToastContainer ref="toastRef" />
+    <ToastContainer />
+
+    <!-- 全局确认对话框（替代原生 window.confirm，单例状态驱动） -->
+    <ConfirmDialog />
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, provide } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ToastContainer, BaseSkeleton } from '@/shared/components/base'
-import type { ToastApi, ToastOptions } from '@/shared/composables/useToast'
-
-const toastRef = ref<InstanceType<typeof ToastContainer> | null>(null)
-
-// 在 App 根组件提供 toast：ToastContainer 是 RouterView 的兄弟节点，
-// 其内部 provide 无法到达页面，必须由共同祖先 App 委托 toastRef 提供。
-const toastApi: ToastApi = {
-  add: (options: ToastOptions) => toastRef.value?.add(options) ?? '',
-  remove: (id: string) => toastRef.value?.remove(id),
-  success: (message, options) => toastRef.value?.success(message, options) ?? '',
-  error: (message, options) => toastRef.value?.error(message, options) ?? '',
-  warning: (message, options) => toastRef.value?.warning(message, options) ?? '',
-  info: (message, options) => toastRef.value?.info(message, options) ?? ''
-}
-provide('toast', toastApi)
+import { ToastContainer, BaseSkeleton, ConfirmDialog } from '@/shared/components/base'
+import { useConfirmState } from '@/shared/composables/useConfirm'
 
 // 页面过渡动画
 const router = useRouter()
@@ -56,8 +45,8 @@ const transitionName = ref('page-fade')
 
 // 根据路由深度决定动画方向
 router.beforeEach((to, from) => {
-  const toDepth = (to.meta.depth as number) ?? to.path.split('/').length
-  const fromDepth = (from.meta.depth as number) ?? from.path.split('/').length
+  const toDepth = to.meta.depth ?? to.path.split('/').length
+  const fromDepth = from.meta.depth ?? from.path.split('/').length
 
   if (toDepth > fromDepth) {
     // 进入更深层级 - 向左滑动
@@ -70,6 +59,10 @@ router.beforeEach((to, from) => {
     transitionName.value = 'page-fade'
   }
 })
+
+// 确认框是全局单例，不随页面卸载：换页后发起它的页面已经不在，按取消收尾
+const { respond } = useConfirmState()
+router.afterEach(() => respond(false))
 </script>
 
 <style>

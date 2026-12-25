@@ -13,6 +13,7 @@ export const courses: Record<string, CourseConfig> = {
     lang: 'uk',
     ttsLang: 'uk-UA',
     basePath: '/uk',
+    tabId: 'course-uk',
     theme: 'ukrainian',
     wordClass: 'uk-word',
     textClass: 'uk-text',

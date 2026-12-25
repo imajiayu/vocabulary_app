@@ -373,7 +373,7 @@ function onKeyUp(event: Event) {
   );
   padding: 6px 3px 8px;
   padding-bottom: calc(10px + env(safe-area-inset-bottom));
-  z-index: 1000;
+  z-index: var(--z-sticky);
   box-shadow:
     0 -1px 0 var(--primitive-paper-600),
     0 -4px 16px rgba(0, 0, 0, 0.12);

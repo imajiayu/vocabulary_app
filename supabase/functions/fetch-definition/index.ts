@@ -9,11 +9,9 @@
  */
 
 import { DOMParser, Element } from 'https://deno.land/x/deno_dom@v0.1.48/deno-dom-wasm.ts'
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
+import { handleOptions } from '../_shared/cors.ts'
+import { json } from '../_shared/response.ts'
+import { authorizeUserOrService } from '../_shared/auth.ts'
 
 interface DefinitionResult {
   phonetic: { us?: string; uk?: string; ipa?: string }
@@ -253,18 +251,18 @@ const LANG_SECTION_MAP: Record<string, string> = {
 Deno.serve(async (req) => {
   // Handle CORS preflight
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+    return handleOptions()
   }
 
   try {
+    const denied = await authorizeUserOrService(req)
+    if (denied) return denied
+
     const body = await req.json()
     const { word, lang } = body
 
     if (!word || typeof word !== 'string') {
-      return new Response(
-        JSON.stringify({ success: false, error: '缺少 word 参数' }),
-        { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-      )
+      return json({ success: false, error: '缺少 word 参数' }, 400)
     }
 
     let result: DefinitionResult
@@ -276,18 +274,12 @@ Deno.serve(async (req) => {
       result = await fetchFromYoudao(word)
     }
 
-    return new Response(
-      JSON.stringify({ success: true, definition: result }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return json({ success: true, definition: result })
 
   } catch (error) {
     console.error('Error in fetch-definition:', error)
     // 返回 200 + success:false，而非 500
     // 因为 supabase.functions.invoke() 遇到非 2xx 时不解析响应体，前端会丢失错误信息
-    return new Response(
-      JSON.stringify({ success: false, error: error.message || '服务器错误' }),
-      { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
-    )
+    return json({ success: false, error: error.message || '服务器错误' })
   }
 })

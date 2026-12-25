@@ -1,28 +1,63 @@
 /**
- * 课程练习状态 Supabase 同步
+ * course_progress 表的读写入口
  *
- * 存储路径：course_progress.progress._exercises[lessonId] = envelope
- * 与 useCourseProgress（管 checkbox）共享同一行，互不冲突。
+ * 每门课一行，progress 是单个 JSON 列，多种数据共用：
+ *   - progress[lessonId]: boolean        打卡（useCourseProgress）
+ *   - progress._exercises[lessonId]      练习 envelope（useExerciseState）
+ *   - 其余键本代码不认识，写入时必须原样保留
+ *
+ * 写入一律走 updateCourseProgress，不要在别处直接 upsert 本表。
  */
 
 import { supabase } from '@/shared/config/supabase'
 import { getCurrentUserId } from '@/shared/composables/useAuth'
 import type { StoredEnvelope } from './useExerciseState'
 
+type CourseProgressData = Record<string, unknown>
+
+/** 读取整份进度；没有记录返回 null，读取失败抛错（supabase-js 只返回 error、不抛异常） */
+export async function readCourseProgress(courseId: string): Promise<CourseProgressData | null> {
+  const { data, error } = await supabase
+    .from('course_progress')
+    .select('progress')
+    .eq('user_id', getCurrentUserId())
+    .eq('course', courseId)
+    .maybeSingle()
+  if (error) throw new Error(`读取课程进度失败: ${error.message}`)
+  return (data?.progress as CourseProgressData | undefined) ?? null
+}
+
 /**
- * course_progress.progress 是单个 JSON 列，练习答案（_exercises）与 checkbox 进度
- * 共用同一行。两者都做 read-merge-upsert，并发时会丢失更新。
- * 用一条全局 promise 链把所有写串行化：每次写都在前一次完成后才 re-read，杜绝交错覆盖。
+ * 整行读-改-写若并发会互相覆盖，用一条全局 promise 链串行化：
+ * 每次写都在前一次完成后才重新读取。
  */
 let writeChain: Promise<unknown> = Promise.resolve()
 
-export function serializeCourseWrite<T>(task: () => Promise<T>): Promise<T> {
-  const run = writeChain.then(task, task)
-  // 链尾吞掉结果与异常，避免后续写被前一次失败阻断
-  writeChain = run.then(
-    () => undefined,
-    () => undefined
-  )
+/**
+ * 读取最新进度 → mutate → 写回。任何一步失败都抛错且不改动云端，由调用方重试。
+ * mutate 必须保留传入对象中自己不认识的键。
+ */
+export function updateCourseProgress(
+  courseId: string,
+  mutate: (current: CourseProgressData) => CourseProgressData
+): Promise<void> {
+  const run = writeChain.then(async () => {
+    const existing = await readCourseProgress(courseId)
+    const row = {
+      user_id: getCurrentUserId(),
+      course: courseId,
+      progress: mutate(existing ?? {}),
+    }
+    const table = supabase.from('course_progress')
+    // 读到空结果时只允许插入：令牌失效期间的请求会以 anon 身份发出，RLS 把已有的行过滤成
+    // 「无记录」且不报错；此时主键冲突会拒绝写入，而 upsert 会清空整行。
+    const { error } = existing
+      ? await table.upsert(row, { onConflict: 'user_id,course' })
+      : await table.insert(row)
+    if (error) throw new Error(`保存课程进度失败: ${error.message}`)
+  })
+  // 链尾吞掉异常，避免后续写被前一次失败阻断
+  writeChain = run.catch(() => undefined)
   return run
 }
 
@@ -34,8 +69,7 @@ const DATA_ARRAY_KEYS = ['quizGraded', 'fillBlankGraded', 'translateGraded'] as 
  * 写入前把本地 envelope 与云端现存 envelope 做字段级 union 合并，语义「只增不减」：
  * map 字段本地覆盖同 key、保留云端独有；array 字段取并集；云端未知 extras 兜底保留。
  *
- * 这样即便本地 state 不完整（如 loadFromSupabase 因网络错误返回 null，未能把云端旧答案
- * 合并进内存），写回也绝不会清空云端该课时已有的答题记录；同时跨设备并发写也不再后写覆盖。
+ * 本地 state 只含本设备挂载时读到的内容，其他设备此后新答的题要靠这里带上，才不会被后写覆盖。
  */
 function mergeEnvelopeForWrite(
   remote: Record<string, unknown> | undefined,
@@ -69,79 +103,29 @@ function mergeEnvelopeForWrite(
   }
 }
 
-/**
- * 从 Supabase 加载单个课时的练习 envelope。
- * 无记录或字段缺失时返回 null。
- */
+/** 加载单个课时的练习 envelope；没有记录返回 null，读取失败抛错 */
 export async function loadFromSupabase(
   courseId: string,
   lessonId: string
 ): Promise<StoredEnvelope | null> {
-  try {
-    const userId = getCurrentUserId()
-    const { data, error } = await supabase
-      .from('course_progress')
-      .select('progress')
-      .eq('user_id', userId)
-      .eq('course', courseId)
-      .maybeSingle()
-
-    if (error || !data?.progress) return null
-
-    const progress = data.progress as Record<string, unknown>
-    const exercises = progress._exercises as Record<string, unknown> | undefined
-    const envelope = exercises?.[lessonId] as StoredEnvelope | undefined
-    if (!envelope || typeof envelope !== 'object') return null
-    return envelope
-  } catch {
-    return null
-  }
+  const progress = await readCourseProgress(courseId)
+  const exercises = progress?._exercises as Record<string, unknown> | undefined
+  const envelope = exercises?.[lessonId] as StoredEnvelope | undefined
+  return envelope && typeof envelope === 'object' ? envelope : null
 }
 
-/**
- * 把 envelope 保存到 Supabase。
- * 读取现有 progress → 合并 _exercises[lessonId] → upsert。
- */
-export async function saveToSupabase(
+/** 把单个课时的 envelope 合并写入云端，失败抛错 */
+export function saveToSupabase(
   courseId: string,
   lessonId: string,
   envelope: StoredEnvelope
 ): Promise<void> {
-  return serializeCourseWrite(async () => {
-    try {
-      const userId = getCurrentUserId()
-
-      // 读取当前 progress（保留 checkbox 数据和其他课时的 _exercises）
-      const { data: existing } = await supabase
-        .from('course_progress')
-        .select('progress')
-        .eq('user_id', userId)
-        .eq('course', courseId)
-        .maybeSingle()
-
-      const currentProgress = (existing?.progress as Record<string, unknown>) || {}
-      const currentExercises = (currentProgress._exercises as Record<string, unknown>) || {}
-
-      // 与云端现存记录字段级 union 合并，杜绝不完整本地 state 覆盖清空已有答案
-      const remoteEnvelope = currentExercises[lessonId] as Record<string, unknown> | undefined
-      const finalEnvelope = mergeEnvelopeForWrite(remoteEnvelope, envelope)
-
-      const merged = {
-        ...currentProgress,
-        _exercises: {
-          ...currentExercises,
-          [lessonId]: finalEnvelope
-        }
-      }
-
-      await supabase
-        .from('course_progress')
-        .upsert(
-          { user_id: userId, course: courseId, progress: merged },
-          { onConflict: 'user_id,course' }
-        )
-    } catch {
-      // 网络错误静默失败，下次 state 变化会再次触发同步
+  return updateCourseProgress(courseId, current => {
+    const exercises = (current._exercises as Record<string, unknown>) || {}
+    const remoteEnvelope = exercises[lessonId] as Record<string, unknown> | undefined
+    return {
+      ...current,
+      _exercises: { ...exercises, [lessonId]: mergeEnvelopeForWrite(remoteEnvelope, envelope) },
     }
   })
 }

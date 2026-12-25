@@ -45,77 +45,24 @@
 </template>
 
 <script setup lang="ts">
-import { watch, onBeforeUnmount, ref } from 'vue';
+import { onBeforeUnmount } from 'vue';
 import { storeToRefs } from 'pinia';
 import { X as XIcon } from 'lucide-vue-next';
 import WordInfoSection from './WordInfoSection.vue';
 import WordActionsSidebar from './WordActionsSidebar.vue';
 import { useWordEditorStore } from '../stores/wordEditor';
+import { useOverlayLock } from '@/shared/composables/useOverlayLock';
 
 // 使用 Pinia Store
 const store = useWordEditorStore();
 const { currentWord, isOpen, isEditing, isCreating } = storeToRefs(store);
 
-const abortController = ref<AbortController | null>(null);
+// 打开状态在全局 store 里，须随宿主组件归零，否则会带到下一个页面。
+// 挂载时也归零一次：上个页面发起的查询可能在它卸载之后才返回并打开弹窗
+store.close();
+onBeforeUnmount(() => store.close());
 
-// 阻止键盘事件传播到父组件
-const handleKeydown = (event: KeyboardEvent) => {
-  event.stopPropagation();
-};
-
-// 根据模态框的开启状态控制 body 的滚动 - 加强版
-watch(isOpen, (open) => {
-  if (open) {
-    const scrollY = window.scrollY;
-    // 检测页面是否本来就有滚动条（在 body fixed 之前检测）
-    const hadScrollbar = document.documentElement.scrollHeight > window.innerHeight;
-
-    // 锁定背景滚动：body fixed 保持视觉位置
-    document.body.style.overflow = 'hidden';
-    document.body.style.position = 'fixed';
-    document.body.style.top = `-${scrollY}px`;
-    document.body.style.width = '100%';
-    // 仅当页面本来有滚动条时，强制 html 保留滚动条轨道，
-    // 避免滚动条消失导致 viewport 变宽、所有 fixed 元素抖动。
-    // 页面无滚动条时（如复习页）不添加，避免出现多余滚动条。
-    if (hadScrollbar) {
-      document.documentElement.style.overflowY = 'scroll';
-    }
-
-    document.body.setAttribute('data-scroll-y', scrollY.toString());
-
-    abortController.value = new AbortController();
-    document.addEventListener('keydown', handleKeydown, {
-      capture: true,
-      signal: abortController.value.signal
-    });
-  } else {
-    const scrollY = parseInt(document.body.getAttribute('data-scroll-y') || '0');
-
-    document.body.style.overflow = '';
-    document.body.style.position = '';
-    document.body.style.top = '';
-    document.body.style.width = '';
-    document.documentElement.style.overflowY = '';
-
-    window.scrollTo(0, scrollY);
-    document.body.removeAttribute('data-scroll-y');
-
-    // 使用 AbortController 移除全局键盘事件拦截
-    if (abortController.value) {
-      abortController.value.abort();
-      abortController.value = null;
-    }
-  }
-});
-
-// 组件卸载前清理事件监听器
-onBeforeUnmount(() => {
-  if (abortController.value) {
-    abortController.value.abort();
-    abortController.value = null;
-  }
-});
+useOverlayLock(() => isOpen.value);
 </script>
 
 <style scoped>
@@ -132,7 +79,7 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 9999;
+  z-index: var(--z-modal);
   padding: var(--space-6);
   touch-action: none;
   -webkit-overflow-scrolling: touch;

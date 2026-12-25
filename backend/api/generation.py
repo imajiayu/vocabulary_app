@@ -8,9 +8,9 @@ import json
 import time
 import logging
 
-from flask import Blueprint, Response, g, jsonify, request, stream_with_context
+from flask import Blueprint, Response, g, request, stream_with_context
 
-from backend.services.generation_service import generation_service
+from backend.services.generation_service import ACTIVE_STATUSES, generation_service
 from backend.utils.response import api_success, api_error
 
 logger = logging.getLogger(__name__)
@@ -95,11 +95,11 @@ def stream_progress():
                             yield f"event: {event_type}\ndata: {json.dumps({'relation_type': rt, **status})}\n\n"
 
                     # 汇总进度事件
-                    running = {
-                        rt: st for rt, st in current.items() if st["status"] == "running"
+                    active = {
+                        rt: st for rt, st in current.items() if st["status"] in ACTIVE_STATUSES
                     }
-                    if running:
-                        yield f"event: progress\ndata: {json.dumps(running)}\n\n"
+                    if active:
+                        yield f"event: progress\ndata: {json.dumps(active)}\n\n"
                 prev_status = current
 
                 now = time.monotonic()
@@ -115,7 +115,7 @@ def stream_progress():
                     break
 
                 # 用已获取的 current 快照判断是否还有活跃任务
-                if not any(s["status"] == "running" for s in current.values()):
+                if not any(s["status"] in ACTIVE_STATUSES for s in current.values()):
                     yield f"event: done\ndata: {json.dumps({'message': 'no active tasks'})}\n\n"
                     break
 

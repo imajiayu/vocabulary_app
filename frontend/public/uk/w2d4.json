@@ -61,7 +61,9 @@
     {
       "type": "exercises",
       "heading": "3. 练习题",
-      "intro": "下面共有 <strong>28 道题</strong>，分为 5 组练习，覆盖阴性复数的各种规则。",
+      "blocks": [
+        { "type": "p", "html": "下面共有 <strong>28 道题</strong>，分为 5 组练习，覆盖阴性复数的各种规则。" }
+      ],
       "groups": [
         {
           "style": "quiz",

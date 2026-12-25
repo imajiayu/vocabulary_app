@@ -19,11 +19,12 @@ export class ApiError extends Error {
 }
 
 /**
- * Get JWT access token from Supabase session
+ * 取 Supabase session 的 JWT access token。
+ * 全前端唯一入口（AI chat/STT/TTS、relations、SSE 共用），未登录统一抛 401。
  */
-async function getAccessToken(): Promise<string> {
+export async function getAccessToken(): Promise<string> {
   const { data: { session } } = await supabase.auth.getSession()
-  if (!session?.access_token) throw new ApiError('Not authenticated', 401)
+  if (!session?.access_token) throw new ApiError('未登录或登录已过期', 401)
   return session.access_token
 }
 

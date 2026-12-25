@@ -1,7 +1,6 @@
 // 音频源：URL 构建 + AI TTS（经 Flask /api/ai/synthesize）+ 服务器缓存探测
 
-import { API_BASE_URL } from '@/shared/config/env'
-import { supabase } from '@/shared/config/supabase'
+import { post } from '@/shared/api/client'
 import { resolveTtsModel } from '@/shared/services/aiModelPrefs'
 import { uploadTtsCache } from './ttsCacheApi'
 
@@ -59,28 +58,16 @@ export async function fetchAiTtsUrl(word: string, lang: string, source?: string)
     } catch { /* 缓存不可用，继续调后端 */ }
   }
 
-  // 2. 调用 Flask /api/ai/synthesize
-  const { data: { session } } = await supabase.auth.getSession()
-  if (!session?.access_token) throw new Error('未登录，无法合成语音')
-
-  const resp = await fetch(`${API_BASE_URL}/api/ai/synthesize`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${session.access_token}`,
-    },
-    body: JSON.stringify({
+  // 2. 调用 Flask /api/ai/synthesize（走 client.post：统一鉴权 + envelope 解包）
+  const { audio_base64: audioContent } = await post<{ audio_base64: string; mime?: string }>(
+    '/api/ai/synthesize',
+    {
       text: word,
       lang,
       model: await resolveTtsModel(),
-    }),
-  })
-  if (!resp.ok) throw new Error(`AI TTS 失败: HTTP ${resp.status}`)
-  const payload = await resp.json()
-  if (!payload?.success || !payload?.data?.audio_base64) {
-    throw new Error(payload?.error || 'AI TTS 响应缺少 audio_base64')
-  }
-  const audioContent: string = payload.data.audio_base64
+    }
+  )
+  if (!audioContent) throw new Error('AI TTS 响应缺少 audio_base64')
 
   // 3. 有 source 时，上传到服务器缓存（fire-and-forget）+ 记录已知
   if (source) {

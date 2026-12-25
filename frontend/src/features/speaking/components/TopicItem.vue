@@ -37,7 +37,7 @@
           </button>
           <button
             class="action-btn action-btn--edit"
-            @click.stop="showEditInput = true"
+            @click.stop="startEdit"
             title="编辑主题"
           >
             <AppIcon name="edit" />
@@ -61,7 +61,7 @@
           ref="editInputRef"
           class="form-input"
           placeholder="输入主题标题"
-          @keyup.enter="submitEdit"
+          @keydown.enter="!isImeEnter($event) && submitEdit()"
           @keyup.escape="cancelEdit"
           @blur="submitEdit"
         />
@@ -77,7 +77,7 @@
           class="form-input form-textarea"
           placeholder="输入问题内容..."
           rows="3"
-          @keyup.enter.exact="submitNewQuestion"
+          @keydown.enter.exact="!isImeEnter($event) && ($event.preventDefault(), submitNewQuestion())"
           @keyup.escape="cancelAddQuestion"
           @blur="cancelAddQuestion"
         />
@@ -113,9 +113,11 @@ import AppIcon from '@/shared/components/controls/Icons.vue'
 import QuestionItem from './QuestionItem.vue'
 import type { TopicGroup } from '@/shared/types'
 import { highlightKeyword } from '@/shared/utils/text'
+import { isImeEnter } from '@/shared/utils/ime'
 import { useSpeakingContext } from '../composables/useSpeakingContext'
 import { storeToRefs } from 'pinia'
 import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
+import { useInlineEdit } from '@/shared/composables/useInlineEdit'
 
 const props = defineProps<{
   topic: TopicGroup
@@ -180,33 +182,39 @@ const handleDelete = () => {
   deleteTopic(props.topic.id)
 }
 
-// Edit topic state
-const showEditInput = ref(false)
-const editTitle = ref(props.topic.title)
-const editInputRef = ref<HTMLInputElement | null>(null)
+// 行内编辑主题
+const {
+  isActive: showEditInput,
+  draft: editTitle,
+  inputRef: editInputRef,
+  start: startEdit,
+  submit: submitEdit,
+  cancel: cancelEdit,
+} = useInlineEdit({
+  source: () => props.topic.title,
+  onSubmit: (title) => editTopic(props.topic.id, title),
+})
 
-// Add question state
+// 新增问题状态机（与编辑机语义不同：提交判非空、含展开副作用、blur=取消，故不并入 useInlineEdit）
 const showAddQuestionInput = ref(false)
 const newQuestionText = ref('')
 const addInputRef = ref<HTMLTextAreaElement | null>(null)
 
-const submitEdit = async () => {
-  const title = editTitle.value.trim()
-  if (title && title !== props.topic.title) {
-    await editTopic(props.topic.id, title)
-  }
-  showEditInput.value = false
-}
-
-const cancelEdit = () => {
-  showEditInput.value = false
-  editTitle.value = props.topic.title
-}
+// 落库期间输入框还开着，紧跟着的失焦不能把草稿清掉（失败时要留给用户重试）
+let submitting = false
 
 const submitNewQuestion = async () => {
+  if (submitting) return
   const text = newQuestionText.value.trim()
   if (text) {
-    await addQuestion(props.topic.id, text)
+    submitting = true
+    try {
+      await addQuestion(props.topic.id, text)
+    } catch {
+      return // context 已提示，保留输入
+    } finally {
+      submitting = false
+    }
     newQuestionText.value = ''
   }
   showAddQuestionInput.value = false
@@ -216,28 +224,16 @@ const submitNewQuestion = async () => {
 }
 
 const cancelAddQuestion = () => {
+  if (submitting) return
   showAddQuestionInput.value = false
   newQuestionText.value = ''
 }
 
 const questionsContainer = ref<HTMLElement | null>(null)
 
-// Watchers
-watch(showEditInput, val => {
-  if (val) {
-    nextTick(() => {
-      editInputRef.value?.focus()
-      editInputRef.value?.select()
-    })
-  }
-})
-
+// 新增问题输入框聚焦（编辑机的聚焦/草稿同步已由 useInlineEdit 处理）
 watch(showAddQuestionInput, val => {
   if (val) nextTick(() => addInputRef.value?.focus())
-})
-
-watch(() => props.topic.title, (newTitle) => {
-  editTitle.value = newTitle
 })
 </script>
 

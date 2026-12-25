@@ -48,7 +48,7 @@ defineEmits<{
 .filter-chip:hover:not(.active) {
   border-color: var(--color-text-tertiary);
   color: var(--color-text-primary);
-  background: var(--color-surface-hover);
+  background: var(--color-bg-tertiary);
 }
 
 .filter-chip.active {

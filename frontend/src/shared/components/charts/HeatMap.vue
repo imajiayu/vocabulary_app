@@ -25,8 +25,6 @@ const props = defineProps<Props>()
 const elRef = ref<HTMLDivElement | null>(null)
 let chart: ECharts | null = null
 let ro: ResizeObserver | null = null
-let io: IntersectionObserver | null = null
-const isVisible = ref(false)
 let isDestroyed = false
 const pendingTimers: ReturnType<typeof setTimeout>[] = []
 
@@ -317,9 +315,6 @@ const doRender = async () => {
 onMounted(() => {
   if (!elRef.value) return
 
-  // 立即标记为可见，允许渲染（即使不在视口内）
-  isVisible.value = true
-
   // 首次渲染（如果有数据）
   doRender()
 
@@ -331,20 +326,6 @@ onMounted(() => {
   })
 
   ro.observe(elRef.value)
-
-  // 延迟启动 IntersectionObserver，避免初始化时立即触发
-  safeTimeout(() => {
-    if (!elRef.value) return
-
-    // 设置Intersection Observer监控可见性（仅用于性能优化）
-    io = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        isVisible.value = entry.isIntersecting
-      })
-    }, { threshold: 0.1 })
-
-    io.observe(elRef.value)
-  }, 1000)
 })
 
 onBeforeUnmount(() => {
@@ -355,8 +336,6 @@ onBeforeUnmount(() => {
   chart = null
   ro?.disconnect()
   ro = null
-  io?.disconnect()
-  io = null
 })
 
 // 监听数据变化，调用统一的渲染函数

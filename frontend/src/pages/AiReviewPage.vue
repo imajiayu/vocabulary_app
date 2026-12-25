@@ -21,7 +21,11 @@
     </div>
 
     <section class="body">
+      <p v-if="generateError" class="error-msg" role="alert">{{ generateError }}</p>
+
       <Loading v-if="isLoading" text="加载中..." />
+
+      <LoadError v-else-if="loadError" :message="loadError" @retry="loadSessionFor(selectedDate)" />
 
       <template v-else-if="session">
         <div class="toolbar" :key="'bar-' + selectedDate">
@@ -29,7 +33,7 @@
             class="regen-btn"
             :disabled="isGenerating"
             :aria-busy="isGenerating"
-            @click="regenerate"
+            @click="generate"
           >
             <svg class="regen-icon" :class="{ spin: isGenerating }" viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
               <path d="M13.5 3.5v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
@@ -39,10 +43,11 @@
           </button>
         </div>
 
-        <div class="q-list" :key="'list-' + selectedDate">
+        <!-- key 带 updated_at：重新生成后必须换新组件实例，否则新题会沿用旧题的展开状态和输入 -->
+        <div class="q-list" :key="'list-' + session.updated_at">
           <QuestionCard
             v-for="(q, i) in session.questions"
-            :key="selectedDate + '-' + i"
+            :key="session.updated_at + '-' + i"
             :question="q"
             :index="i"
             :style="{ '--delay': i * 60 + 'ms' }"
@@ -78,7 +83,6 @@
             </svg>
             <span>{{ isGenerating ? '正在生成…' : '生成 AI 复习' }}</span>
           </button>
-          <p v-if="errorMsg" class="error-msg">{{ errorMsg }}</p>
         </div>
       </template>
 
@@ -97,23 +101,31 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import PageLayout from '@/shared/components/layout/PageLayout.vue'
 import Loading from '@/shared/components/feedback/Loading.vue'
+import LoadError from '@/shared/components/feedback/LoadError.vue'
 import DateRail from '@/features/vocabulary/ai-review/DateRail.vue'
 import QuestionCard from '@/features/vocabulary/ai-review/QuestionCard.vue'
 import { AiReviewApi, type AiReviewSession } from '@/shared/api/aiReview'
 import { generateAiReviewSession } from '@/shared/services/aiReviewService'
 import { getUtcToday, addDays } from '@/shared/utils/date'
 import { useSourceSelectionReadOnly } from '@/shared/composables/useSourceSelection'
+import { useToast } from '@/shared/composables/useToast'
 import { logger } from '@/shared/utils/logger'
 
 const log = logger.create('AiReviewPage')
+const toast = useToast()
 
 const { currentSource, initializeFromData: initSource } = useSourceSelectionReadOnly()
 
 const selectedDate = ref(getUtcToday())
 const session = ref<AiReviewSession | null>(null)
 const isLoading = ref(false)
-const isGenerating = ref(false)
-const errorMsg = ref<string | null>(null)
+const loadError = ref<string | null>(null)
+const generateError = ref<string | null>(null)
+
+/** 当前正在看的内容。生成要几十秒，期间可能已切走，返回后据此判断结果该不该显示 */
+const viewKey = computed(() => `${currentSource.value}|${selectedDate.value}`)
+const generatingKeys = ref<Set<string>>(new Set())
+const isGenerating = computed(() => generatingKeys.value.has(viewKey.value))
 
 const sessionDatesSet = ref<Set<string>>(new Set())
 const historyDatesSet = ref<Set<string>>(new Set())
@@ -150,56 +162,62 @@ async function loadRangeMeta(start: string, end: string) {
   }
 }
 
+// 每次加载递增，晚到的旧响应据此丢弃
+let loadId = 0
+
 async function loadSessionFor(date: string) {
   const src = currentSource.value
   if (!src) return
+  const id = ++loadId
   isLoading.value = true
-  errorMsg.value = null
+  loadError.value = null
+  generateError.value = null
+  session.value = null
+  historyWordCount.value = null
   try {
     const s = await AiReviewApi.getSession(date, src)
+    if (id !== loadId) return
     session.value = s
-    if (!s) {
-      if (!historyDatesSet.value.has(date)) {
-        const hs = await AiReviewApi.listHistoryDates(date, date, src)
-        if (hs.length > 0) historyDatesSet.value.add(date)
-      }
-      if (historyDatesSet.value.has(date)) {
-        const rows = await AiReviewApi.getDailyReviewWords(date, src)
-        historyWordCount.value = rows.length
-      } else {
-        historyWordCount.value = 0
-      }
-    } else {
-      historyWordCount.value = null
+    if (s) return
+
+    if (!historyDatesSet.value.has(date)) {
+      const hs = await AiReviewApi.listHistoryDates(date, date, src)
+      if (id !== loadId) return
+      if (hs.length > 0) historyDatesSet.value.add(date)
     }
+    const rows = historyDatesSet.value.has(date) ? await AiReviewApi.getDailyReviewWords(date, src) : []
+    if (id === loadId) historyWordCount.value = rows.length
   } catch (e) {
     log.error('加载 session 失败:', e)
-    errorMsg.value = e instanceof Error ? e.message : String(e)
+    if (id === loadId) loadError.value = e instanceof Error ? e.message : String(e)
   } finally {
-    isLoading.value = false
+    if (id === loadId) isLoading.value = false
   }
 }
 
 async function generate() {
   const src = currentSource.value
-  if (!src) return
-  if (isGenerating.value) return
-  isGenerating.value = true
-  errorMsg.value = null
+  const date = selectedDate.value
+  const key = viewKey.value
+  if (!src || generatingKeys.value.has(key)) return
+  generatingKeys.value.add(key)
+  generateError.value = null
   try {
-    const s = await generateAiReviewSession(selectedDate.value, src)
+    const s = await generateAiReviewSession(date, src)
+    if (currentSource.value === src) sessionDatesSet.value.add(date)
+    if (viewKey.value !== key) return
+    // 切走又切回来时，可能还有一次更早发出的读取没返回，不能让它盖掉新结果
+    loadId++
+    isLoading.value = false
     session.value = s
-    sessionDatesSet.value.add(selectedDate.value)
   } catch (e) {
     log.error('生成失败:', e)
-    errorMsg.value = e instanceof Error ? e.message : String(e)
+    const message = e instanceof Error ? e.message : String(e)
+    if (viewKey.value === key) generateError.value = message
+    else toast.error(`${date} 的 AI 复习生成失败：${message}`)
   } finally {
-    isGenerating.value = false
+    generatingKeys.value.delete(key)
   }
-}
-
-async function regenerate() {
-  await generate()
 }
 
 // 切 source 时重置全部状态并重新拉数据
@@ -219,9 +237,6 @@ watch(currentSource, (src, prev) => {
   sessionDatesSet.value.clear()
   historyDatesSet.value.clear()
   loadedRanges.value = []
-  session.value = null
-  historyWordCount.value = null
-  errorMsg.value = null
   // 重新覆盖 DateRail 当前可见的范围（默认近 30 天到 today）
   const today = getUtcToday()
   void loadRangeMeta(addDays(today, -29), today)
@@ -421,7 +436,7 @@ onMounted(() => {
 .primary-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
 .error-msg {
-  margin: 0.5rem 0 0;
+  margin: 0;
   color: var(--primitive-brick-500);
   font-size: 0.8125rem;
   font-family: var(--font-sans);

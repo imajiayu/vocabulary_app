@@ -1,17 +1,5 @@
 <template>
   <div class="writing-workspace">
-    <!-- 非工作区状态：顶部显示题目栏 -->
-    <header v-if="!showWorkspace && (isTimerActive || wordCount > 0)" class="workspace-header">
-      <TimerDisplay
-        v-if="isTimerActive"
-        :timer="timer"
-      />
-
-      <div class="header-actions">
-        <span v-if="wordCount > 0" class="word-count">{{ wordCount }} 词</span>
-      </div>
-    </header>
-
     <PromptBar
       v-if="pageState === 'prompt_selected'"
       :prompt="prompt"
@@ -74,10 +62,11 @@
       <!-- Outline State -->
       <OutlineEditor
         v-else-if="pageState === 'outline'"
-        :initial-outline="currentSession?.outline || ''"
-        :ask-handler="handleOutlineAskWrapper"
-        :edit-handler="handleOutlineEditWrapper"
+        :model-value="outlineText"
+        :ask-handler="handleOutlineAsk"
+        :edit-handler="handleOutlineEdit"
         :prompt="prompt"
+        @update:model-value="edit"
         @save="handleSaveOutline"
         @show-image="showImageModal = true"
       />
@@ -91,14 +80,15 @@
             compact
           >
             <template #trailing>
-              <TimerDisplay v-if="isTimerActive" :timer="timer" />
+              <TimerDisplay v-if="pageState === 'writing'" :timer="timer" />
               <span v-if="wordCount > 0" class="word-count">{{ wordCount }} 词</span>
             </template>
           </PromptBar>
           <EssayEditor
-            v-model="essayContent"
+            :model-value="essayContent"
             :disabled="!isEditorEditable"
-            :feedback="inlineFeedback"
+            :feedback="pageState === 'feedback' ? currentSession?.feedback : null"
+            @update:model-value="edit"
             @word-count="handleWordCount"
             @text-selected="handleTextSelected"
           />
@@ -108,19 +98,15 @@
             </button>
           </div>
           <div v-else-if="pageState === 'feedback'" class="revision-bar">
-            <button
-              class="revision-btn"
-              :disabled="isFeedbackLoading"
-              @click="startRevision"
-            >{{ isFeedbackLoading ? '分析中...' : '开始修改' }}</button>
+            <button class="revision-btn" @click="context.startRevision">开始修改</button>
           </div>
-          <div v-else-if="isRevising" class="submit-bar">
+          <div v-else-if="pageState === 'revision'" class="submit-bar">
             <button class="submit-btn" :disabled="!canSubmit" @click="handleSubmitFinal">
               {{ isSubmitting ? '提交中...' : '提交终稿' }}
             </button>
           </div>
           <div v-else-if="pageState === 'completed' && !hasInProgressSession" class="revision-bar">
-            <button class="restart-btn" @click="handleRestart">
+            <button class="restart-btn" @click="handleStartSession">
               重新练习
             </button>
           </div>
@@ -153,7 +139,6 @@
                 <PromptNotes
                   :notes="prompt.notes"
                   :prompt-id="prompt.id"
-                  @save="handleSavePromptNotes"
                 />
               </template>
               <template #feedback>
@@ -177,7 +162,6 @@
                   <ScoreSummary
                     v-if="currentSession?.scores"
                     :scores="currentSession.scores"
-                    :summary="scoreSummary"
                   />
                 </div>
               </template>
@@ -190,7 +174,6 @@
               :ask-handler="handleAskQuestion"
               :edit-handler="handleEditText"
               :support-edit="true"
-              @replace="handleReplace"
             />
           </div>
         </div>
@@ -201,13 +184,14 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import type { WritingPrompt } from '@/shared/types/writing'
-import { useWritingContext, useWritingTimer } from '../composables'
+import type { WritingPageState, WritingPrompt } from '@/shared/types/writing'
+import { useWritingContext, useWritingTimer, type DraftField } from '../composables'
 import { TASK_TIME_LIMITS, promptHasFigure } from '@/shared/types/writing'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
 import { logger } from '@/shared/utils/logger'
 import { useToast } from '@/shared/composables/useToast'
+import { useConfirm } from '@/shared/composables/useConfirm'
 import PromptBar from './PromptBar.vue'
 import PromptFigure from './PromptFigure.vue'
 import TimerDisplay from './TimerDisplay.vue'
@@ -225,32 +209,32 @@ const props = defineProps<{
 
 const context = useWritingContext()
 const toast = useToast()
+const { confirm } = useConfirm()
+
+/** 本实例服务的会话（WritingPage 以会话 id 为 key，换会话即换实例）；还没点「开始写作」时为 null */
+const sessionId = context.currentSession.value?.id ?? null
+/** 已离开该会话：之后才返回的 AI 改写结果不能再写回，用户可能已经重新打开它接着写了 */
+let isDisposed = false
 
 // Timer（正向秒表，超过题型时间限制变红）
 const timer = useWritingTimer({
-  timeLimit: TASK_TIME_LIMITS[props.prompt.task_type]
+  timeLimit: TASK_TIME_LIMITS[props.prompt.task_type],
+  initialSeconds: sessionId === null ? 0 : context.elapsedBySession.get(sessionId)
 })
 
 // Local state
+const outlineText = ref('')
 const essayContent = ref('')
 const wordCount = ref(0)
 const showImageModal = ref(false)
-const isSubmitting = ref(false)
-const isFeedbackLoading = ref(false)
-const isRevising = ref(false)
 
 /** Task 1 图表：占右侧面板上半区的一个 tab，不再内联在题干下方跟写作框抢垂直空间 */
 const hasFigure = computed(() => promptHasFigure(props.prompt))
 
 /** 带图表时默认停在图表 tab（对齐真机的图表常驻），否则回落到大纲 */
-function defaultTab(): string {
-  return hasFigure.value ? 'figure' : 'outline'
-}
-
-const activeTab = ref(defaultTab())
+const activeTab = ref(hasFigure.value ? 'figure' : 'outline')
 const chatRef = ref<InstanceType<typeof AiChatPanel> | null>(null)
 const selectionContext = ref<TextSelection | null>(null)
-const scoreSummary = ref<string | null>(null)
 
 // 右侧面板 Tab 配置（AI 聊天始终展示在下方，不再作为 tab）
 const rightPanelTabs = computed<TabItem[]>(() => {
@@ -275,37 +259,25 @@ const rightPanelTabs = computed<TabItem[]>(() => {
 const pageState = computed(() => context.pageState.value)
 const currentSession = computed(() => context.currentSession.value)
 const isSessionLoading = computed(() => context.sessionChecking.value)
+const isSubmitting = computed(() =>
+  sessionId !== null && context.submittingSessions.value.has(sessionId)
+)
 
 const hasInProgressSession = computed(() => {
   return context.promptSessions.value.some(s => s.status !== 'completed')
-})
-
-const isTimerActive = computed(() => {
-  return pageState.value === 'writing'
 })
 
 const showWorkspace = computed(() => {
   return ['writing', 'feedback', 'revision', 'completed'].includes(pageState.value)
 })
 
+// 等 AI 期间锁定：反馈按提交时的段落下标对齐，边等边改会错位
 const isEditorEditable = computed(() => {
-  return pageState.value === 'writing' || isRevising.value
-})
-
-const inlineFeedback = computed(() => {
-  if (isEditorEditable.value) return null
-  if (pageState.value === 'completed') return null
-  return currentSession.value?.feedback || null
+  return (pageState.value === 'writing' || pageState.value === 'revision') && !isSubmitting.value
 })
 
 const canSubmit = computed(() => {
   return essayContent.value.trim().length > 50 && !isSubmitting.value
-})
-
-const latestEssay = computed(() => {
-  if (currentSession.value?.final_content) return currentSession.value.final_content
-  if (currentSession.value?.draft_content) return currentSession.value.draft_content
-  return essayContent.value
 })
 
 const renderedOutline = computed(() => {
@@ -317,18 +289,80 @@ const draftParagraphs = computed(() => {
   return draft.split('\n\n').filter(p => p.trim().length > 0)
 })
 
-// Actions
-async function handleStartSession() {
-  await context.startSession()
+// ── 正在编辑的文本：载入与自动保存 ──
+
+/**
+ * 各阶段的编辑内容存到哪一列。
+ * 反馈阶段让 AI 改原文也算修改稿：初稿要原样留给反馈面板对齐段落。
+ */
+const DRAFT_FIELDS: Partial<Record<WritingPageState, DraftField>> = {
+  outline: 'outline',
+  writing: 'draft_content',
+  feedback: 'final_content',
+  revision: 'final_content'
+}
+const draftField = computed(() => DRAFT_FIELDS[pageState.value])
+
+/** 用户（或 AI 替换）改动了正在编辑的文本 */
+function edit(text: string) {
+  if (!draftField.value) return
+  if (draftField.value === 'outline') {
+    outlineText.value = text
+  } else {
+    essayContent.value = text
+  }
+  context.editDraft(draftField.value, text)
 }
 
-async function handleRestart() {
-  essayContent.value = ''
-  wordCount.value = 0
-  scoreSummary.value = null
-  isRevising.value = false
-  activeTab.value = defaultTab()
-  timer.reset()
+function loadText() {
+  const session = currentSession.value
+  if (!session) return
+
+  const field = draftField.value
+  const { text, conflict } = field
+    ? context.restoreDraft(session, field)
+    : { text: session.final_content, conflict: null }
+
+  if (field === 'outline') {
+    outlineText.value = text ?? ''
+  } else {
+    essayContent.value = text ?? session.draft_content ?? ''
+  }
+  if (conflict) askWhichVersion(conflict)
+}
+
+async function askWhichVersion(local: { text: string; updatedAt: string }) {
+  const useLocal = await confirm({
+    title: '两台设备的内容不一样',
+    message: `这篇作文在别的设备上改过，而本机还有一份没同步的内容（${new Date(local.updatedAt).toLocaleString()}）。\n现在显示的是云端版本。`,
+    confirmText: '换成本机的',
+    cancelText: '用云端的'
+  })
+  // 选云端时不删本机那份：误点遮罩也算取消。接着写下去它自然会被覆盖
+  if (useLocal && !isDisposed) edit(local.text)
+}
+
+// 进入某个阶段：载入该阶段的文本，并切到对应的面板
+watch(pageState, (state, previous) => {
+  loadText()
+  if (state === 'completed' && currentSession.value?.scores) {
+    activeTab.value = 'scores'
+  } else if (state === 'revision' && previous === 'feedback') {
+    activeTab.value = 'feedback'
+  }
+}, { immediate: true })
+
+// 写初稿时计时，提交等待期间暂停
+watch(() => pageState.value === 'writing' && !isSubmitting.value, (ticking) => {
+  if (ticking) {
+    timer.start()
+  } else {
+    timer.stop()
+  }
+}, { immediate: true })
+
+// Actions
+async function handleStartSession() {
   await context.startSession()
 }
 
@@ -336,76 +370,42 @@ function handleWordCount(count: number) {
   wordCount.value = count
 }
 
-async function handleSaveOutline(outline: string) {
-  await context.saveOutline(outline)
+async function handleSaveOutline() {
+  try {
+    await context.saveOutline(outlineText.value)
+  } catch (error) {
+    logger.error('Save outline failed:', error)
+    toast.error('保存大纲失败，请重试')
+  }
 }
 
-function handleOutlineAskWrapper(
+function handleOutlineAsk(
   question: string,
   history: AiChatMessage[],
   selectedText?: string,
   signal?: AbortSignal
 ) {
-  return context.handleOutlineAsk(question, history, selectedText, signal)
+  return context.handleOutlineAsk(outlineText.value, question, history, selectedText, signal)
 }
 
-async function handleOutlineEditWrapper(selectedText: string, instruction: string) {
-  return await context.handleOutlineEdit(selectedText, instruction)
+function handleOutlineEdit(selectedText: string, instruction: string) {
+  return context.handleOutlineEdit(outlineText.value, selectedText, instruction)
 }
 
-async function handleSubmitDraft() {
+async function submit(task: () => Promise<void>) {
   if (!canSubmit.value) return
-
-  isSubmitting.value = true
-  isFeedbackLoading.value = true
-  timer.pause()
-
   try {
-    await context.submitDraft(essayContent.value)
+    await task()
   } catch (error) {
-    logger.error('Submit draft failed:', error)
-    // submitDraft 失败时不会改动 DB status（仍为 writing），无需回滚页面状态
+    // 提交失败时 status 不变（AI 成功后才推进），停在原阶段即可重试
+    logger.error('Submit failed:', error)
     toast.error('提交失败：' + ((error as Error)?.message ?? '请重试'))
-    timer.resume()
-  } finally {
-    isSubmitting.value = false
-    isFeedbackLoading.value = false
   }
 }
 
-function startRevision() {
-  isRevising.value = true
-  context.setPageState('revision')
-  context.updateSession({ status: 'revision' })
-  activeTab.value = 'feedback'
-}
-
-async function handleSubmitFinal() {
-  if (!canSubmit.value) return
-
-  isSubmitting.value = true
-  isFeedbackLoading.value = true
-
-  try {
-    const result = await context.submitFinal(essayContent.value, timer.getElapsedSeconds())
-    if (result) {
-      scoreSummary.value = result.summary
-    }
-    isRevising.value = false
-    activeTab.value = 'scores'
-  } catch (error) {
-    logger.error('Submit final failed:', error)
-    // submitFinal 失败时 status 仍为 revision（评分成功后才置 completed），保持修改态即可
-    toast.error('提交失败：' + ((error as Error)?.message ?? '请重试'))
-  } finally {
-    isSubmitting.value = false
-    isFeedbackLoading.value = false
-  }
-}
-
-async function handleSavePromptNotes(promptId: number, notes: string) {
-  await context.updatePromptNotes(promptId, notes)
-}
+const handleSubmitDraft = () => submit(() => context.submitDraft(essayContent.value))
+const handleSubmitFinal = () =>
+  submit(() => context.submitFinal(essayContent.value, timer.getElapsedSeconds()))
 
 function handleTextSelected(selection: TextSelection) {
   selectionContext.value = selection
@@ -415,6 +415,7 @@ function handleTextSelected(selection: TextSelection) {
 /**
  * 把替换限定在目标段落块内，避免全局 indexOf 命中其它段落里重复出现的同句。
  * textarea 来源的 paragraphIndex 是按 \n\n 原始切分计数；original 来源是"非空段"序号。
+ * 原文已经不在了则返回 null。
  */
 function replaceInTargetParagraph(
   full: string,
@@ -422,10 +423,10 @@ function replaceInTargetParagraph(
   newText: string,
   paragraphIndex: number,
   source: 'original' | 'textarea'
-): string {
+): string | null {
   const blocks = full.split('\n\n')
   const candidates = blocks.map((_, i) => i).filter((i) => blocks[i].includes(oldText))
-  if (candidates.length === 0) return full
+  if (candidates.length === 0) return null
 
   let target: number
   if (candidates.length === 1) {
@@ -447,41 +448,42 @@ function replaceInTargetParagraph(
   return blocks.join('\n\n')
 }
 
-function handleReplace(newText: string) {
-  const ctx = selectionContext.value
-  if (!ctx) return
-
-  if (ctx.source === 'original' || ctx.source === 'textarea') {
-    essayContent.value = replaceInTargetParagraph(
-      essayContent.value,
-      ctx.text,
-      newText,
-      ctx.paragraphIndex,
-      ctx.source
+/** 把 target 处的原文换成 newText；原文已变化或当前不可改时返回 false */
+async function replaceSelection(target: TextSelection, newText: string): Promise<boolean> {
+  if (target.source !== 'improved') {
+    if (!draftField.value || isSubmitting.value) return false
+    const replaced = replaceInTargetParagraph(
+      essayContent.value, target.text, newText, target.paragraphIndex, target.source
     )
-  } else if (ctx.source === 'improved') {
-    // Replace in feedback[paragraphIndex].improved
-    const feedback = currentSession.value?.feedback
-    if (feedback && feedback[ctx.paragraphIndex]) {
-      const oldText = ctx.text
-      const improved = feedback[ctx.paragraphIndex].improved
-      const idx = improved.indexOf(oldText)
-      if (idx !== -1) {
-        feedback[ctx.paragraphIndex].improved =
-          improved.substring(0, idx) +
-          newText +
-          improved.substring(idx + oldText.length)
-        // Persist the updated feedback
-        context.updateSession({ feedback: [...feedback] })
-      }
-    }
+    if (replaced === null) return false
+    edit(replaced)
+    return true
   }
 
-  selectionContext.value = null
+  const feedback = currentSession.value?.feedback
+  const improved = feedback?.[target.paragraphIndex]?.improved
+  if (sessionId === null || !feedback || !improved?.includes(target.text)) return false
+  await context.updateSession(sessionId, {
+    feedback: feedback.map((item, i) =>
+      // 用函数形式：newText 里的 $ 不能被当成替换模式
+      i === target.paragraphIndex ? { ...item, improved: improved.replace(target.text, () => newText) } : item
+    )
+  })
+  return true
 }
 
-async function handleEditText(selectedText: string, instruction: string) {
-  return await context.handleEssayEdit(latestEssay.value, selectedText, instruction)
+/** 让 AI 改选中的文本并就地替换；返回显示在聊天里的回复 */
+async function handleEditText(selectedText: string, instruction: string): Promise<string> {
+  // 等待期间用户可能改选别处，替换位置以发起时为准
+  const target = selectionContext.value
+  const modified = await context.handleEssayEdit(essayContent.value, selectedText, instruction)
+  if (isDisposed) return modified
+
+  if (target && await replaceSelection(target, modified)) {
+    return `已替换选中文本。\n\n**修改后：**\n${modified}`
+  }
+  toast.warning('未替换：原文已变化或作文已提交')
+  return `未替换：原文已变化或作文已提交。\n\n**建议改成：**\n${modified}`
 }
 
 function handleAskQuestion(
@@ -490,28 +492,8 @@ function handleAskQuestion(
   selectedText?: string,
   signal?: AbortSignal
 ) {
-  return context.handleEssayAsk(latestEssay.value, question, history, selectedText, signal)
+  return context.handleEssayAsk(essayContent.value, question, history, selectedText, signal)
 }
-
-// 进入"写初稿"阶段时启动计时器（含从已有会话恢复的情况，修复计时器不走动的问题）
-watch(isTimerActive, (active) => {
-  if (active && !timer.isRunning.value) {
-    timer.start()
-  }
-}, { immediate: true })
-
-// 组件没有 :key，activeTab 会跨题目残留：换题（Task 1 → Task 2）或改题去掉图表后
-// 'figure' tab 已经不存在，右栏会渲染成空白。换题时重置到默认 tab，
-// 并对 tab 列表收缩（改题、重新练习清掉反馈/评分）做兜底回落。
-watch(() => props.prompt.id, () => {
-  activeTab.value = defaultTab()
-})
-
-watch(rightPanelTabs, (tabs) => {
-  if (!tabs.some(t => t.id === activeTab.value)) {
-    activeTab.value = defaultTab()
-  }
-})
 
 // 图表弹窗：Esc 关闭（点背景/关闭按钮之外，键盘用户也要能退出）
 function handleModalKeydown(e: KeyboardEvent) {
@@ -520,48 +502,16 @@ function handleModalKeydown(e: KeyboardEvent) {
   }
 }
 
-// Initialize from existing session
 onMounted(() => {
-  restoreFromSession()
   document.addEventListener('keydown', handleModalKeydown)
 })
 
 onBeforeUnmount(() => {
+  isDisposed = true
   document.removeEventListener('keydown', handleModalKeydown)
+  if (sessionId !== null) context.elapsedBySession.set(sessionId, timer.getElapsedSeconds())
+  void context.flushDrafts()
 })
-
-// Watch for session changes
-watch(() => context.currentSession.value, (newSession, oldSession) => {
-  // 切到不同会话（不同作文）时清空聊天记忆，避免串场
-  if (newSession?.id !== oldSession?.id) {
-    chatRef.value?.clearMessages()
-  }
-  if (newSession) {
-    restoreFromSession()
-  }
-}, { immediate: false })
-
-function restoreFromSession() {
-  if (!currentSession.value) return
-
-  const session = currentSession.value
-
-  // Restore essay content based on state
-  if (session.status === 'revision' || session.status === 'completed') {
-    // In revision or completed, show final or draft content
-    essayContent.value = session.final_content || session.draft_content || ''
-    if (session.status === 'revision') {
-      isRevising.value = true
-    }
-    if (session.status === 'completed' && session.scores) {
-      activeTab.value = 'scores'
-    }
-  } else if (session.status === 'feedback') {
-    essayContent.value = session.draft_content || ''
-  } else if (session.status === 'writing') {
-    essayContent.value = session.draft_content || ''
-  }
-}
 </script>
 
 <style src="@/shared/styles/markdown-content.css"></style>
@@ -582,25 +532,6 @@ function restoreFromSession() {
     linear-gradient(175deg, #151921 0%, #1a1f2e 40%, #1c2333 100%);
   overflow: hidden;
   color: var(--primitive-paper-300);
-}
-
-/* ═══════════ Header ═══════════ */
-
-.workspace-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 24px;
-  background: rgba(0, 0, 0, 0.25);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  flex-shrink: 0;
-  backdrop-filter: blur(12px);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 16px;
 }
 
 .word-count {
@@ -896,15 +827,10 @@ function restoreFromSession() {
   letter-spacing: 0.02em;
 }
 
-.revision-btn:hover:not(:disabled) {
+.revision-btn:hover {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.2);
   color: var(--primitive-paper-200);
-}
-
-.revision-btn:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 .restart-btn {
@@ -1052,10 +978,6 @@ function restoreFromSession() {
   .writing-workspace {
     min-height: auto;
     height: auto;
-  }
-
-  .workspace-header {
-    padding: 10px 16px;
   }
 
   .workspace-main {

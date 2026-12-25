@@ -13,7 +13,7 @@
       <div class="question-actions">
         <button
           class="mini-btn mini-btn--edit"
-          @click.stop="showEditInput = true"
+          @click.stop="startEdit"
           title="编辑问题"
         >
           <AppIcon name="edit" />
@@ -37,11 +37,12 @@
           class="edit-textarea"
           placeholder="输入问题内容"
           rows="3"
-          @keyup.enter.exact="submitEdit"
+          @keydown.enter.exact="!isImeEnter($event) && ($event.preventDefault(), submitEdit())"
           @keyup.escape="cancelEdit"
           @blur="submitEdit"
         />
-        <div class="edit-toolbar">
+        <!-- 不让按钮抢走输入框的焦点：失焦会触发保存，「取消」就取消不掉了 -->
+        <div class="edit-toolbar" @mousedown.prevent>
           <button class="toolbar-btn toolbar-btn--confirm" @click="submitEdit">
             <AppIcon name="check" />
             <span>确认</span>
@@ -57,11 +58,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, watch, computed } from 'vue'
+import { computed } from 'vue'
 import AppIcon from '@/shared/components/controls/Icons.vue'
 import type { Question } from '@/shared/types'
 import { highlightKeyword } from '@/shared/utils/text'
+import { isImeEnter } from '@/shared/utils/ime'
 import { useSpeakingContext } from '../composables/useSpeakingContext'
+import { useInlineEdit } from '@/shared/composables/useInlineEdit'
 
 const props = defineProps<{
   question: Question
@@ -84,23 +87,18 @@ const highlightedText = computed(() =>
   highlightKeyword(props.question.question_text, searchQuery.value)
 )
 
-// Edit state
-const showEditInput = ref(false)
-const editText = ref(props.question.question_text)
-const editInputRef = ref<HTMLTextAreaElement | null>(null)
-
-const submitEdit = async () => {
-  const text = editText.value.trim()
-  if (text && text !== props.question.question_text) {
-    await editQuestion(props.question.id, text)
-  }
-  showEditInput.value = false
-}
-
-const cancelEdit = () => {
-  showEditInput.value = false
-  editText.value = props.question.question_text
-}
+// 行内编辑
+const {
+  isActive: showEditInput,
+  draft: editText,
+  inputRef: editInputRef,
+  start: startEdit,
+  submit: submitEdit,
+  cancel: cancelEdit,
+} = useInlineEdit({
+  source: () => props.question.question_text,
+  onSubmit: (text) => editQuestion(props.question.id, text),
+})
 
 const handleDelete = () => {
   deleteQuestion(props.question.id)
@@ -109,20 +107,6 @@ const handleDelete = () => {
 const handleSelect = () => {
   selectQuestion(props.question)
 }
-
-// Watchers
-watch(showEditInput, val => {
-  if (val) {
-    nextTick(() => {
-      editInputRef.value?.focus()
-      editInputRef.value?.select()
-    })
-  }
-})
-
-watch(() => props.question.question_text, (newText) => {
-  editText.value = newText
-})
 </script>
 
 <style scoped>

@@ -6,27 +6,12 @@
  */
 
 import { api } from '@/shared/api'
-import type { ImportLoadBalanceParams } from '@/shared/api'
+import { getImportLoadBalanceParams } from '@/shared/services/importLoadBalance'
 import { supabase } from '@/shared/config/supabase'
 import { getCurrentUserId } from '@/shared/composables/useAuth'
+import { normalizeWordText } from '@/shared/config/sourceLanguage'
 import type { CourseConfig } from '../types/course'
 import { useCourseSource } from './useCourseSource'
-
-async function buildLoadBalanceParams(source: string): Promise<ImportLoadBalanceParams> {
-  const settings = await api.settings.getSettings()
-  const learning = settings.sourceSettings[source]?.learning
-  const dailyLimit = learning?.dailyReviewLimit ?? 50
-  const maxPrepDays = learning?.maxPrepDays ?? 90
-
-  const [todayDue, futureLoads] = await Promise.all([
-    api.words.getTodayDueCountDirect(source),
-    api.words.getDailyReviewLoadsDirect(source, maxPrepDays)
-  ])
-  return {
-    dailyLimit,
-    loadsWithToday: [todayDue, ...futureLoads]
-  }
-}
 
 export function useCourseVocabAdd(config: CourseConfig) {
   const {
@@ -38,19 +23,21 @@ export function useCourseVocabAdd(config: CourseConfig) {
   } = useCourseSource(config)
 
   /**
-   * 检查给定单词中哪些已经存在于当前 source 下
+   * 返回给定单词中已存在于当前 source 的那些（保持传入时的写法）。
+   * 词库里存的是归一化后的写法（与 createWordDirect 一致），须用同一规则换算后再查。
    */
   async function fetchExistingWords(words: string[]): Promise<Set<string>> {
     if (!selectedSource.value || words.length === 0) return new Set()
     const userId = getCurrentUserId()
-    const normalized = words.map(w => w.normalize('NFC').trim().toLowerCase())
+    const stored = (w: string) => normalizeWordText(w, config.lang)
     const { data } = await supabase
       .from('words')
       .select('word')
       .eq('user_id', userId)
       .eq('source', selectedSource.value)
-      .in('word', normalized)
-    return new Set((data || []).map(r => r.word as string))
+      .in('word', words.map(stored))
+    const found = new Set((data || []).map(r => r.word as string))
+    return new Set(words.filter(w => found.has(stored(w))))
   }
 
   /**
@@ -69,7 +56,7 @@ export function useCourseVocabAdd(config: CourseConfig) {
       return { added, existed, failed }
     }
 
-    const lbParams = await buildLoadBalanceParams(selectedSource.value)
+    const lbParams = await getImportLoadBalanceParams(selectedSource.value)
 
     for (const item of items) {
       try {

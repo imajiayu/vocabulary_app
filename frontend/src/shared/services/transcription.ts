@@ -2,7 +2,7 @@
  * 语音转文字服务
  *
  * 支持两种转录提供者，用户可在 VoicePractice 组件中切换：
- * - Web Speech API：浏览器原生实时识别（默认）
+ * - Web Speech API：浏览器原生实时识别（浏览器支持时默认）
  * - AI 转录：经 Flask /api/ai/transcribe 批量识别，精度更高
  */
 
@@ -17,8 +17,7 @@ export interface TranscriptionResult {
 /**
  * 使用 AI 转录音频文件
  *
- * 仅当 provider 为 'ai-transcription' 时在 ANALYZING 阶段调用
- * Web Speech API 的转录由 VoicePractice 直接管理（实时识别）
+ * 选择「AI 转录」时使用；实时识别不可用、中断或没有结果时也用它兜底
  */
 export async function transcribeAudio(
   audioFile: File,

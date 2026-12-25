@@ -99,7 +99,7 @@
           v-model="newFolderName"
           type="text"
           placeholder="文件夹名称"
-          @keyup.enter="createFolder"
+          @keydown.enter="!isImeEnter($event) && createFolder()"
           @keyup.escape="cancelFolderInput"
         />
         <button class="btn-confirm" @click="createFolder">
@@ -117,7 +117,8 @@
 
       <!-- Content area -->
       <div class="sidebar-body">
-        <Loading v-if="data.loading.value" />
+        <!-- 只在首次加载时占位：写操作期间卸载目录树会丢掉展开状态和正在编辑的弹窗 -->
+        <Loading v-if="data.loading.value && isEmpty" />
         <nav v-else class="prompt-nav" aria-label="题目导航">
           <!-- 文件夹列表 -->
           <FolderItem
@@ -171,6 +172,7 @@
     <PromptEditor
       v-if="showPromptEditor"
       :folders="data.folders.value"
+      :submitting="isCreatingPrompt"
       @save="handlePromptSave"
       @cancel="showPromptEditor = false"
     />
@@ -184,8 +186,12 @@ import Loading from '@/shared/components/feedback/Loading.vue'
 import FolderItem from './FolderItem.vue'
 import PromptItem from './PromptItem.vue'
 import PromptEditor from './PromptEditor.vue'
-import type { WritingPrompt, CreatePromptPayload } from '@/shared/types/writing'
+import type { CreatePromptPayload } from '@/shared/types/writing'
 import { useWritingContext } from '../composables'
+import { isImeEnter } from '@/shared/utils/ime'
+import { useToast } from '@/shared/composables/useToast'
+
+const toast = useToast()
 
 const props = defineProps<{
   expanded: boolean
@@ -193,40 +199,18 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'prompt-selected', prompt: WritingPrompt | null): void
   (e: 'sidebar-expanded', expanded: boolean): void
 }>()
 
 // 使用从 HomePage 注入的 Writing Context
-const context = useWritingContext()
-
-// 为了保持与原有代码兼容，创建 data 别名
-const data = {
-  loading: context.loading,
-  folders: context.folders,
-  prompts: context.prompts,
-  selectedPrompt: context.selectedPrompt,
-  expandedFolders: context.expandedFolders,
-  promptsByFolder: context.promptsByFolder,
-  createFolder: context.createFolder,
-  updateFolder: context.updateFolder,
-  deleteFolder: context.deleteFolder,
-  toggleFolder: context.toggleFolder,
-  createPrompt: context.createPrompt,
-  updatePrompt: context.updatePrompt,
-  deletePrompt: context.deletePrompt,
-  movePrompt: context.movePrompt,
-  selectPrompt: (prompt: WritingPrompt | null) => {
-    context.selectPrompt(prompt)
-    emit('prompt-selected', prompt)
-  },
-  loadData: context.loadData
-}
+const data = useWritingContext()
 
 // Local state
 const { isMobile } = useBreakpoint()
 const showFolderInput = ref(false)
 const showPromptEditor = ref(false)
+const isCreatingFolder = ref(false)
+const isCreatingPrompt = ref(false)
 const newFolderName = ref('')
 const folderInputRef = ref<HTMLInputElement | null>(null)
 
@@ -239,12 +223,11 @@ const isEmpty = computed(() => {
   return data.folders.value.length === 0 && data.prompts.value.length === 0
 })
 
-// Sidebar toggle
+// Sidebar toggle（展开后的数据加载由下方 props.expanded 的 watch 负责）
 function toggleSidebar() {
   const newExpandedState = !props.expanded
 
   if (newExpandedState) {
-    data.loadData()
     emit('sidebar-expanded', newExpandedState)
   } else {
     setTimeout(() => {
@@ -255,13 +238,16 @@ function toggleSidebar() {
 
 // Folder operations
 async function createFolder() {
-  if (!newFolderName.value.trim()) return
+  if (!newFolderName.value.trim() || isCreatingFolder.value) return
 
+  isCreatingFolder.value = true
   try {
     await data.createFolder(newFolderName.value.trim())
     cancelFolderInput()
   } catch {
-    alert('创建文件夹失败')
+    toast.error('创建文件夹失败')
+  } finally {
+    isCreatingFolder.value = false
   }
 }
 
@@ -272,11 +258,14 @@ function cancelFolderInput() {
 
 // Prompt operations
 async function handlePromptSave(payload: CreatePromptPayload) {
+  isCreatingPrompt.value = true
   try {
     await data.createPrompt(payload)
     showPromptEditor.value = false
   } catch {
-    alert('创建题目失败')
+    toast.error('创建题目失败')
+  } finally {
+    isCreatingPrompt.value = false
   }
 }
 
@@ -303,12 +292,6 @@ onMounted(async () => {
   if (props.expanded) {
     setTimeout(() => data.loadData(), 400)
   }
-})
-
-// Expose methods
-defineExpose({
-  loadData: data.loadData,
-  toggleSidebar
 })
 </script>
 

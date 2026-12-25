@@ -4,6 +4,7 @@
 
 基于拉丁/希腊词根和词干分析识别同源词。
 """
+from collections import defaultdict
 from typing import Callable, Optional, Tuple, Set, Dict, List
 from threading import Event
 import re
@@ -25,7 +26,7 @@ class RootGenerator(BaseGenerator):
 
     relation_type = "root"
 
-    # 预编译词形派生模式（避免 O(n²) 循环中重复编译）
+    # 预编译词形派生模式（避免逐对比较时重复编译）
     _DERIVATION_PATTERNS = [
         (re.compile(r"(.+)ly$"), re.compile(r"(.+)$")),
         (re.compile(r"(.+)ness$"), re.compile(r"(.+)$")),
@@ -44,10 +45,8 @@ class RootGenerator(BaseGenerator):
         on_progress: Optional[Callable[[int, int, int], None]] = None,
         stop_event: Optional[Event] = None,
         on_save: Optional[Callable] = None,
-        min_confidence: float = 0.75,
     ):
         super().__init__(on_progress=on_progress, stop_event=stop_event, on_save=on_save)
-        self.min_confidence = min_confidence
         self._stem_cache: Dict[str, str] = {}
         self._latin_root_cache: Dict[str, Set[str]] = {}
 
@@ -223,57 +222,19 @@ class RootGenerator(BaseGenerator):
     ) -> GenerationResult:
         """生成词根关系"""
 
-        unprocessed = [w for w in words if w['id'] not in processed_word_ids]
+        # are_same_root 成立的前提是有公共词根或词干相同，按这两个键分组即得全部候选
+        ids_by_root: Dict[str, Set[int]] = defaultdict(set)
+        ids_by_stem: Dict[str, Set[int]] = defaultdict(set)
+        for w in words:
+            for root in self.extract_latin_greek_roots(w['word']):
+                ids_by_root[root].add(w['id'])
+            ids_by_stem[self.get_stem(w['word'])].add(w['id'])
 
-        if not unprocessed:
-            return GenerationResult(stats={'skipped': True})
+        def candidates(word: Dict) -> Set[int]:
+            roots = self.extract_latin_greek_roots(word['word'])
+            return ids_by_stem[self.get_stem(word['word'])].union(*(ids_by_root[r] for r in roots))
 
-        total_found = 0
-        skipped_existing = 0
-        stats_by_method = {'latin_greek': 0, 'stem': 0}
-
-        # Phase 1: 预计算词根缓存
-        for idx, word in enumerate(words):
-            if self._is_stopped():
-                break
-            self.extract_latin_greek_roots(word["word"])
-            self.get_stem(word["word"])
-            if (idx + 1) % 100 == 0 or idx == len(words) - 1:
-                self._report_progress(0, len(unprocessed), 0)
-
-        # Phase 2: 比较词对
-        for i, w1 in enumerate(unprocessed):
-            if self._is_stopped():
-                break
-
-            found_count = 0
-
-            for w2 in words:
-                if w1['id'] >= w2['id']:
-                    continue
-
-                same_root, confidence = self.are_same_root(w1["word"], w2["word"])
-
-                if same_root and confidence >= self.min_confidence:
-                    if self._add_relation(w1['id'], w2['id'], confidence, existing_relations):
-                        found_count += 1
-                        total_found += 1
-                        roots1 = self.extract_latin_greek_roots(w1["word"])
-                        roots2 = self.extract_latin_greek_roots(w2["word"])
-                        if roots1 & roots2:
-                            stats_by_method['latin_greek'] += 1
-                        else:
-                            stats_by_method['stem'] += 1
-                    else:
-                        skipped_existing += 1
-
-            self._add_log(w1['id'], found_count)
-            self._flush()
-            self._report_progress(i + 1, len(unprocessed), total_found)
-
-        return self._finalize({
-            'total_found': total_found,
-            'skipped_existing': skipped_existing,
-            'by_method': stats_by_method,
-            'processed_count': len(unprocessed),
-        })
+        return self._generate_pairs(
+            words, existing_relations, processed_word_ids, candidates,
+            score=lambda lo, hi: self.are_same_root(lo['word'], hi['word']),
+        )

@@ -5,6 +5,7 @@
  */
 import { findOptimalDay, findOptimalDayForStrong, leastLoadedDayInRange } from './loadBalancer'
 import type { LoadBalanceParams } from './loadBalancer'
+import { getUtcToday } from '@/shared/utils/date'
 
 export const LOW_EF_THRESHOLD = 2.5
 
@@ -82,7 +83,7 @@ export function calculateSrsParameters(
   easeFactor: number,
   lapse: number
 ): SrsResult {
-  const today = new Date().toISOString().split('T')[0]
+  const today = getUtcToday()
 
   const easeFactorNew = sm2UpdateEaseFactor(easeFactor, score)
 

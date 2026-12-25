@@ -21,6 +21,7 @@
     </template>
 
     <Loading v-if="isLoading" text="加载中..." />
+    <LoadError v-else-if="error" :message="error" @retry="fetchStats(currentSource)" />
     <ChartGrid v-else>
       <ChartCard
         v-for="(chart, idx) in CHART_DEFINITIONS"
@@ -105,10 +106,11 @@
     </ChartGrid>
 
     <!-- 热力图单独放在 ChartGrid 外面，避免 grid-column 影响其他图表的布局 -->
-    <!-- heatmapRef 用作 IntersectionObserver 哨兵，即使热力图未渲染也保留在 DOM 中 -->
-    <div ref="heatmapRef" />
+    <!-- heatmapRef 是 IntersectionObserver 哨兵：必须等图表区撑开页面后再出现，
+         否则加载中页面只有一屏高，哨兵一挂载就在视口里，懒加载失效 -->
+    <div v-if="hasStats" ref="heatmapRef" />
     <section
-      v-if="!isLoading && heatmapVisible"
+      v-if="hasStats && heatmapVisible"
       class="chart-card heatmap-card"
       :style="{ '--accent': heatmapColors.spell.hasStrength, '--stagger': `${CHART_DEFINITIONS.length * 60}ms` }"
     >
@@ -130,7 +132,7 @@
     </section>
 
     <section
-      v-if="!isLoading && heatmapVisible"
+      v-if="hasStats && heatmapVisible"
       class="chart-card heatmap-card"
       :style="{ '--accent': heatmapColors.ef.difficult, '--stagger': `${(CHART_DEFINITIONS.length + 1) * 60}ms` }"
     >
@@ -215,7 +217,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref, shallowRef, triggerRef, computed, watch, Teleport } from 'vue'
+import { onMounted, onUnmounted, reactive, ref, shallowRef, triggerRef, computed, watch, Teleport } from 'vue'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import PageLayout from '@/shared/components/layout/PageLayout.vue'
 import ChartGrid from '@/features/statistics/components/ChartGrid.vue'
@@ -225,6 +227,7 @@ import PieChart from '@/shared/components/charts/PieChart.vue'
 import LineChart from '@/shared/components/charts/LineChart.vue'
 import HeatMap from '@/shared/components/charts/HeatMap.vue'
 import Loading from '@/shared/components/feedback/Loading.vue'
+import LoadError from '@/shared/components/feedback/LoadError.vue'
 import SwitchTab from '@/shared/components/controls/SwitchTab.vue'
 import { BaseIcon } from '@/shared/components/base'
 import AppIcon from '@/shared/components/controls/Icons.vue'
@@ -232,6 +235,7 @@ import { api } from '@/shared/api'
 import { useSourceSelectionReadOnly } from '@/shared/composables/useSourceSelection'
 import { palette, heatmapColors } from '@/shared/config/chartColors'
 import { CHART_DEFINITIONS } from '@/features/statistics/constants'
+import { logger } from '@/shared/utils/logger'
 
 type EfItem = { word: string; ef: number }
 type StrengthItem = { word: string; strength: number | null; available: boolean }
@@ -240,9 +244,6 @@ interface EFRangeConfig {
   lowMax: number      // 低EF上限（不含），默认 2.3
   mediumMax: number   // 中EF上限（不含），默认 2.5
 }
-
-const isLoading = ref(true)
-const error = ref<string | null>(null)
 
 // 热力图延迟加载
 const heatmapRef = ref<HTMLElement>()
@@ -292,6 +293,13 @@ const statsData = shallowRef<Record<string, {
   hourlyDistribution: Record<number, number>
 }>>({})
 
+/** 各 source 最近一次加载的失败原因，重新请求时清除 */
+const loadErrors = reactive<Record<string, string>>({})
+
+const hasStats = computed(() => !!statsData.value[currentSource.value])
+const error = computed(() => hasStats.value ? undefined : loadErrors[currentSource.value])
+const isLoading = computed(() => !hasStats.value && !error.value)
+
 // 空数组常量，避免每次computed都创建新引用
 const EMPTY_ARRAY: readonly never[] = []
 
@@ -310,77 +318,77 @@ const accuracyDict = computed(() => statsData.value[currentSource.value]?.accura
 const dailyActivity = computed(() => statsData.value[currentSource.value]?.dailyActivity || EMPTY_ARRAY)
 const hourlyDistribution = computed(() => statsData.value[currentSource.value]?.hourlyDistribution || {})
 
-const fetchStats = async (source: string) => {
-  try {
-    const data = await api.stats.getStats({ source })
-    // Mutate in place + triggerRef — avoids creating a new top-level object
-    // and re-allocating the entire record on each source fetch
-    statsData.value[source] = {
-      efDict: data.ef_dict,
-      nextReviewDict: data.next_review_dict,
-      spellNextReviewDict: data.spell_next_review_dict,
-      elapseTimeDict: data.elapse_time_dict,
-      spellStrengthDict: data.spell_strength_dict,
-      addedDateCountDict: data.added_date_count_dict,
-      reviewCountDict: data.review_count_dict,
-      spellHeatmapCells: data.spell_heatmap_cells || [],
-      efHeatmapCells: data.ef_heatmap_cells || [],
-      intervalDict: data.interval_dict,
-      accuracyDict: data.accuracy_dict,
-      dailyActivity: data.daily_activity,
-      hourlyDistribution: data.hourly_distribution,
-    }
-    triggerRef(statsData)
-  } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : String(e)
-    throw e
+// 进行中的请求：切到仍在后台预加载的 source 时复用，不重复请求
+const inFlight = new Map<string, Promise<void>>()
+
+const fetchStats = (source: string): Promise<void> => {
+  const existing = inFlight.get(source)
+  if (existing) return existing
+  delete loadErrors[source]
+  const request = loadStats(source)
+    .catch((e: unknown) => {
+      logger.error('加载统计数据失败:', e)
+      loadErrors[source] = `统计数据加载失败：${e instanceof Error ? e.message : String(e)}`
+    })
+    .finally(() => inFlight.delete(source))
+  inFlight.set(source, request)
+  return request
+}
+
+const loadStats = async (source: string) => {
+  const data = await api.stats.getStats({ source })
+  // Mutate in place + triggerRef — avoids creating a new top-level object
+  // and re-allocating the entire record on each source fetch
+  statsData.value[source] = {
+    efDict: data.ef_dict,
+    nextReviewDict: data.next_review_dict,
+    spellNextReviewDict: data.spell_next_review_dict,
+    elapseTimeDict: data.elapse_time_dict,
+    spellStrengthDict: data.spell_strength_dict,
+    addedDateCountDict: data.added_date_count_dict,
+    reviewCountDict: data.review_count_dict,
+    spellHeatmapCells: data.spell_heatmap_cells || [],
+    efHeatmapCells: data.ef_heatmap_cells || [],
+    intervalDict: data.interval_dict,
+    accuracyDict: data.accuracy_dict,
+    dailyActivity: data.daily_activity,
+    hourlyDistribution: data.hourly_distribution,
   }
+  triggerRef(statsData)
 }
 
 // Handle source change - only changes local display, doesn't affect WordIndex
 const handleSourceChange = (newSource: string) => {
   currentSource.value = newSource
+  if (!hasStats.value) void fetchStats(newSource)
 }
 
 // 桌面端隐藏页面滚动条
 const { isDesktop } = useBreakpoint()
 onMounted(async () => {
   if (isDesktop.value) document.documentElement.classList.add('hide-scrollbar')
-  try {
-    // Initialize source from Supabase settings to sync with WordIndex
-    await initializeFromData()
+  // Initialize source from Supabase settings to sync with WordIndex
+  await initializeFromData()
 
-    // Set local source to match WordIndex selection, or use first available source as fallback
-    if (initialSource.value) {
-      currentSource.value = initialSource.value
-    } else if (availableSources.value.length > 0) {
-      currentSource.value = availableSources.value[0]
-    }
+  // Set local source to match WordIndex selection, or use first available source as fallback
+  currentSource.value = initialSource.value || availableSources.value[0]
 
-    // 1. 先加载当前 source，立即显示
-    await fetchStats(currentSource.value)
-    isLoading.value = false
-
-    // 2. 后台预加载其他 source（不阻塞 UI）
-    const others = availableSources.value.filter(s => s !== currentSource.value)
-    if (others.length > 0) {
-      Promise.all(others.map(s => fetchStats(s))).catch(() => {})
-    }
-  } catch (e: unknown) {
-    error.value = e instanceof Error ? e.message : String(e)
-    isLoading.value = false
+  // 先加载当前 source，再后台预加载其他 source（失败时切过去会重新请求）
+  await fetchStats(currentSource.value)
+  for (const source of availableSources.value) {
+    if (source !== currentSource.value) void fetchStats(source)
   }
 })
 
 // 热力图进入视口时才渲染
 watch(heatmapRef, (el) => {
-  if (!el) return
+  heatmapObserver?.disconnect()
+  if (!el || heatmapVisible.value) return
   heatmapObserver = new IntersectionObserver(
     ([entry]) => {
       if (entry.isIntersecting) {
         heatmapVisible.value = true
         heatmapObserver?.disconnect()
-        heatmapObserver = null
       }
     },
     { rootMargin: '200px' }
@@ -648,11 +656,6 @@ const resetEFRange = () => {
 </script>
 
 <style scoped>
-/* 修复 Loading 组件在有 TopBar 时导致的滚动条问题 */
-:deep(.min-h-screen) {
-  min-height: calc(100vh - 48px);
-}
-
 /* 热力图卡片 - 放在 ChartGrid 外面，全宽显示 */
 .chart-card {
   background: var(--color-surface-card);
@@ -769,7 +772,7 @@ const resetEFRange = () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: var(--z-modal);
 }
 
 .modal-content {

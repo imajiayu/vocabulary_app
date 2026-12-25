@@ -6,6 +6,8 @@
  */
 
 const DEFAULT_PAGE_SIZE = 1000
+const IN_CHUNK_SIZE = 200
+const IN_CHUNK_CONCURRENCY = 4
 
 /**
  * 通用 Supabase 分页获取
@@ -38,4 +40,27 @@ export async function paginateSupabase<T>(
     offset += pageSize
   }
   return allRows
+}
+
+/**
+ * 把 .in() 的长列表拆成小组、限并发执行后按原顺序合并
+ *
+ * PostgREST 的过滤条件全部编码在 URL 里，几千个 id 会超过网关的 URL 长度上限。
+ * 任何一组失败即整体抛错。
+ */
+export async function queryInChunks<K, T>(
+  keys: K[],
+  query: (chunk: K[]) => Promise<T[]>,
+  chunkSize = IN_CHUNK_SIZE
+): Promise<T[]> {
+  const chunks: K[][] = []
+  for (let i = 0; i < keys.length; i += chunkSize) {
+    chunks.push(keys.slice(i, i + chunkSize))
+  }
+
+  const results: T[][] = []
+  for (let i = 0; i < chunks.length; i += IN_CHUNK_CONCURRENCY) {
+    results.push(...await Promise.all(chunks.slice(i, i + IN_CHUNK_CONCURRENCY).map(query)))
+  }
+  return results.flat()
 }

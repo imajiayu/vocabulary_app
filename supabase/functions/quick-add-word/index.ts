@@ -13,12 +13,9 @@
  *   - 返回 message 中包含每个已添加单词的简短释义
  */
 
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
-
-const corsHeaders = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, content-type',
-}
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.95.2'
+import { handleOptions } from '../_shared/cors.ts'
+import { json } from '../_shared/response.ts'
 
 interface UserConfig {
   user_id: string
@@ -29,13 +26,6 @@ interface DefinitionObject {
   phonetic?: { us?: string; uk?: string; ipa?: string }
   definitions?: string[]
   examples?: { en: string; zh: string }[]
-}
-
-function json(data: unknown, status = 200) {
-  return new Response(JSON.stringify(data), {
-    status,
-    headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-  })
 }
 
 function authenticate(req: Request): UserConfig | Response {
@@ -54,6 +44,11 @@ function authenticate(req: Request): UserConfig | Response {
   }
 
   return users[token]
+}
+
+// 快捷指令展示的是 message
+function failure(message: string, status: number): Response {
+  return json({ success: false, message, error: message }, status)
 }
 
 function getSupabase() {
@@ -111,7 +106,7 @@ function shortDefinitionText(def: DefinitionObject | null): string {
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
-    return new Response('ok', { headers: corsHeaders })
+    return handleOptions()
   }
 
   const authResult = authenticate(req)
@@ -121,14 +116,21 @@ Deno.serve(async (req) => {
   const supabase = getSupabase()
 
   // 读取 user_config（GET 和 POST 都要用）
-  const { data: cfgRow } = await supabase
+  const { data: cfgRow, error: cfgError } = await supabase
     .from('user_config')
     .select('config')
     .eq('user_id', user.user_id)
-    .single()
+    .maybeSingle()
 
-  const sources: string[] = cfgRow?.config?.sources?.sourceOrder || []
-  const customSources: Record<string, string> = cfgRow?.config?.sources?.customSources || {}
+  // 不能当成空配置继续：source 的语言会回落到 en，乌克兰语词会按英语规范化并抓释义
+  if (cfgError) {
+    console.error('Error reading user_config:', cfgError)
+    return failure('读取来源配置失败，请重试', 500)
+  }
+
+  // 新用户的 config 是 {}，默认来源与前端 DEFAULT_CONFIG 一致
+  const customSources: Record<string, string> = cfgRow?.config?.sources?.customSources || { IELTS: 'en' }
+  const sources: string[] = cfgRow?.config?.sources?.sourceOrder || Object.keys(customSources)
 
   // GET: 返回 source 列表
   if (req.method === 'GET') {
@@ -160,8 +162,13 @@ Deno.serve(async (req) => {
     return json({ success: false, error: (e as Error).message }, 400)
   }
 
-  // 该 source 对应的语言（找不到默认 en）
-  const lang = customSources[source] || 'en'
+  // 来源可能已在设置里删除（快捷指令写死了旧来源，或 default_source 过期）。直接报错而不改投
+  // 其他来源，以免词进错语言
+  if (!Object.keys(customSources).includes(source)) {
+    return failure(`来源「${source}」不存在，可用来源：${sources.join('、')}`, 400)
+  }
+
+  const lang = customSources[source]
 
   // 语言特定的字符规范化：
   // - 乌克兰语：ASCII ' (U+0027) 与智能右单引号 ' (U+2019) 在词内一律应为修饰字母撇号 ʼ (U+02BC)

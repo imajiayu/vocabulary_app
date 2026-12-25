@@ -373,12 +373,11 @@ import AppIcon from '@/shared/components/controls/Icons.vue'
 import { useRouter } from 'vue-router'
 import Loading from '@/shared/components/feedback/Loading.vue'
 import { useSourceSelection } from '@/shared/composables/useSourceSelection'
-import { useShuffleSelection } from '@/shared/composables/useShuffleSelection'
 import { api } from '@/shared/api'
 import { useSettings } from '@/shared/composables/useSettings'
+import { useToast } from '@/shared/composables/useToast'
 import { APP_VERSION } from '@/shared/constants/version'
 import { logger } from '@/shared/utils/logger'
-import type { UserSettings } from '@/shared/types'
 
 const appVersion = APP_VERSION
 const log = logger.create('WordIndex')
@@ -425,13 +424,8 @@ const {
 } = useSourceSelection()
 
 // 使用全局设置管理
-const { loadSettings, updateSettings } = useSettings()
-
-// 使用 shuffle selection composable
-const {
-  shuffle,
-  setShuffle,
-} = useShuffleSelection()
+const { settings, loadSettings, updateSettings, updateSourceSettings } = useSettings()
+const toast = useToast()
 
 const router = useRouter()
 
@@ -542,7 +536,7 @@ const commitDrag = async () => {
   // 持久化
   try {
     await updateSettings({
-      sources: { sourceOrder: [...order] } as UserSettings['sources'],
+      sources: { sourceOrder: [...order] },
     })
   } catch (err) {
     availableSources.value = oldOrder
@@ -566,11 +560,14 @@ const updateWheelValues = async () => {
   spellingLimit.value = Math.min(counts.today_spell, WHEEL_MAX)
 }
 
-// 创建双向绑定的shuffle computed
+// 打乱开关按来源存储：直接读写当前来源的设置，切换来源时自动跟随
 const shuffleModel = computed({
-  get: () => shuffle.value,
+  get: () => settings.value?.sourceSettings[currentSource.value]?.learning.defaultShuffle ?? false,
   set: (value: boolean) => {
-    setShuffle(value, currentSource.value)
+    updateSourceSettings(currentSource.value, { learning: { defaultShuffle: value } }).catch(e => {
+      log.error('Failed to save shuffle:', e)
+      toast.error('打乱设置保存失败，已还原')
+    })
   }
 })
 
@@ -593,11 +590,9 @@ const fetchSummary = async (isRetry = false) => {
     if (settingsResult.status === 'fulfilled') {
       const settings = settingsResult.value
       const srcLearning = settings.sourceSettings[currentSource.value]?.learning
-      shuffle.value = srcLearning?.defaultShuffle ?? false
       lapseLimit.value = Math.min(counts.lapse, srcLearning?.lapseQueueSize ?? 20, WHEEL_MAX)
     } else {
       log.error('Failed to load settings:', settingsResult.reason)
-      shuffle.value = false
       lapseLimit.value = Math.min(counts.lapse, 25, WHEEL_MAX)
     }
 
@@ -937,11 +932,6 @@ const resumeProgress = () => {
   font-size: 1rem;
   font-weight: 500;
   color: var(--primitive-ink-500);
-}
-
-.title-actions {
-  display: flex;
-  align-items: center;
 }
 
 .shuffle-toggle {
@@ -1609,10 +1599,6 @@ const resumeProgress = () => {
     padding: 0.75rem 0;
     gap: 1rem;
     margin-top: 0.125rem;
-  }
-
-  .quick-icon {
-    font-size: 0.875rem;
   }
 
   .quick-text {

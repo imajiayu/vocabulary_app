@@ -234,7 +234,7 @@ onUnmounted(detach)
 /* ── 错误说明气泡 ── */
 .issue-popover {
   position: fixed;
-  z-index: 9999;
+  z-index: var(--z-popover);
   max-width: 288px;
   padding: 0.5rem 0.75rem;
   font-family: var(--font-ui);

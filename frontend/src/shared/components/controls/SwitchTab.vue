@@ -315,17 +315,6 @@ onUnmounted(() => {
 /* ═══════════════════════════════════════════════════════════════
    尺寸变体
    ═══════════════════════════════════════════════════════════════ */
-.switch-tab-container.large {
-  padding: 6px;
-  border-radius: var(--radius-md);
-  gap: 6px;
-}
-
-.switch-tab-container.large .switch-tab {
-  padding: 12px 16px;
-  font-size: 14px;
-  border-radius: var(--radius-default);
-}
 
 .switch-tab-container.small {
   padding: 2px;
@@ -346,27 +335,6 @@ onUnmounted(() => {
 /* Primary theme */
 .switch-tab-container.primary-theme .tab-indicator {
   background: var(--gradient-primary);
-  box-shadow: 0 1px 6px rgba(153, 107, 61, 0.2);
-}
-
-/* Mobile theme */
-.switch-tab-container.mobile-theme {
-  background: rgba(0, 0, 0, 0.05);
-  padding: 4px;
-  border-radius: var(--radius-md);
-  gap: 0;
-}
-
-.switch-tab-container.mobile-theme .switch-tab {
-  padding: 12px 20px;
-  font-size: 15px;
-  font-weight: 500;
-  min-height: 44px;
-}
-
-.switch-tab-container.mobile-theme .tab-indicator {
-  background: var(--gradient-primary);
-  border-radius: var(--radius-default);
   box-shadow: 0 1px 6px rgba(153, 107, 61, 0.2);
 }
 

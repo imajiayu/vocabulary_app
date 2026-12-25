@@ -1,6 +1,8 @@
 import { provide, inject, computed, type InjectionKey, type Ref, type ComputedRef } from 'vue'
 import type { Question, TopicGroup } from '@/shared/types'
 import { useSpeakingData } from './useSpeakingData'
+import { useConfirm } from '@/shared/composables/useConfirm'
+import { useToast } from '@/shared/composables/useToast'
 
 /**
  * Speaking Context 接口
@@ -44,7 +46,11 @@ export interface SpeakingContext {
  * 创建 Speaking Context 的参数
  */
 export interface CreateSpeakingContextOptions {
+  /** 当前选中题由外部（HomePage）持有，这里只读，不留副本 */
+  selectedQuestionId: () => number | undefined
   onQuestionSelected?: (question: Question | null) => void
+  /** 题目内容变了（题目改字、所属主题改名），由持有当前题的一方按 id 换成新对象 */
+  onQuestionsUpdated?: (questions: Question[]) => void
 }
 
 const SPEAKING_CONTEXT_KEY: InjectionKey<SpeakingContext> = Symbol('speaking-context')
@@ -53,38 +59,64 @@ const SPEAKING_CONTEXT_KEY: InjectionKey<SpeakingContext> = Symbol('speaking-con
  * 创建并提供 Speaking Context
  * 在 SpeakingSidebar 中调用，整合 useSpeakingData 并提供给子组件
  */
-export function createSpeakingContext(options: CreateSpeakingContextOptions = {}) {
+export function createSpeakingContext(options: CreateSpeakingContextOptions) {
   const data = useSpeakingData()
+  const { confirm } = useConfirm()
+  const toast = useToast()
 
-  const selectedQuestionId = computed(() => data.selectedQuestion.value?.id ?? null)
+  const selectedQuestionId = computed(() => options.selectedQuestionId() ?? null)
 
-  // 包装删除操作，处理选中状态清除
+  /** 写操作失败时提示并继续抛出，由输入框决定保留草稿 */
+  async function withErrorToast<T>(label: string, action: () => Promise<T>): Promise<T> {
+    try {
+      return await action()
+    } catch (error) {
+      toast.error(`${label}失败，请检查网络后重试`)
+      throw error
+    }
+  }
+
   async function handleDeleteTopic(topicId: number) {
-    if (!confirm('确定要删除此主题及其所有问题吗？')) return
-    const result = await data.deleteTopic(topicId)
-    if (result.clearedSelection) {
+    if (!(await confirm({ message: '确定要删除此主题及其所有问题吗？', danger: true }))) return
+    const topic = data.topics.value.find(t => t.id === topicId)
+    try {
+      await withErrorToast('删除主题', () => data.deleteTopic(topicId))
+    } catch {
+      return // 已提示
+    }
+    if (topic?.questions.some(q => q.id === selectedQuestionId.value)) {
       options.onQuestionSelected?.(null)
     }
   }
 
   async function handleDeleteQuestion(questionId: number) {
-    if (!confirm('确定要删除此问题吗？')) return
-    const result = await data.deleteQuestion(questionId)
-    if (result.clearedSelection) {
+    if (!(await confirm({ message: '确定要删除此问题吗？', danger: true }))) return
+    try {
+      await withErrorToast('删除问题', () => data.deleteQuestion(questionId))
+    } catch {
+      return // 已提示
+    }
+    if (selectedQuestionId.value === questionId) {
       options.onQuestionSelected?.(null)
     }
   }
 
-  // 包装选中操作，支持 toggle（再次点击取消选中）
+  // 包装编辑操作，把新内容同步给练习区
+  async function handleEditTopic(topicId: number, title: string) {
+    const topic = await withErrorToast('编辑主题', () => data.editTopic(topicId, title))
+    options.onQuestionsUpdated?.(topic.questions)
+    return topic
+  }
+
+  async function handleEditQuestion(questionId: number, text: string) {
+    const question = await withErrorToast('编辑问题', () => data.editQuestion(questionId, text))
+    options.onQuestionsUpdated?.([question])
+    return question
+  }
+
+  // 再次点击已选中的题 = 取消选中
   function handleSelectQuestion(question: Question) {
-    const isAlreadySelected = data.selectedQuestion.value?.id === question.id
-    if (isAlreadySelected) {
-      data.selectQuestion(null)
-      options.onQuestionSelected?.(null)
-    } else {
-      data.selectQuestion(question)
-      options.onQuestionSelected?.(question)
-    }
+    options.onQuestionSelected?.(selectedQuestionId.value === question.id ? null : question)
   }
 
   const context: SpeakingContext = {
@@ -107,13 +139,13 @@ export function createSpeakingContext(options: CreateSpeakingContextOptions = {}
 
     // Topic 操作
     toggleTopic: data.toggleTopic,
-    addTopic: data.addTopic,
-    editTopic: data.editTopic,
+    addTopic: (partNumber, title) => withErrorToast('添加主题', () => data.addTopic(partNumber, title)),
+    editTopic: handleEditTopic,
     deleteTopic: handleDeleteTopic,
 
     // Question 操作
-    addQuestion: data.addQuestion,
-    editQuestion: data.editQuestion,
+    addQuestion: (topicId, text) => withErrorToast('添加问题', () => data.addQuestion(topicId, text)),
+    editQuestion: handleEditQuestion,
     deleteQuestion: handleDeleteQuestion,
     selectQuestion: handleSelectQuestion,
 

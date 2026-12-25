@@ -365,12 +365,6 @@ function goHome() {
   margin: 0;
 }
 
-.desc-line--sub {
-  font-size: 13px;
-  color: var(--primitive-ink-400);
-  margin-top: 4px;
-}
-
 /* ── 墨水渍 ── */
 .ink-blot {
   display: flex;

@@ -11,46 +11,23 @@ const log = logger.create('AiCacheApi')
 
 export type PromptType = 'collocation' | 'sentence' | 'memory' | 'synonym_antonym'
 
-// 第 1 层：精确匹配（按钮触发的固定文本）
-const EXACT_MATCHES: Record<string, PromptType> = {
-  '这个词有哪些常用搭配？': 'collocation',
-  '如何用这个词造句？': 'sentence',
-  '有什么好的记忆方法？': 'memory',
-  '它的同义词和反义词是什么？': 'synonym_antonym',
-}
-
-// 第 2 层：单意图关键词匹配
-const KEYWORD_MAP: Record<PromptType, string[]> = {
-  collocation: ['搭配', '用法'],
-  sentence: ['造句', '例句'],
-  memory: ['怎么记', '记忆', '记住'],
-  synonym_antonym: ['同义', '反义', '近义', '区别', '辨析'],
-}
+// 快捷按钮的固定提问（文本须与 AiChatDrawer 的 suggestions 一致）
+const BUTTON_PROMPTS = new Map<string, PromptType>([
+  ['这个词有哪些常用搭配？', 'collocation'],
+  ['如何用这个词造句？', 'sentence'],
+  ['有什么好的记忆方法？', 'memory'],
+  ['它的同义词和反义词是什么？', 'synonym_antonym'],
+])
 
 export class AiCacheApi {
   /**
-   * 检测消息对应的 prompt type
-   * 精确匹配 → 关键词匹配（带歧义保护）→ null
+   * 检测消息对应的 prompt type，非快捷按钮的提问返回 null。
+   *
+   * 只认按钮原文：缓存按 (word, prompt_type) 全用户共享且先写者永久占位，
+   * 自由提问的回答一旦写入，就会永远冒充该按钮的标准答案。
    */
   static detectPromptType(message: string): PromptType | null {
-    // 第 1 层：精确匹配
-    const exact = EXACT_MATCHES[message]
-    if (exact) return exact
-
-    // 第 2 层：关键词扫描，收集所有命中的 prompt type
-    const matchedTypes = new Set<PromptType>()
-    for (const [type, keywords] of Object.entries(KEYWORD_MAP) as [PromptType, string[]][]) {
-      for (const kw of keywords) {
-        if (message.includes(kw)) {
-          matchedTypes.add(type)
-          break // 同一类型不需要继续扫描
-        }
-      }
-    }
-
-    // 歧义保护：只有唯一命中才走缓存
-    if (matchedTypes.size === 1) return [...matchedTypes][0]
-    return null
+    return BUTTON_PROMPTS.get(message) ?? null
   }
 
   /**

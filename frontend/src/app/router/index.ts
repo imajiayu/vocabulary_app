@@ -1,37 +1,36 @@
 // router/index.ts
-import { defineAsyncComponent } from 'vue'
+import { watch } from 'vue'
 import { createRouter, createWebHistory, type RouteLocationNormalized } from 'vue-router'
 import { useAuth } from '@/shared/composables/useAuth'
+import { takeLoginRedirect, toInternalPath } from '@/shared/utils/loginRedirect'
+import { courses } from '@/features/courses/data/courses'
+import { lazyPage } from '@/shared/utils/lazyPage'
 
-// 使用 defineAsyncComponent 包裹懒加载，让 Vue Router 立即导航，
-// chunk 加载交给 App.vue 的 <Suspense> fallback 骨架屏处理。
-// 部署后旧 chunk 404 在 onError 中直接刷新
-const lazyPage = (loader: () => Promise<any>) =>
-  defineAsyncComponent({
-    loader,
-    onError(error, _retry, fail) {
-      if (
-        error.message.includes('Failed to fetch dynamically imported module') ||
-        error.message.includes('Importing a module script failed')
-      ) {
-        window.location.reload()
-        return
-      }
-      fail()
-    }
-  })
+// 路由 meta 字段类型声明，消除使用处的 `as string` / `as number` 断言
+declare module 'vue-router' {
+  interface RouteMeta {
+    title?: string
+    depth?: number
+    public?: boolean
+  }
+}
 
 const LoginPage = lazyPage(() => import('@/pages/LoginPage.vue'))
 const HomePage = lazyPage(() => import('@/pages/HomePage.vue'))
 const StatisticsPage = lazyPage(() => import('@/pages/StatisticsPage.vue'))
 const VocabularyManagementPage = lazyPage(() => import('@/pages/VocabularyManagementPage.vue'))
 const ReviewPage = lazyPage(() => import('@/pages/ReviewPage.vue'))
-const SpeakingPage = lazyPage(() => import('@/pages/SpeakingPage.vue'))
-const WritingPage = lazyPage(() => import('@/pages/WritingPage.vue'))
-const SettingsPage = lazyPage(() => import('@/pages/SettingsPage.vue'))
 const AiReviewPage = lazyPage(() => import('@/pages/AiReviewPage.vue'))
 const NotFoundPage = lazyPage(() => import('@/pages/NotFoundPage.vue'))
 const CourseLessonPage = lazyPage(() => import('@/pages/CourseLessonPage.vue'))
+
+const redirectToTab = (path: string, tab: string) => ({
+  path,
+  redirect: () => {
+    localStorage.setItem('activeTab', tab)
+    return '/'
+  }
+})
 
 const routes = [
   {
@@ -70,46 +69,17 @@ const routes = [
     })
   },
   {
-    path: '/speaking',
-    name: 'speaking',
-    component: SpeakingPage,
-    meta: { title: '口语练习', depth: 1 }
-  },
-  {
-    path: '/writing',
-    name: 'writing',
-    component: WritingPage,
-    meta: { title: '写作练习', depth: 1 }
-  },
-  {
-    path: '/settings',
-    name: 'settings',
-    component: SettingsPage,
-    meta: { title: '设置', depth: 1 }
-  },
-  {
     path: '/ai-review',
     name: 'ai-review',
     component: AiReviewPage,
     meta: { title: 'AI 复习', depth: 1 }
   },
-  // ── 课程路由 ──
-  // 所有主 tab（含课程 index）共享 URL `/`，通过 activeTab + localStorage 区分；
-  // 仅课时页有独立 URL。/uk/ 作为兼容性 redirect，顺带记录目标 tab。
-  {
-    path: '/uk',
-    redirect: () => {
-      localStorage.setItem('activeTab', 'course-uk')
-      return '/'
-    }
-  },
-  {
-    path: '/uk/',
-    redirect: () => {
-      localStorage.setItem('activeTab', 'course-uk')
-      return '/'
-    }
-  },
+  // 所有主 tab（含课程目录）共享 URL `/`，通过 localStorage 的 activeTab 区分；仅课时页有独立 URL。
+  // 下面这些地址只为直接输入 / 旧书签服务：记下目标 tab 后跳回 `/`。
+  redirectToTab('/speaking', 'speaking'),
+  redirectToTab('/writing', 'writing'),
+  redirectToTab('/settings', 'settings'),
+  redirectToTab(courses.ukrainian.basePath, courses.ukrainian.tabId),
   {
     path: '/uk/:lessonId',
     name: 'course-uk-lesson',
@@ -143,19 +113,36 @@ router.beforeEach(async (to, _from, next) => {
   }
 
   if (!to.meta.public && !currentUser.value) {
+    // OAuth 失败或取消会带着 error 参数回到 `/`：沿用登录前记下的目标，不把错误地址当成目标
+    if (to.path === '/' && to.query.error) {
+      next({ name: 'login', query: { redirect: takeLoginRedirect() ?? undefined, failed: '1' } })
+      return
+    }
     // Not authenticated → redirect to login, preserve intended destination
     next({ name: 'login', query: { redirect: to.fullPath } })
   } else if (to.name === 'login' && currentUser.value) {
     // Already authenticated → redirect to saved destination or home
-    const redirect = to.query.redirect as string
-    if (redirect && redirect !== '/login') {
-      next(redirect)
-    } else {
-      next({ name: 'index' })
-    }
+    next(toInternalPath(to.query.redirect) ?? { name: 'index' })
   } else {
-    document.title = (to.meta.title as string) || '雅思备考'
+    // OAuth 登录后固定回到 `/`，在这里转往登录前想去的页面
+    const target = to.path === '/' ? takeLoginRedirect() : null
+    if (target) {
+      next(target)
+      return
+    }
+    document.title = to.meta.title || '雅思备考'
     next()
+  }
+})
+
+// 会话在页面打开期间变化：其他标签页登出、refresh token 失效、断网放行后恢复
+const { currentUser } = useAuth()
+watch(currentUser, (user) => {
+  const route = router.currentRoute.value
+  if (!user && !route.meta.public) {
+    router.replace({ name: 'login', query: { redirect: route.fullPath } })
+  } else if (user && route.name === 'login') {
+    router.replace(toInternalPath(route.query.redirect) ?? { name: 'index' })
   }
 })
 

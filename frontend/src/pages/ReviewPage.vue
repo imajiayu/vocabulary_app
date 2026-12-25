@@ -22,7 +22,7 @@
     />
 
     <!-- 顶部栏 -->
-    <TopBar show-home-button show-management-button show-stats-button @before-navigate="reviewStore.flushProgressIndex">
+    <TopBar show-home-button show-management-button show-stats-button>
       <template #center>
         <div class="header-info">
           <!-- 单行布局：模式标签 + 速度/进度指示器 -->
@@ -56,6 +56,11 @@
     <main class="main-content">
       <!-- 加载状态 -->
       <LoadingComponent v-if="isLoading || isInitializing" :text="loadingText" />
+
+      <!-- 加载失败：首次加载/恢复失败，或已有的词答完但后续批次没取到 -->
+      <div v-else-if="initFailed || (!currentWord && loadError)" class="completion-screen">
+        <LoadError message="加载失败，请检查网络连接后重试；已完成的复习不受影响" @retry="retryLoad" />
+      </div>
 
       <!-- 复习/拼写组件 -->
       <component
@@ -131,11 +136,12 @@ interface CardResultEvent {
   spellingData?: SpellingData
 }
 
-import { clearPreloadCache, stopWordAudio } from '@/shared/utils/playWordAudio'
+import { clearPreloadCache, stopWordAudio } from '@/shared/utils/audio'
 import ReviewCard from '@/features/vocabulary/review/ReviewCard.vue'
 import SpellingCard from '@/features/vocabulary/spelling/SpellingCard.vue'
 import TopBar from '@/shared/components/layout/TopBar.vue'
 import LoadingComponent from '@/shared/components/feedback/Loading.vue'
+import LoadError from '@/shared/components/feedback/LoadError.vue'
 import { BaseIcon } from '@/shared/components/base'
 import WordSideBar from '@/features/vocabulary/sidebar/WordSideBar.vue'
 import ReviewRightPanel from '@/features/vocabulary/review/ReviewRightPanel.vue'
@@ -143,7 +149,6 @@ import ReviewSpeedIndicator from '@/features/vocabulary/review/ReviewSpeedIndica
 import LapseEtaIndicator from '@/features/vocabulary/review/LapseEtaIndicator.vue'
 import { useTimerPause } from '@/shared/composables/useTimerPause'
 import { useToast } from '@/shared/composables/useToast'
-import { provideReviewContext } from '@/features/vocabulary/review/context'
 import { logger } from '@/shared/utils/logger'
 
 interface RouteProps {
@@ -163,98 +168,13 @@ const sidebarWordChange = (finalWord: Word) => {
   }
 }
 
+// 队列/负荷/通知收尾统一在 store（useReviewResult），页面只转发
 const handleWordForgot = (wordId: number, updatedWord: Word, scheduledDay: number) => {
-  wordResults.value.set(wordId, false)
-
-  // 计算 ease_factor 变化量（queue 中还是旧数据）
-  const queueWord = reviewStore.wordQueue.find(w => w.id === wordId)
-  const oldEaseFactor = queueWord?.ease_factor ?? updatedWord.ease_factor
-  const easeChange = Math.round((updatedWord.ease_factor - oldEaseFactor) * 100) / 100
-
-  // 更新 queue 中的单词数据
-  const index = reviewStore.wordQueue.findIndex(w => w.id === wordId)
-  if (index !== -1) {
-    reviewStore.wordQueue.splice(index, 1, updatedWord)
-  }
-
-  // 仅 review 模式：更新 loads cache + 触发 notification
-  if (mode.value === 'mode_review') {
-    if (reviewStore.reviewLoadsCache) {
-      const idx = scheduledDay - 1
-      if (idx >= 0 && idx < reviewStore.reviewLoadsCache.length) {
-        reviewStore.reviewLoadsCache[idx]++
-      }
-    }
-
-    reviewStore.notification = {
-      show: true,
-      data: {
-        word: updatedWord.word,
-        param_type: 'ease_factor',
-        param_change: easeChange,
-        new_param_value: updatedWord.ease_factor,
-        next_review_date: updatedWord.next_review,
-        breakdown: {
-          elapsed_time: 0,
-          remembered: false,
-          score: 0,
-          repetition: 0,
-          interval: scheduledDay,
-        }
-      }
-    }
-  }
+  reviewStore.applyForgetReset(wordId, updatedWord, scheduledDay)
 }
 
 const handleWordSpellReset = (wordId: number, updatedWord: Word, scheduledDay: number) => {
-  // 获取旧 spell_strength（splice 之前）
-  const queueWord = reviewStore.wordQueue.find(w => w.id === wordId)
-  const oldStrength = queueWord?.spell_strength ?? 0
-
-  // 更新 queue
-  const index = reviewStore.wordQueue.findIndex(w => w.id === wordId)
-  if (index !== -1) {
-    reviewStore.wordQueue.splice(index, 1, updatedWord)
-  }
-
-  // 仅 spelling 模式：更新 loads cache + 触发 notification
-  if (mode.value === 'mode_spelling') {
-    if (reviewStore.spellLoadsCache) {
-      const idx = scheduledDay - 1
-      if (idx >= 0 && idx < reviewStore.spellLoadsCache.length) {
-        reviewStore.spellLoadsCache[idx]++
-      }
-    }
-
-    reviewStore.notification = {
-      show: true,
-      data: {
-        word: updatedWord.word,
-        param_type: 'spell_strength',
-        param_change: -oldStrength,
-        new_param_value: 0,
-        next_review_date: updatedWord.spell_next_review ?? '',
-        breakdown: {
-          remembered: false,
-          typed_count: 0,
-          backspace_count: 0,
-          word_length: updatedWord.word.length,
-          avg_key_interval: 0,
-          longest_pause: 0,
-          total_typing_time: 0,
-          audio_requests: 0,
-          accuracy_score: 0,
-          fluency_score: 0,
-          independence_score: 0,
-          weighted_accuracy: 0,
-          weighted_fluency: 0,
-          weighted_independence: 0,
-          total_score: 0,
-          strength_gain: -oldStrength,
-        }
-      }
-    }
-  }
+  reviewStore.applySpellReset(wordId, updatedWord, scheduledDay)
 }
 
 const handleSidebarWordDeleted = (wordId: number) => {
@@ -291,6 +211,7 @@ const {
   audioType,
   isLoading,
   isBackgroundLoading,
+  loadError,
   isCompleted,
   totalWords,
   currentIndex,
@@ -305,15 +226,6 @@ const {
   sessionStats,
 } = storeToRefs(reviewStore)
 
-provideReviewContext({
-  mode,
-  audioType,
-  currentWord,
-  shuffle,
-  submitResult: reviewStore.submitResult,
-  stopReviewWord: reviewStore.stopReviewWord,
-})
-
 const toast = useToast()
 watch(persistError, (err) => {
   if (err) {
@@ -324,6 +236,7 @@ watch(persistError, (err) => {
 
 const loadingText = ref('加载中...')
 const isInitializing = ref(true)
+const initFailed = ref(false)
 
 // 会话时间跟踪
 const sessionStartTime = ref<Date | null>(null)
@@ -427,7 +340,7 @@ const spellingExtraProps = computed(() => {
   }
 })
 
-// 复习真正完成时，取消 debounce + 清除 DB 进度，避免首页显示残留通知
+// 复习真正完成时清除 DB 进度，避免首页显示残留通知
 // 注意：watch isCompleted 而非 currentWord，避免后台加载期间误清除进度
 // guard isInitializing：lapse 模式下 reset() 后 queue 为空导致 isCompleted 短暂为 true
 watch(isCompleted, (completed) => {
@@ -481,54 +394,47 @@ const displayWord = computed(() => {
 })
 
 // 方法
+const REVIEW_MODES = ['mode_review', 'mode_lapse', 'mode_spelling', 'mode_mastered_review', 'mode_skilled_spelling'] as const
+
+// 初始化期间用户可能已离开页面，或路由参数变化触发了新一轮初始化，旧的那次不能再改页面状态或跳转
+let initId = 0
+
 const initializeFromRoute = async () => {
+  const myId = ++initId
+  isInitializing.value = true
+  initFailed.value = false
+  stopWordAudio()
+  reviewStore.reset()
+
   try {
-    stopWordAudio()
-    loadingText.value = '初始化复习...'
-
-    const shouldResume = route.query.resume === 'true'
-
-    if (shouldResume) {
+    if (route.query.resume === 'true') {
       loadingText.value = '恢复学习进度...'
-      reviewStore.reset()
       const restored = await reviewStore.restoreFromProgress()
-
-      if (restored) {
-        logger.log('Progress restored successfully')
-        sessionStartTime.value = new Date()
-        isInitializing.value = false
+      if (myId !== initId) return
+      if (!restored) {
+        toast.info('没有可恢复的学习进度')
+        router.replace('/')
         return
-      } else {
-        logger.log('Failed to restore progress, falling back to normal initialization')
       }
     } else {
-      reviewStore.reset()
-    }
-
-    const routeMode = props.mode || 'mode_review'
-    let reviewMode: ReviewMode = 'mode_review'
-
-    if (['mode_lapse', 'mode_spelling', 'mode_review', 'mode_mastered_review', 'mode_skilled_spelling'].includes(routeMode)) {
-      reviewMode = routeMode as ReviewMode
-    }
-
-    reviewStore.settings.totalLimit = props.limit
-
-    if (mode.value !== reviewMode) {
+      loadingText.value = '初始化复习...'
+      const reviewMode = (REVIEW_MODES as readonly string[]).includes(props.mode)
+        ? props.mode as ReviewMode
+        : 'mode_review'
+      reviewStore.settings.totalLimit = props.limit
       await reviewStore.switchMode(reviewMode)
-    } else if (reviewStore.wordQueue.length === 0) {
-      await reviewStore.initializeShuffle()
-      await reviewStore.loadWords(true)
+      if (myId !== initId) return
     }
-
     sessionStartTime.value = new Date()
-    isInitializing.value = false
   } catch (error) {
+    if (myId !== initId) return
     logger.error('初始化失败:', error)
-    loadingText.value = '加载失败，请重试'
-    isInitializing.value = false
+    initFailed.value = true
   }
+  isInitializing.value = false
 }
+
+const retryLoad = () => initFailed.value ? initializeFromRoute() : reviewStore.loadMore()
 
 const handleResult = async (result: CardResultEvent) => {
   if (!currentWord.value) return
@@ -575,18 +481,14 @@ const goHome = async () => {
   }
 }
 
-watch(() => route.query, async () => {
-  if (route.name === 'review') {
-    isInitializing.value = true
-    await initializeFromRoute()
-  }
+watch(() => route.query, () => {
+  if (route.name === 'review') initializeFromRoute()
 })
 
-onMounted(async () => {
-  await initializeFromRoute()
-})
+onMounted(initializeFromRoute)
 
 onUnmounted(() => {
+  initId++
   stopWordAudio()
   clearPreloadCache(0)
 })
@@ -775,13 +677,6 @@ onUnmounted(() => {
 .completion-icon {
   position: relative;
   margin-bottom: 1.5rem;
-}
-
-.icon-emoji {
-  font-size: 4rem;
-  line-height: 1;
-  display: block;
-  animation: bounce 1s ease infinite;
 }
 
 .completion-title {
@@ -1010,10 +905,6 @@ onUnmounted(() => {
     border-radius: var(--radius-xl);
   }
 
-  .icon-emoji {
-    font-size: 3rem;
-  }
-
   .completion-title {
     font-size: 1.5rem;
   }
@@ -1072,10 +963,6 @@ onUnmounted(() => {
 
   .completion-icon {
     margin-bottom: 0.75rem;
-  }
-
-  .icon-emoji {
-    font-size: 2rem;
   }
 
   .completion-title {

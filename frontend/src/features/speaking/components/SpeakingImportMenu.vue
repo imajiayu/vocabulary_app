@@ -86,7 +86,7 @@ const activeHint = ref<1 | 2 | null>(null)
   border-radius: var(--radius-default);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   min-width: 300px;
 }
 

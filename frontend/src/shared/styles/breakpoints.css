@@ -19,15 +19,5 @@
 /* ── 响应式显示/隐藏工具类 ── */
 
 /* 移动端隐藏 */
-@media (max-width: 768px) {
-  .hide-mobile {
-    display: none !important;
-  }
-}
 
 /* 桌面端隐藏 */
-@media (min-width: 769px) {
-  .hide-desktop {
-    display: none !important;
-  }
-}

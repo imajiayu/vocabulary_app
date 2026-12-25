@@ -16,8 +16,9 @@
             type="text"
             class="course-fill-blank-input"
             :class="{
-              'fb-correct': graded && results[qi]?.correct,
-              'fb-wrong': graded && results[qi] && !results[qi].correct
+              'fb-correct': graded && results[qi] === 'correct',
+              'fb-close': graded && results[qi] === 'close',
+              'fb-wrong': graded && results[qi] === 'wrong'
             }"
             autocomplete="off"
             :spellcheck="false"
@@ -28,12 +29,12 @@
       </div>
 
       <!-- 判题结果 -->
-      <div v-if="graded && results[qi]" class="course-fill-blank-result" :class="results[qi].correct ? 'correct' : 'wrong'">
-        <template v-if="results[qi].correct">
+      <div v-if="graded && results[qi]" class="course-fill-blank-result" :class="results[qi]">
+        <template v-if="results[qi] === 'correct'">
           <strong>✅ 正确！</strong>
         </template>
         <template v-else>
-          <strong>❌ 错误</strong>
+          <strong>{{ results[qi] === 'close' ? '🔸 接近，注意词尾' : '❌ 错误' }}</strong>
           <span v-if="inputs[qi]">（你填了 {{ inputs[qi] }}）</span>
           。正确答案：<strong v-html="wrap(q.answer)" />
         </template>
@@ -68,10 +69,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, inject, onMounted, watch } from 'vue'
+import { ref, computed, inject, onMounted, watch, type Ref } from 'vue'
 import type { FillBlankGroup } from '../../types/lesson'
 import type { ExerciseState } from '../../composables/useExerciseState'
-import { matchFillBlank } from '../../utils/grading'
+import { gradeFillBlank, type FillBlankStatus } from '../../utils/grading'
 import { useCourseHtml } from '../../composables/useCourseHtml'
 
 const { wrap } = useCourseHtml()
@@ -85,7 +86,7 @@ const exerciseState = inject<ExerciseState>('exerciseState')!
 
 const inputs = ref<Record<number, string>>({})
 const graded = ref(false)
-const results = ref<Record<number, { correct: boolean }>>({})
+const results = ref<Record<number, FillBlankStatus>>({})
 const hintsUsed = ref<Record<number, number>>({})
 
 const allFilled = computed(() =>
@@ -93,13 +94,15 @@ const allFilled = computed(() =>
 )
 
 const correctCount = computed(() =>
-  Object.values(results.value).filter(r => r.correct).length
+  Object.values(results.value).filter(status => status === 'correct').length
 )
 
 function splitPrompt(prompt: string, qi: number) {
   const num = `${qi + 1}. `
   const full = num + prompt
-  const parts = full.split('____')
+  // 匹配 3 个及以上连续下划线作为空位（兼容 4 下划线和 6 下划线两种存量写法，
+  // 否则 split('____') 对 6 下划线题会渲染出残留的裸 "__"）
+  const parts = full.split(/_{3,}/)
   const result: { type: 'text' | 'input'; content: string }[] = []
   for (let i = 0; i < parts.length; i++) {
     result.push({ type: 'text', content: parts[i] })
@@ -117,11 +120,11 @@ function onInput(qi: number, val: string) {
 
 function grade() {
   graded.value = true
-  const newResults: Record<number, { correct: boolean }> = {}
+  const newResults: Record<number, FillBlankStatus> = {}
   for (let qi = 0; qi < props.group.questions.length; qi++) {
     const q = props.group.questions[qi]
     const userVal = inputs.value[qi] || ''
-    newResults[qi] = { correct: matchFillBlank(userVal, q.answer, q.accept) }
+    newResults[qi] = gradeFillBlank(userVal, q.answer, q.accept)
   }
   results.value = newResults
   if (!exerciseState.fillBlankGraded.includes(props.groupIndex)) {
@@ -164,7 +167,9 @@ function restore() {
   }
 }
 
-// 挂载即恢复；云端记录异步到达后（exerciseState 被合并）再次恢复，保证新设备打开即显示
+// 挂载即恢复；云端记录异步到达后（remoteVersion bump）再次恢复，保证新设备打开即显示。
+// 监听远端合并信号而非 deep watch 整个 state，避免每次本地输入触发全练习 restore。
 onMounted(restore)
-watch(exerciseState, restore, { deep: true })
+const remoteVersion = inject<Ref<number>>('exerciseRemoteVersion')
+if (remoteVersion) watch(remoteVersion, restore)
 </script>

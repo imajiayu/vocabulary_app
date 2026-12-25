@@ -114,7 +114,7 @@ const lessonTitle = computed(() => lessonTitleRef?.value || '')
 
 // 返回"课程目录"tab：写入 localStorage，HomePage 挂载时会读取并显示对应课程 index
 function returnToCourseIndex() {
-  localStorage.setItem('activeTab', 'course-uk')
+  localStorage.setItem('activeTab', props.config.tabId)
   router.push('/')
 }
 

@@ -105,8 +105,10 @@ def delete_tts_audio():
         dir_path = os.path.join(TTS_CACHE_DIR, source)
         if os.path.isdir(dir_path):
             try:
-                deleted = sum(1 for f in os.listdir(dir_path) if f.endswith(".mp3"))
+                count = sum(1 for f in os.listdir(dir_path) if f.endswith(".mp3"))
                 shutil.rmtree(dir_path)
+                # 仅在 rmtree 成功后计数，避免删除失败仍返回成功计数
+                deleted = count
             except OSError as e:
                 logger.warning("TTS cache dir delete failed for %s: %s", dir_path, e)
 

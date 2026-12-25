@@ -11,7 +11,7 @@ from typing import Callable, Dict, Optional, Set, List, Tuple
 from threading import Event
 
 from .base import BaseGenerator, GenerationResult
-from .data import antonym_manual_pairs, antonym_false_paris
+from .data import antonym_manual_pairs, antonym_false_pairs
 
 try:
     from nltk.corpus import wordnet
@@ -37,7 +37,7 @@ class AntonymGenerator(BaseGenerator):
 
     def _build_false_prefix_pairs(self) -> Set[Tuple[str, str]]:
         """构建不应该作为反义词的前缀词对"""
-        false_pairs = antonym_false_paris
+        false_pairs = antonym_false_pairs
         return false_pairs | {(w2, w1) for w1, w2 in false_pairs}
 
     def _build_manual_antonyms(self) -> Dict[str, Set[str]]:
@@ -93,14 +93,14 @@ class AntonymGenerator(BaseGenerator):
 
         return antonyms
 
-    def _calculate_confidence(self, source: str) -> float:
-        """计算反义词置信度"""
-        confidence_map = {
-            "wordnet": 1.0,
-            "manual": 0.95,
-            "morphological": 0.85
-        }
-        return confidence_map.get(source, 0.7)
+    def _find_antonyms(self, word: str, word_index: Dict[str, int]) -> Dict[str, float]:
+        """汇总三种来源的反义词及置信度，同一个词取优先级最高的来源"""
+        antonyms = {ant: 0.95 for ant in self._get_manual_antonyms(word)}
+        antonyms.update({ant: 1.0 for ant in self._get_wordnet_antonyms(word)})
+        if not antonyms:
+            # 形态学判断噪声大，仅在前两种来源都没有结果时使用
+            antonyms = {ant: 0.85 for ant in self._get_morphological_antonyms(word, word_index)}
+        return antonyms
 
     def generate(
         self,
@@ -111,62 +111,12 @@ class AntonymGenerator(BaseGenerator):
     ) -> GenerationResult:
         """生成反义词关系"""
 
-        unprocessed = [w for w in words if w['id'] not in processed_word_ids]
-
-        if not unprocessed:
-            return GenerationResult(stats={'skipped': True})
-
-        stats_by_source = {'wordnet': 0, 'manual': 0, 'morphological': 0}
-        skipped_existing = 0
-
-        for i, word_data in enumerate(unprocessed):
+        edges: Dict[Tuple[int, int], float] = {}
+        for w in words:
             if self._is_stopped():
                 break
+            for antonym, confidence in self._find_antonyms(w['word'], word_index).items():
+                if antonym in word_index:
+                    edges.setdefault(tuple(sorted((w['id'], word_index[antonym]))), confidence)
 
-            word = word_data['word']
-            word_id = word_data['id']
-            found_count = 0
-
-            all_antonyms = {}
-
-            # 1. WordNet 反义词（最高优先级）
-            wordnet_antonyms = self._get_wordnet_antonyms(word)
-            for ant in wordnet_antonyms:
-                all_antonyms[ant] = "wordnet"
-
-            # 2. 手工反义词（第二优先级）
-            manual_antonyms = self._get_manual_antonyms(word)
-            for ant in manual_antonyms:
-                if ant not in all_antonyms:
-                    all_antonyms[ant] = "manual"
-
-            # 3. 形态学反义词（仅当前两种方法找不到时）
-            if not all_antonyms:
-                morphological_antonyms = self._get_morphological_antonyms(word, word_index)
-                for ant in morphological_antonyms:
-                    all_antonyms[ant] = "morphological"
-
-            # 创建关系
-            for ant_word, source in all_antonyms.items():
-                if ant_word in word_index:
-                    related_id = word_index[ant_word]
-                    confidence = self._calculate_confidence(source)
-
-                    if self._add_relation(word_id, related_id, confidence, existing_relations):
-                        found_count += 1
-                        stats_by_source[source] += 1
-                    else:
-                        skipped_existing += 1
-
-            self._add_log(word_id, found_count)
-            self._flush()
-            self._report_progress(i + 1, len(unprocessed), sum(stats_by_source.values()))
-
-        total_found = sum(stats_by_source.values())
-
-        return self._finalize({
-            'total_found': total_found,
-            'skipped_existing': skipped_existing,
-            'by_source': stats_by_source,
-            'processed_count': len(unprocessed),
-        })
+        return self._generate_from_edges(words, existing_relations, processed_word_ids, edges)

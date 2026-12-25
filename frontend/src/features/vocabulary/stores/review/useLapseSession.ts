@@ -6,11 +6,15 @@ import { ref } from 'vue'
 import type { Word } from '@/shared/types'
 import { api } from '@/shared/api'
 import { reviewLogger as log } from '@/shared/utils/logger'
+import type { ReviewProgress } from './useReviewProgress'
 
 // Expanding Retrieval Practice 常量
 const GAP_SEQUENCE = [1, 3, 7, 15] as const
 
-export function useLapseSession() {
+export function useLapseSession(
+  progress: ReviewProgress,
+  reportPersistError: (message: string) => void
+) {
   const wordGapLevels = ref<Map<number, number>>(new Map())
   const graduatedCount = ref(0)
   // 真实毕业计数：仅在 processLapseResult 升级到顶级时递增，用于驱动毕业速率指标
@@ -29,6 +33,15 @@ export function useLapseSession() {
     newLevel: number
     graduated: boolean
   } | null>(null)
+
+  const saveSnapshot = (wordQueue: Word[]) => progress.updateSnapshot(wordQueue.map(w => w.id))
+
+  const clearLapse = (word: Word) => {
+    api.words.clearLapseDirect(word.id).catch((err) => {
+      reportPersistError(`「${word.word}」的毕业状态未保存，下次仍会出现在错题中`)
+      log.error('Failed to clear lapse:', err)
+    })
+  }
 
   const processLapseResult = (
     wordQueue: Word[],
@@ -81,9 +94,8 @@ export function useLapseSession() {
       graduatedCount.value++
       realGraduatedCount.value++
       wordGapLevels.value.delete(word.id)
-      api.words.clearLapseDirect(word.id).catch(log.error)
-      api.progress.updateProgressSnapshotDirect(wordQueue.map(w => w.id))
-        .catch(err => log.warn('Failed to update lapse snapshot:', err))
+      clearLapse(word)
+      saveSnapshot(wordQueue)
     }
   }
 
@@ -91,15 +103,13 @@ export function useLapseSession() {
     wordQueue: Word[],
     wordId: number
   ) => {
-    if (wordQueue.length === 0) return
-
-    wordQueue.shift()
+    const word = wordQueue.shift()
+    if (!word) return
     graduatedCount.value++
     wordGapLevels.value.delete(wordId)
 
-    api.words.clearLapseDirect(wordId).catch(log.error)
-    api.progress.updateProgressSnapshotDirect(wordQueue.map(w => w.id))
-      .catch(err => log.warn('Failed to update lapse snapshot:', err))
+    clearLapse(word)
+    saveSnapshot(wordQueue)
   }
 
   const removeWordFromLapseSession = (
@@ -112,11 +122,10 @@ export function useLapseSession() {
     wordQueue.splice(queueIndex, 1)
     wordGapLevels.value.delete(wordId)
     totalWordsRef.value = Math.max(0, totalWordsRef.value - 1)
-    api.progress.updateProgressSnapshotDirect(wordQueue.map(w => w.id))
-      .catch(err => log.warn('Failed to update lapse snapshot:', err))
+    saveSnapshot(wordQueue)
   }
 
-  const progress = (totalWords: number) => {
+  const progressPercent = (totalWords: number) => {
     if (totalWords === 0) return 0
     return Math.round((graduatedCount.value / totalWords) * 100)
   }
@@ -138,7 +147,7 @@ export function useLapseSession() {
     processLapseResult,
     stopLapseWord,
     removeWordFromLapseSession,
-    progress,
+    progressPercent,
     reset,
   }
 }

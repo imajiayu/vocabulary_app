@@ -48,6 +48,7 @@
         :record="record"
         :is-temporary="false"
         @delete="$emit('deleteRecord', record.id)"
+        @retry-save="$emit('retrySave', record.id)"
       />
     </div>
   </div>
@@ -55,17 +56,19 @@
 
 <script setup lang="ts">
 import { ref, nextTick, watch } from 'vue'
-import { SpeakingRecord } from '@/shared/types'
+import type { SpeakingRecord } from '@/shared/types'
+import type { RecordListItem } from '../stores/pendingRecords'
 import RecordItem from './RecordItem.vue'
 
 const props = defineProps<{
-  records: SpeakingRecord[]
+  records: RecordListItem[]
   loading: boolean
   temporaryRecord?: Partial<SpeakingRecord> | null
 }>()
 
 defineEmits<{
   deleteRecord: [recordId: number]
+  retrySave: [recordId: number]
 }>()
 
 const scrollContainer = ref<HTMLElement>()

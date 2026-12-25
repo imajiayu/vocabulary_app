@@ -33,6 +33,9 @@ ALLOWED_CHAT_FIELDS = {"model", "messages", "temperature", "max_tokens", "respon
 
 UPSTREAM_TIMEOUT = 120  # 秒
 
+# 复用 TCP/TLS 连接，避免每次上游调用重建握手（省 100-300ms）
+_session = requests.Session()
+
 
 def _proxy_status(upstream_status: int) -> int:
     """
@@ -82,17 +85,91 @@ def _mime_to_filename(mime: str) -> str:
 
 
 # ──────────────────────────────────────────────────────────
+# 上游调用统一封装（config 读取 / 连接复用 / 超时 / 错误转译）
+# ──────────────────────────────────────────────────────────
+
+
+class _ProxyError(Exception):
+    """上游代理错误，携带 HTTP 状态码：config 缺失 → 500；上游连接失败 → 502。"""
+
+    def __init__(self, message: str, status: int):
+        super().__init__(message)
+        self.message = message
+        self.status = status
+
+
+def _upstream_post(
+    path: str,
+    *,
+    label: str = "",
+    json_body: Any = None,
+    form_data: Any = None,
+    files: Any = None,
+    stream: bool = False,
+    json_content_type: bool = False,
+) -> requests.Response:
+    """统一上游 POST：复用 session 连接 + 注入鉴权头 + 统一超时与连接错误转译。
+
+    config 缺失抛 `_ProxyError(500)`；连接级失败抛 `_ProxyError(502)`。
+    调用方负责检查 `resp.ok` 与解析响应体（成功响应形态各端点不同）。
+    `label`（如 "STT "）用于日志前缀与对外错误文案前缀。
+    """
+    try:
+        base_url = _base_url()
+        api_key = _api_key()
+    except RuntimeError as e:
+        raise _ProxyError(str(e), 500)
+
+    headers = {"Authorization": f"Bearer {api_key}"}
+    if json_content_type:
+        headers["Content-Type"] = "application/json"
+
+    try:
+        return _session.post(
+            f"{base_url}{path}",
+            headers=headers,
+            json=json_body,
+            data=form_data,
+            files=files,
+            stream=stream,
+            timeout=UPSTREAM_TIMEOUT,
+        )
+    except requests.RequestException as e:
+        logger.error("%supstream request failed: %s", label, e)
+        raise _ProxyError(f"{label}上游请求失败: {e}", 502)
+
+
+def _upstream_error(resp: requests.Response, label: str = "") -> Response:
+    """上游返回非 2xx → 统一错误报文（同时记 warning 日志），状态码规则见 _proxy_status。"""
+    detail = resp.text[:300]
+    logger.warning("%supstream %s: %s", label, resp.status_code, detail)
+    return api_error(
+        f"{label}上游返回 {resp.status_code}: {detail}", _proxy_status(resp.status_code)
+    )
+
+
+def _error_stream(message: str, status: int) -> Response:
+    """
+    把失败包装成单帧 SSE 错误流。
+
+    状态码放进 payload 而不是 Response 的 HTTP status：前端 streamAI 一旦看到非 200
+    就直接按状态码抛错、不再读 body，上游返回的具体原因就丢了。塞进帧里前端才能同时
+    拿到 status（用于判断能否改内容重发）和上游原文（用于排障与提示）。
+    """
+    def gen():
+        payload = json.dumps({"error": message, "status": status}, ensure_ascii=False)
+        yield f"data: {payload}\n\n"
+        yield "data: [DONE]\n\n"
+
+    return Response(stream_with_context(gen()), mimetype="text/event-stream")
+
+
+# ──────────────────────────────────────────────────────────
 # /api/ai/chat — LLM 代理 (同步 + 流式)
 # ──────────────────────────────────────────────────────────
 
 @ai_bp.route("/chat", methods=["POST"])
 def chat():
-    try:
-        base_url = _base_url()
-        api_key = _api_key()
-    except RuntimeError as e:
-        return api_error(str(e), 500)
-
     data = request.get_json(silent=True) or {}
 
     # 白名单过滤
@@ -110,27 +187,16 @@ def chat():
     else:
         body["model"] = model.strip()
 
-    stream = bool(body.get("stream"))
-    upstream_url = f"{base_url}/chat/completions"
-    headers = {
-        "Content-Type": "application/json",
-        "Authorization": f"Bearer {api_key}",
-    }
-
-    if stream:
-        return _stream_chat(upstream_url, headers, body)
+    if bool(body.get("stream")):
+        return _stream_chat(body)
 
     try:
-        resp = requests.post(upstream_url, headers=headers, json=body, timeout=UPSTREAM_TIMEOUT)
-    except requests.RequestException as e:
-        logger.error("AI chat upstream request failed: %s", e)
-        return api_error(f"上游请求失败: {e}", 502)
+        resp = _upstream_post("/chat/completions", json_body=body, json_content_type=True)
+    except _ProxyError as e:
+        return api_error(e.message, e.status)
 
     if not resp.ok:
-        logger.warning("AI chat upstream %s: %s", resp.status_code, resp.text[:500])
-        return api_error(
-            f"上游返回 {resp.status_code}: {resp.text[:300]}", _proxy_status(resp.status_code)
-        )
+        return _upstream_error(resp)
 
     try:
         return api_success(resp.json())
@@ -138,32 +204,14 @@ def chat():
         return api_error("上游响应不是合法 JSON", 502)
 
 
-def _error_stream(message: str, status: int):
-    """
-    把失败包装成单帧 SSE 错误流。
-
-    状态码放进 payload 而不是 Response 的 HTTP status：前端 streamAI 一旦看到非 200
-    就直接按状态码抛错、不再读 body，上游返回的具体原因就丢了。塞进帧里前端才能同时
-    拿到 status（用于判断能否改内容重发）和上游原文（用于排障与提示）。
-    """
-    def err_gen():
-        payload = json.dumps({"error": message, "status": status}, ensure_ascii=False)
-        yield f"data: {payload}\n\n"
-        yield "data: [DONE]\n\n"
-
-    return Response(stream_with_context(err_gen()), mimetype="text/event-stream")
-
-
-def _stream_chat(upstream_url: str, headers: dict, body: dict):
+def _stream_chat(body: dict):
     """流式转发：上游 SSE 逐行透传，客户端断开时关闭上游。"""
     try:
-        upstream = requests.post(
-            upstream_url, headers=headers, json=body, stream=True, timeout=UPSTREAM_TIMEOUT
+        upstream = _upstream_post(
+            "/chat/completions", json_body=body, json_content_type=True, stream=True
         )
-    except requests.RequestException as e:
-        logger.error("AI chat stream upstream request failed: %s", e)
-        # 请求压根没到上游，没有真实状态码可透传，按上游故障处理
-        return _error_stream(f"上游请求失败: {e}", 502)
+    except _ProxyError as e:
+        return _error_stream(e.message, e.status)
 
     if not upstream.ok:
         status = upstream.status_code
@@ -174,10 +222,9 @@ def _stream_chat(upstream_url: str, headers: dict, body: dict):
 
     def sse_gen():
         try:
-            for raw_line in upstream.iter_lines(decode_unicode=True):
-                if raw_line is None:
-                    continue
-                yield f"{raw_line}\n\n" if raw_line else "\n"
+            # 不能 decode_unicode：上游不带 charset 时 requests 按 ISO-8859-1 解码，中文全部乱码
+            for raw_line in upstream.iter_lines():
+                yield raw_line + b"\n\n" if raw_line else b"\n"
         except GeneratorExit:
             logger.info("AI chat stream client disconnected (user=%s)", g.user_id)
         finally:
@@ -199,12 +246,6 @@ def _stream_chat(upstream_url: str, headers: dict, body: dict):
 
 @ai_bp.route("/transcribe", methods=["POST"])
 def transcribe():
-    try:
-        base_url = _base_url()
-        api_key = _api_key()
-    except RuntimeError as e:
-        return api_error(str(e), 500)
-
     data = request.get_json(silent=True) or {}
     audio_b64 = data.get("audio_base64")
     mime_type = data.get("mime_type") or ""
@@ -229,21 +270,12 @@ def transcribe():
         form["language"] = language_code
 
     try:
-        resp = requests.post(
-            f"{base_url}/audio/transcriptions",
-            headers={"Authorization": f"Bearer {api_key}"},
-            data=form,
-            files=files,
-            timeout=UPSTREAM_TIMEOUT,
-        )
-    except requests.RequestException as e:
-        logger.error("STT upstream error: %s", e)
-        return api_error(f"STT 上游错误: {e}", 502)
+        resp = _upstream_post("/audio/transcriptions", label="STT ", form_data=form, files=files)
+    except _ProxyError as e:
+        return api_error(e.message, e.status)
 
     if not resp.ok:
-        return api_error(
-            f"STT 上游返回 {resp.status_code}: {resp.text[:200]}", _proxy_status(resp.status_code)
-        )
+        return _upstream_error(resp, label="STT ")
 
     try:
         body = resp.json() or {}
@@ -265,12 +297,6 @@ def transcribe():
 
 @ai_bp.route("/synthesize", methods=["POST"])
 def synthesize():
-    try:
-        base_url = _base_url()
-        api_key = _api_key()
-    except RuntimeError as e:
-        return api_error(str(e), 500)
-
     data = request.get_json(silent=True) or {}
     text_val = data.get("text")
     model = (data.get("model") or "").strip() or os.environ.get("AI_DEFAULT_TTS_MODEL")
@@ -290,23 +316,14 @@ def synthesize():
     }
 
     try:
-        resp = requests.post(
-            f"{base_url}/audio/speech",
-            headers={
-                "Authorization": f"Bearer {api_key}",
-                "Content-Type": "application/json",
-            },
-            json=payload,
-            timeout=UPSTREAM_TIMEOUT,
+        resp = _upstream_post(
+            "/audio/speech", label="TTS ", json_body=payload, json_content_type=True
         )
-    except requests.RequestException as e:
-        logger.error("TTS upstream error: %s", e)
-        return api_error(f"TTS 上游错误: {e}", 502)
+    except _ProxyError as e:
+        return api_error(e.message, e.status)
 
     if not resp.ok:
-        return api_error(
-            f"TTS 上游返回 {resp.status_code}: {resp.text[:200]}", _proxy_status(resp.status_code)
-        )
+        return _upstream_error(resp, label="TTS ")
 
     # OpenAI /audio/speech 返回音频二进制（Content-Type: audio/mpeg 等）
     audio_bytes = resp.content

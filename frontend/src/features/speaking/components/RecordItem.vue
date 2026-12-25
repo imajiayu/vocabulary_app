@@ -1,5 +1,5 @@
 <template>
-  <div class="record-item" :class="{ 'is-temporary': isTemporary, 'is-saving': isSaving }">
+  <div class="record-item" :class="{ 'is-temporary': isTemporary, 'is-saving': isSaving, 'is-failed': isFailed }">
     <!-- 记录头部 -->
     <div class="record-header">
       <div class="header-left">
@@ -12,7 +12,7 @@
             <path d="M12 6V12L16 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
           </svg>
         </div>
-        <span class="record-time">{{ isTemporary ? '当前会话' : isSaving ? '保存中...' : formatTime(record.created_at) }}</span>
+        <span class="record-time">{{ timeText }}</span>
       </div>
 
       <div class="header-right">
@@ -20,6 +20,7 @@
           <span class="badge-dot"></span>
           实时
         </span>
+        <button v-if="isFailed" class="retry-save-btn" @click="$emit('retrySave')">重试保存</button>
         <button
           v-if="!isTemporary"
           class="delete-btn"
@@ -42,19 +43,28 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { SpeakingRecord } from '@/shared/types'
+import type { RecordListItem } from '../stores/pendingRecords'
 import RecordContent from './RecordContent.vue'
 
 const props = defineProps<{
-  record: SpeakingRecord
+  record: RecordListItem
   isTemporary?: boolean
 }>()
 
 defineEmits<{
   delete: []
+  retrySave: []
 }>()
 
-const isSaving = computed(() => props.record.id < 0)
+const isSaving = computed(() => props.record.saveStatus === 'saving')
+const isFailed = computed(() => props.record.saveStatus === 'failed')
+
+const timeText = computed(() => {
+  if (props.isTemporary) return '当前会话'
+  if (isSaving.value) return '保存中...'
+  if (isFailed.value) return '保存失败'
+  return formatTime(props.record.created_at)
+})
 
 const formatTime = (timeStr: string) => {
   // DB column is TIMESTAMP WITHOUT TIME ZONE — Supabase returns no 'Z' suffix,
@@ -104,6 +114,10 @@ const formatTime = (timeStr: string) => {
 .record-item.is-saving {
   opacity: 0.75;
   animation: savingPulse 1.5s ease-in-out infinite;
+}
+
+.record-item.is-failed {
+  border-color: rgba(155, 59, 59, 0.4);
 }
 
 @keyframes savingPulse {
@@ -171,6 +185,10 @@ const formatTime = (timeStr: string) => {
   font-weight: 600;
 }
 
+.is-failed .record-time {
+  color: var(--primitive-brick-400);
+}
+
 .header-right {
   display: flex;
   align-items: center;
@@ -203,6 +221,23 @@ const formatTime = (timeStr: string) => {
 @keyframes badgePulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
+}
+
+.retry-save-btn {
+  padding: 4px 12px;
+  background: rgba(155, 59, 59, 0.2);
+  border: 1px solid rgba(155, 59, 59, 0.4);
+  border-radius: var(--radius-sm);
+  color: var(--primitive-brick-400);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.retry-save-btn:hover {
+  background: rgba(155, 59, 59, 0.3);
 }
 
 .delete-btn {

@@ -830,7 +830,7 @@ const switchTab = (tabId: string) => {
 
 /* 口语模块 - 深金/琥珀（录音棚暖光） */
 .spine-nav.theme-speaking {
-  background-color: #F5EDD8;
+  background-color: var(--color-nav-theme-speaking);
 }
 
 .spine-nav.theme-speaking .spine-edge {
@@ -888,7 +888,7 @@ const switchTab = (tabId: string) => {
 
 /* 写作模块 - 雾蓝/靛青（午夜书房） */
 .spine-nav.theme-writing {
-  background-color: #E8EEF5;
+  background-color: var(--color-nav-theme-writing);
 }
 
 .spine-nav.theme-writing .spine-edge {
@@ -946,7 +946,7 @@ const switchTab = (tabId: string) => {
 
 /* 设置模块 - 中性灰/墨色（实用沉稳） */
 .spine-nav.theme-settings {
-  background-color: #EBEDF0;
+  background-color: var(--color-nav-theme-settings);
 }
 
 .spine-nav.theme-settings .spine-edge {

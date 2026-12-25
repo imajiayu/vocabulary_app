@@ -70,6 +70,7 @@
       <SpeakingSidebar
         v-if="activeTab === 'speaking'"
         @question-selected="onQuestionSelected"
+        @questions-updated="onQuestionsUpdated"
         :expanded="sidebarExpanded"
         :nav-expanded="navExpanded"
         :select-question-id="selectedQuestion?.id"
@@ -82,10 +83,8 @@
     <transition name="sidebar-slide" mode="out-in">
       <WritingSidebar
         v-if="activeTab === 'writing'"
-        ref="writingSidebarRef"
         :expanded="writingSidebarExpanded"
         :nav-expanded="navExpanded"
-        @prompt-selected="onPromptSelected"
         @sidebar-expanded="handleWritingSidebarToggle"
       />
     </transition>
@@ -106,7 +105,6 @@
           v-else-if="activeTab === 'writing'"
           key="writing"
           class="writing-index"
-          :selected-prompt="selectedPrompt"
         />
         <CourseIndexPage
           v-else-if="activeTab === 'course-uk'"
@@ -127,26 +125,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onMounted, nextTick } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import WordIndex from '@/features/vocabulary/index/WordIndex.vue'
-import SpeakingIndex from '@/pages/SpeakingPage.vue'
-import WritingIndex from '@/pages/WritingPage.vue'
-import SettingsPage from '@/pages/SettingsPage.vue'
-import CourseIndexPage from '@/pages/CourseIndexPage.vue'
-import SpeakingSidebar from '@/features/speaking/components/SpeakingSidebar.vue'
-import WritingSidebar from '@/features/writing/components/WritingSidebar.vue'
 import MainNavigation from '@/shared/components/layout/MainNavigation.vue'
 import UserProfile from '@/shared/components/layout/UserProfile.vue'
 import AppIcon from '@/shared/components/controls/Icons.vue'
 import { Question } from '@/shared/types'
-import type { WritingPrompt } from '@/shared/types/writing'
 import { createWritingContext } from '@/features/writing/composables'
 import { api } from '@/shared/api'
 import { logger } from '@/shared/utils/logger'
 import { useToast } from '@/shared/composables/useToast'
 import { checkCourseAccess } from '@/features/courses/composables/useCourseAccess'
 import { useCourseConfig } from '@/features/courses/composables/useCourseConfig'
+import { lazyPage } from '@/shared/utils/lazyPage'
+
+// 单词是默认 tab，随首页一起加载；其余 tab 拆包，首屏显示后再预取，避免第一次切换时空白等待
+const PREFETCH_DELAY_MS = 2000
+const tabChunks = {
+  speaking: () => import('@/pages/SpeakingPage.vue'),
+  speakingSidebar: () => import('@/features/speaking/components/SpeakingSidebar.vue'),
+  writing: () => import('@/pages/WritingPage.vue'),
+  writingSidebar: () => import('@/features/writing/components/WritingSidebar.vue'),
+  course: () => import('@/pages/CourseIndexPage.vue'),
+  settings: () => import('@/pages/SettingsPage.vue')
+}
+const SpeakingIndex = lazyPage(tabChunks.speaking)
+const SpeakingSidebar = lazyPage(tabChunks.speakingSidebar)
+const WritingIndex = lazyPage(tabChunks.writing)
+const WritingSidebar = lazyPage(tabChunks.writingSidebar)
+const CourseIndexPage = lazyPage(tabChunks.course)
+const SettingsPage = lazyPage(tabChunks.settings)
+
+let prefetchTimer: ReturnType<typeof setTimeout> | undefined
+onMounted(() => {
+  prefetchTimer = setTimeout(() => {
+    // 失败不用管：真正切过去时会再加载一次
+    for (const load of Object.values(tabChunks)) load().catch(() => {})
+  }, PREFETCH_DELAY_MS)
+})
+onUnmounted(() => clearTimeout(prefetchTimer))
 
 const toast = useToast()
 const { config: ukConfig } = useCourseConfig('ukrainian')
@@ -168,10 +186,8 @@ const navThemeClass = computed(() => `theme-${activeTab.value}`)
 const sidebarExpanded = ref(localStorage.getItem('sidebarExpanded') === "true")
 const writingSidebarExpanded = ref(localStorage.getItem('writingSidebarExpanded') === "true")
 const selectedQuestion = ref<Question | null>(null)
-const selectedPrompt = ref<WritingPrompt | null>(null)
 const navExpanded = ref(false)
 const { isMobile } = useBreakpoint()
-const writingSidebarRef = ref<InstanceType<typeof WritingSidebar> | null>(null)
 
 // 移动端底部导航主 tab（课程入口和设置在模板中单独渲染以控制顺序）
 const primaryTabs: Array<{ value: string, label: string, icon: 'book' | 'mic' | 'writing' }> = [
@@ -285,31 +301,22 @@ const handleWritingSidebarToggle = (expanded: boolean) => {
   localStorage.setItem('writingSidebarExpanded', expanded ? "true" : "false")
 }
 
-// Writing Context - 在 HomePage 层级创建，供 WritingSidebar 和 WritingWorkspace 共享
-createWritingContext({
-  onPromptSelected: (prompt) => {
-    selectedPrompt.value = prompt
-  },
+// Writing Context - 在 HomePage 层级创建，供 WritingSidebar 和 WritingPage 共享。
+// 选中的题目和会话只存在 context 里，这里不留副本
+const writingContext = createWritingContext({
   onImageSkipped: (reason) => {
     toast.warning(reason)
   }
 })
 
-const onPromptSelected = (prompt: WritingPrompt | null) => {
-  selectedPrompt.value = prompt
+const onQuestionSelected = (question: Question | null) => {
+  selectedQuestion.value = question
 }
 
-const onQuestionSelected = (question: Question | null) => {
-  if (question === null) {
-    clearSelectedQuestion()
-  } else if (selectedQuestion.value?.id === question.id) {
-    // 用户点击已选中的问题，取消选择
-    clearSelectedQuestion()
-  } else {
-    // 选择新问题
-    selectedQuestion.value = question
-    saveSelectedQuestion(question)
-  }
+// 题目改字 / 所属主题改名后，把当前题换成新内容
+const onQuestionsUpdated = (questions: Question[]) => {
+  const updated = questions.find(q => q.id === selectedQuestion.value?.id)
+  if (updated) selectedQuestion.value = updated
 }
 
 // 监听selectedQuestion变化，同步到localStorage
@@ -346,7 +353,7 @@ watch(activeTab, (newTab, oldTab) => {
 
   // 从写作模式切换时，清理选中的题目
   if (oldTab === 'writing') {
-    selectedPrompt.value = null
+    writingContext.selectPrompt(null)
     writingSidebarExpanded.value = false
     localStorage.setItem('writingSidebarExpanded', "false")
   }
@@ -394,10 +401,10 @@ onMounted(async () => {
 .app-container.is-speaking:not(.is-mobile) {
   background: linear-gradient(
     145deg,
-    #1a1510 0%,
-    #1f1a14 25%,
-    #2a2218 50%,
-    #1a1510 100%
+    var(--color-surface-dark-warm-900) 0%,
+    var(--color-surface-dark-warm-800) 25%,
+    var(--color-surface-dark-warm-700) 50%,
+    var(--color-surface-dark-warm-900) 100%
   );
 }
 
@@ -405,10 +412,10 @@ onMounted(async () => {
 .app-container.is-writing:not(.is-mobile) {
   background: linear-gradient(
     155deg,
-    #0f172a 0%,
-    #1e293b 30%,
-    #1e3a5f 60%,
-    #0f172a 100%
+    var(--color-surface-dark-azure-900) 0%,
+    var(--color-surface-dark-azure-800) 30%,
+    var(--color-surface-dark-azure-700) 60%,
+    var(--color-surface-dark-azure-900) 100%
   );
 }
 
@@ -439,7 +446,7 @@ onMounted(async () => {
 /* 移动端各模块背景色 - 使用纯色以支持 transition */
 .app-container.is-mobile.is-speaking {
   /* 口语模块 - 深琥珀色（SpeakingPage gradient 的主色） */
-  background-color: #1f1a14;
+  background-color: var(--color-surface-dark-warm-800);
 }
 
 .app-container.is-mobile.is-writing {
@@ -645,19 +652,6 @@ onMounted(async () => {
   padding: 4px 0;
 }
 
-.mobile-user-selector :deep(.stamp-seal) {
-  width: 28px;
-  height: 28px;
-}
-
-.mobile-user-selector :deep(.seal-character) {
-  font-size: 15px;
-}
-
-.mobile-user-selector :deep(.seal-border) {
-  border-width: 1.5px;
-}
-
 /* ══════════════════════════════════════════════════════════════════════════════
    主内容区域 - 边距由 CSS 变量控制
    ══════════════════════════════════════════════════════════════════════════════ */
@@ -798,15 +792,6 @@ onMounted(async () => {
   .mobile-user-selector {
     padding-right: 4px;
     margin-right: 2px;
-  }
-
-  .mobile-user-selector :deep(.stamp-seal) {
-    width: 24px;
-    height: 24px;
-  }
-
-  .mobile-user-selector :deep(.seal-character) {
-    font-size: 13px;
   }
 
   .fade-slide-enter-active,

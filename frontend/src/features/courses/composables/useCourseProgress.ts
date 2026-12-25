@@ -5,67 +5,45 @@
  */
 
 import { ref } from 'vue'
-import { supabase } from '@/shared/config/supabase'
-import { getCurrentUserId } from '@/shared/composables/useAuth'
-import { serializeCourseWrite } from './useCourseExerciseSync'
+import { readCourseProgress, updateCourseProgress } from './useCourseExerciseSync'
+import { useRetryingSync } from './useRetryingSync'
 
 export function useCourseProgress(courseId: string) {
   const progress = ref<Record<string, boolean>>({})
+  /** 已勾选但尚未写入云端的课时 */
+  const pending = new Map<string, boolean>()
+  let loaded = false
 
-  async function fetchProgress() {
-    const userId = getCurrentUserId()
-    const { data } = await supabase
-      .from('course_progress')
-      .select('progress')
-      .eq('user_id', userId)
-      .eq('course', courseId)
-      .maybeSingle()
+  async function pullProgress() {
+    const remote = (await readCourseProgress(courseId)) ?? {}
+    // 只取打卡布尔值，跳过 _exercises 等其他数据；加载期间的勾选优先于云端旧值
+    const checked = Object.entries(remote).filter(
+      (entry): entry is [string, boolean] => typeof entry[1] === 'boolean'
+    )
+    progress.value = Object.fromEntries([...checked, ...pending])
+    loaded = true
+  }
 
-    if (data?.progress) {
-      // 排除 _exercises 子键，只取 checkbox 进度
-      const raw = data.progress as Record<string, unknown>
-      const cleaned: Record<string, boolean> = {}
-      for (const [k, v] of Object.entries(raw)) {
-        if (k !== '_exercises' && typeof v === 'boolean') {
-          cleaned[k] = v
-        }
-      }
-      progress.value = cleaned
+  const sync = useRetryingSync(async () => {
+    if (!loaded) await pullProgress()
+    if (pending.size === 0) return
+    const batch = new Map(pending)
+    await updateCourseProgress(courseId, current => ({ ...current, ...Object.fromEntries(batch) }))
+    for (const [lessonId, done] of batch) {
+      if (pending.get(lessonId) === done) pending.delete(lessonId)
     }
-  }
-
-  async function saveProgress() {
-    // 与练习答案写入共用串行锁：进入临界区后再 re-read，避免互相覆盖（丢失更新）
-    return serializeCourseWrite(async () => {
-      const userId = getCurrentUserId()
-      // 读取完整 progress（包含 _exercises），合并 checkbox 数据后写回
-      const { data: existing } = await supabase
-        .from('course_progress')
-        .select('progress')
-        .eq('user_id', userId)
-        .eq('course', courseId)
-        .maybeSingle()
-
-      const merged = { ...(existing?.progress as Record<string, unknown> || {}), ...progress.value }
-
-      await supabase
-        .from('course_progress')
-        .upsert({
-          user_id: userId,
-          course: courseId,
-          progress: merged
-        }, { onConflict: 'user_id,course' })
-    })
-  }
+  }, { label: '学习进度', hasUnsaved: () => pending.size > 0 })
 
   function toggleLesson(lessonId: string) {
-    progress.value[lessonId] = !progress.value[lessonId]
-    saveProgress()
+    const done = !progress.value[lessonId]
+    progress.value[lessonId] = done
+    pending.set(lessonId, done)
+    void sync.flush()
   }
 
   function isCompleted(lessonId: string): boolean {
     return !!progress.value[lessonId]
   }
 
-  return { fetchProgress, toggleLesson, isCompleted }
+  return { fetchProgress: sync.flush, toggleLesson, isCompleted }
 }

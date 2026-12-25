@@ -3,8 +3,7 @@
  * 从后端 word_stats.py 迁移
  */
 import { heatmapColors } from '@/shared/config/chartColors'
-
-const MAX_SPELL_STRENGTH = 5.0
+import { MAX_SPELL_STRENGTH } from '@/shared/core/spellRepetition'
 
 /**
  * 计算拼写热力图单元格颜色

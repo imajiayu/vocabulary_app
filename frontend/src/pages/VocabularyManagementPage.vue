@@ -27,10 +27,10 @@
                     <span>表格</span>
                 </button>
             </div>
-            <button v-if="viewMode === 'grid'" class="button" @click="handleOpenLoadAdjustment" :disabled="isLoading || hasMoreWords || isLoadingMore">
+            <button v-if="viewMode === 'grid'" class="button" @click="handleOpenLoadAdjustment" :disabled="hasMoreWords">
                 负荷调整
             </button>
-            <button v-if="viewMode === 'grid'" class="button" @click="handleFixDefinitions" :disabled="isLoading || hasMoreWords || isLoadingMore || defProgress.isActive.value">
+            <button v-if="viewMode === 'grid'" class="button" @click="handleFixDefinitions" :disabled="hasMoreWords || defProgress.isActive.value">
                 修复释义
             </button>
         </template>
@@ -40,18 +40,19 @@
 
         <!-- Main Content -->
         <template v-else>
-            <!-- 进度指示器（两种模式共享） -->
-            <div v-if="hasMoreWords || isLoadingMore" class="loading-progress">
+            <!-- 加载失败 / 进度指示器（两种模式共享） -->
+            <LoadError v-if="loadError" :message="loadError" @retry="retry" />
+            <div v-else-if="isLoadingMore" class="loading-progress">
                 <div class="progress-info">
                     <span class="progress-text">
-                        已加载 {{ loadedWords }}/{{ totalWords }} 个单词
+                        已加载 {{ words.length }}/{{ totalWords }} 个单词
                     </span>
                     <div class="loading-spinner-small"></div>
                 </div>
                 <div class="progress-bar">
                     <div
                         class="progress-fill"
-                        :style="{ width: totalWords > 0 ? `${(loadedWords / totalWords) * 100}%` : '0%' }"
+                        :style="{ width: totalWords > 0 ? `${(words.length / totalWords) * 100}%` : '0%' }"
                     ></div>
                 </div>
             </div>
@@ -134,8 +135,10 @@
                         :words="words"
                         :filtered-words="filters.filteredWords.value"
                         :search-query="filters.search.value"
+                        :filter-key="filters.filterKey.value"
                         @show-detail="handleShowDetail"
-                        @batch-delete="handleBatchDelete" />
+                        @batch-delete="removeWords"
+                        @batch-update="upsertWords" />
                 </div>
             </template>
 
@@ -154,12 +157,13 @@
                 <WordTable
                     ref="wordTableRef"
                     :filtered-words="tableFilters.filteredWords.value"
+                    :filter-key="tableFilters.filterKey.value"
                     :all-words="words"
                     :all-words-loaded="!hasMoreWords"
                     :available-sources="availableSources"
-                    @saved="handleTableRowSaved"
+                    @saved="upsertWords([$event])"
                     @word-added="handleTableWordAdded"
-                    @batch-delete="handleBatchDelete"
+                    @batch-delete="removeWords"
                     @dirty-change="tableDirtyCount = $event" />
             </template>
 
@@ -167,7 +171,7 @@
             <WordEditorModal />
 
             <!-- 负荷调整弹窗 -->
-            <LoadAdjustmentModal ref="loadAdjustmentRef" />
+            <LoadAdjustmentModal ref="loadAdjustmentRef" @applied="handleRescheduled" />
         </template>
     </PageLayout>
 </template>
@@ -185,6 +189,7 @@ import { LayoutGrid, Table as TableIcon } from 'lucide-vue-next';
 import WordEditorModal from '@/features/vocabulary/editor/WordEditorModal.vue';
 import LoadAdjustmentModal from '@/features/vocabulary/editor/LoadAdjustmentModal.vue';
 import Loading from '@/shared/components/feedback/Loading.vue'
+import LoadError from '@/shared/components/feedback/LoadError.vue'
 import PageLayout from '@/shared/components/layout/PageLayout.vue';
 import type { Word, SourceLang } from '@/shared/types';
 import { normalizeWordText } from '@/shared/config/sourceLanguage';
@@ -197,32 +202,23 @@ import { useWordEditorStore } from '@/features/vocabulary/stores/wordEditor';
 import { logger } from '@/shared/utils/logger';
 import { concurrentMap } from '@/shared/utils/concurrent';
 import { useDefinitionProgress } from '@/features/vocabulary/editor/composables';
-import { getCurrentUserId } from '@/shared/composables/useAuth';
-import * as wordsCache from '@/features/vocabulary/cache/wordsCache';
+import { useWordsSync } from '@/features/vocabulary/cache/useWordsSync';
+import { useToast } from '@/shared/composables/useToast';
+import { useConfirm } from '@/shared/composables/useConfirm';
 
-const words = ref<Word[]>([]);
+const toast = useToast();
+const { confirm } = useConfirm();
+const {
+    words, isLoading, isLoadingMore, hasMoreWords, totalWords, loadError,
+    getWord, upsertWords, removeWords, start, retry,
+} = useWordsSync();
 const defProgress = useDefinitionProgress();
 const filters = useWordFilters(words);
 const tableFilters = useConditionFilters(words);
 const advancedExpanded = ref(false);
 
-// O(1) word lookup by id — rebuilt lazily when words array changes
-let _wordIndexMap: Map<number, number> | null = null
-let _wordIndexVersion = 0
-function getWordIndex(wordId: number): number {
-  const currentVersion = words.value.length
-  if (!_wordIndexMap || _wordIndexVersion !== currentVersion) {
-    _wordIndexMap = new Map()
-    words.value.forEach((w, i) => _wordIndexMap!.set(w.id, i))
-    _wordIndexVersion = currentVersion
-  }
-  return _wordIndexMap.get(wordId) ?? -1
-}
-function invalidateWordIndex() { _wordIndexMap = null }
-
 // Word Editor Store
 const wordEditorStore = useWordEditorStore();
-const isLoading = ref(true);
 const wordGridRef = ref<InstanceType<typeof WordGrid>>();
 const wordTableRef = ref<InstanceType<typeof WordTable>>();
 const loadAdjustmentRef = ref<InstanceType<typeof LoadAdjustmentModal>>();
@@ -231,59 +227,53 @@ const loadAdjustmentRef = ref<InstanceType<typeof LoadAdjustmentModal>>();
 const viewMode = ref<'grid' | 'table'>('grid');
 const tableDirtyCount = ref(0);
 
-const switchView = (mode: 'grid' | 'table') => {
+const switchView = async (mode: 'grid' | 'table') => {
     if (mode === viewMode.value) return;
     if (viewMode.value === 'table' && tableDirtyCount.value > 0) {
-        if (!confirm(`表格中有 ${tableDirtyCount.value} 项未保存的变更，切换视图将丢弃，是否继续？`)) {
+        if (!(await confirm(`表格中有 ${tableDirtyCount.value} 项未保存的变更，切换视图将丢弃，是否继续？`))) {
             return;
         }
     }
     viewMode.value = mode;
 };
 
-// 表格视图保存某一行后，同步回 words 数组
-const handleTableRowSaved = (updatedWord: Word) => {
-    const index = getWordIndex(updatedWord.id);
-    if (index !== -1) {
-        words.value[index] = updatedWord;
+// 抓取释义并逐词落到列表；失败的词汇总在进度条下方
+const fetchDefinitions = async (targets: Word[], label: string) => {
+    let threads = 3;
+    try {
+        threads = (await loadSettings()).management.definitionFetchThreads;
+    } catch {
+        // 使用默认值
     }
-    syncCacheUpsert(updatedWord);
+
+    defProgress.start(targets.length, label);
+    await concurrentMap(targets, async (word) => {
+        try {
+            const updatedWord = await api.words.fetchDefinition(word.id);
+            defProgress.increment();
+            // 抓取期间词可能已被删掉，不能再写回列表
+            if (!getWord(word.id)) return;
+            upsertWords([updatedWord]);
+            wordTableRef.value?.syncWord(updatedWord);
+            if (wordEditorStore.isOpen && wordEditorStore.currentWord?.id === word.id) {
+                wordEditorStore.updateCurrentWord(updatedWord);
+            }
+        } catch (error) {
+            defProgress.incrementFailed(word.word);
+            logger.error('Failed to fetch definition:', error);
+        }
+    }, threads);
+    defProgress.finish();
 };
 
 // 表格视图新增单词
-const handleTableWordAdded = async (word: Word) => {
-    words.value.unshift(word);
-    invalidateWordIndex();
-    syncCacheUpsert(word);
-
-    defProgress.start(1, '获取释义');
-    try {
-        const updatedWord = await api.words.fetchDefinition(word.id);
-        defProgress.increment();
-        const index = getWordIndex(word.id);
-        if (index !== -1) {
-            words.value[index] = updatedWord;
-        }
-        wordTableRef.value?.syncWord(updatedWord);
-        syncCacheUpsert(updatedWord);
-    } catch (error) {
-        defProgress.incrementFailed(word.word);
-        logger.error('Failed to fetch definition for new word:', error);
-    } finally {
-        defProgress.finish();
-    }
+const handleTableWordAdded = (word: Word) => {
+    upsertWords([word]);
+    return fetchDefinitions([word], '获取释义');
 };
 
 // 使用全局设置管理
 const { settings, loadSettings } = useSettings();
-
-// 分批加载相关状态
-const batchSize = ref(200);
-const totalWords = ref(0);
-const loadedWords = ref(0);
-const isLoadingMore = ref(false);
-const hasMoreWords = ref(true);
-const shouldStopLoading = ref(false);
 
 // Use read-only composable to get WordIndex selection
 const { currentSource, availableSources: sourcesFromSelection, initializeFromData } = useSourceSelectionReadOnly();
@@ -295,298 +285,32 @@ const availableSources = computed(() => {
     return [...sources]
 })
 
-// 分批加载单词的函数
-const loadWordsBatch = async (offset: number = 0): Promise<boolean> => {
-    try {
-        isLoadingMore.value = offset > 0;
-
-        const response = await api.words.getWordsPaginatedDirect(batchSize.value, offset);
-
-        if (offset === 0) {
-            words.value = response.words;
-            totalWords.value = response.total;
-        } else {
-            words.value.push(...response.words);
-        }
-
-        loadedWords.value = words.value.length;
-        hasMoreWords.value = response.has_more;
-
-        return response.has_more;
-    } catch (error) {
-        logger.error('Failed to load words batch:', error);
-        return false;
-    } finally {
-        isLoadingMore.value = false;
-    }
-};
-
-// 并行加载所有剩余批次
-const loadRemainingBatches = async () => {
-    if (!hasMoreWords.value || shouldStopLoading.value) return;
-    isLoadingMore.value = true;
-
-    try {
-        const offsets: number[] = [];
-        for (let offset = batchSize.value; offset < totalWords.value; offset += batchSize.value) {
-            offsets.push(offset);
-        }
-
-        if (offsets.length === 0) {
-            hasMoreWords.value = false;
-            return;
-        }
-
-        const slots: (Word[] | null)[] = new Array(offsets.length).fill(null);
-        let drainIndex = 0;
-
-        const drainReady = () => {
-            while (drainIndex < slots.length && slots[drainIndex] !== null) {
-                words.value.push(...slots[drainIndex]!);
-                slots[drainIndex] = null;
-                drainIndex++;
-                loadedWords.value = words.value.length;
-            }
-        };
-
-        await concurrentMap(
-            offsets,
-            async (offset) => {
-                if (shouldStopLoading.value) return;
-                const response = await api.words.getWordsPaginatedDirect(batchSize.value, offset);
-                const slotIndex = (offset - batchSize.value) / batchSize.value;
-                slots[slotIndex] = response.words;
-                drainReady();
-            },
-            4,
-            { retries: 2, retryDelay: 500 },
-        );
-
-        drainReady();
-        hasMoreWords.value = false;
-    } catch (error) {
-        logger.error('Failed to load remaining batches:', error);
-    } finally {
-        isLoadingMore.value = false;
-    }
-};
-
 // 桌面端隐藏页面滚动条
 const { isDesktop } = useBreakpoint()
 
-// 缓存同步辅助：getCurrentUserId 在未登录时抛错，统一兜底
-const safeUserId = (): string | null => {
-    try { return getCurrentUserId() } catch { return null }
-}
-
-// reconcile 期间收集用户的本地变更，fullReload 落地前回放，避免远端快照覆盖 in-flight mutation
-type DirtyOp = { kind: 'upsert', word: Word } | { kind: 'delete' }
-let pendingDirty: Map<number, DirtyOp> | null = null
-
-const syncCacheUpsert = (...updated: Word[]) => {
-    const uid = safeUserId(); if (uid) wordsCache.upsertWords(uid, updated)
-    if (pendingDirty) {
-        for (const w of updated) pendingDirty.set(w.id, { kind: 'upsert', word: w })
-    }
-}
-const syncCacheDelete = (...ids: number[]) => {
-    const uid = safeUserId(); if (uid) wordsCache.deleteWords(uid, ids)
-    if (pendingDirty) {
-        for (const id of ids) pendingDirty.set(id, { kind: 'delete' })
-    }
-}
-
-// 把 reconcile 期间累积的本地变更应用到一份远端快照上
-const applyPendingDirty = (snapshot: Word[]): Word[] => {
-    if (!pendingDirty || pendingDirty.size === 0) return snapshot
-    const result: Word[] = [];
-    const seen = new Set<number>();
-    for (const w of snapshot) {
-        const op = pendingDirty.get(w.id);
-        if (op?.kind === 'delete') continue;       // 用户已删除
-        if (op?.kind === 'upsert') {
-            result.push(op.word);                  // 用户最新版本
-        } else {
-            result.push(w);
-        }
-        seen.add(w.id);
-    }
-    // 用户在 reconcile 期间新增、但远端快照里还没有的词
-    for (const [id, op] of pendingDirty) {
-        if (op.kind !== 'upsert' || seen.has(id)) continue;
-        result.push(op.word);
-    }
-    return result;
-};
-
-// 服务端 ORDER BY word 用 PG default collation；前端用 locale-aware Collator 与之对齐
-// （JS 默认 < 比较按 UTF-16 code unit，对 Cyrillic / 带变音字符与 PG 行为不一致）
-const wordCollator = new Intl.Collator(undefined, { sensitivity: 'variant' })
-
-// 后台校验本地缓存指纹，按差异选择"什么都不做 / 增量 / 全量重拉"
-// 全程在 await 边界检查 shouldStopLoading：用户离开页面后立即放弃，不写缓存
-const reconcileWithRemote = async (userId: string, localFp: wordsCache.WordsFingerprint) => {
-    pendingDirty = new Map();
-    try {
-        const remote = await api.words.getWordsFingerprintDirect();
-        if (shouldStopLoading.value) return;
-        if (wordsCache.fingerprintEqual(localFp, remote)) return;
-
-        // 全量重拉：先在本地数组里收集完，再 swap，避免 UI 闪烁
-        const fullReload = async () => {
-            const firstResp = await api.words.getWordsPaginatedDirect(batchSize.value, 0);
-            if (shouldStopLoading.value) return;
-            const collected: Word[] = [...firstResp.words];
-
-            if (firstResp.has_more) {
-                const offsets: number[] = [];
-                for (let offset = batchSize.value; offset < firstResp.total; offset += batchSize.value) {
-                    offsets.push(offset);
-                }
-                const slots: (Word[] | null)[] = new Array(offsets.length).fill(null);
-                await concurrentMap(
-                    offsets,
-                    async (offset) => {
-                        if (shouldStopLoading.value) return;
-                        const r = await api.words.getWordsPaginatedDirect(batchSize.value, offset);
-                        slots[(offset - batchSize.value) / batchSize.value] = r.words;
-                    },
-                    4,
-                    { retries: 2, retryDelay: 500 },
-                );
-                if (shouldStopLoading.value) return;
-                for (const s of slots) if (s) collected.push(...s);
-            }
-
-            // 应用 reconcile 启动至此用户已发生的本地变更，避免远端快照吞掉 in-flight mutation
-            const merged = applyPendingDirty(collected);
-
-            words.value = merged;
-            totalWords.value = merged.length;
-            loadedWords.value = merged.length;
-            hasMoreWords.value = false;
-            invalidateWordIndex();
-            wordsCache.save(userId, words.value);
-        };
-
-        // count 一致 + remote 有新增/更新 → 尝试增量同步
-        // 注意：count 净相等不等价于"只有更新无删除"（远端可能同时发生 N 个删除 + N 个新增），
-        // 因此增量同步后再算一次本地 fingerprint 与 remote 比对，不一致就降级到全量重拉
-        if (
-            localFp.count === remote.count &&
-            remote.maxUpdatedAt &&
-            localFp.maxUpdatedAt &&
-            remote.maxUpdatedAt > localFp.maxUpdatedAt
-        ) {
-            // localFp.maxUpdatedAt 在此分支必非空：count 相等 && remote.maxUpdatedAt 非空 → count > 0
-            // → 本地至少有一条 word，updated_at NOT NULL → localFp.maxUpdatedAt 非空
-            const sinceWords = await api.words.getWordsSinceDirect(localFp.maxUpdatedAt);
-            if (shouldStopLoading.value) return;
-            if (sinceWords.length === 0) {
-                // count 相同但 maxUpdatedAt 不一致却拉不到 since 之后的更新 → 异常，全量兜底
-                return fullReload();
-            }
-
-            const indexMap = new Map<number, number>();
-            words.value.forEach((w, i) => indexMap.set(w.id, i));
-            let inserted = false;
-            for (const w of sinceWords) {
-                // 用户已经在本地把这条删/改了，远端旧版本不能覆盖
-                const dirty = pendingDirty?.get(w.id);
-                if (dirty?.kind === 'delete') continue;
-                if (dirty?.kind === 'upsert') continue;
-
-                const idx = indexMap.get(w.id);
-                if (idx !== undefined) {
-                    words.value[idx] = w;
-                } else {
-                    words.value.push(w);
-                    inserted = true;
-                }
-            }
-            // 与服务端 ORDER BY word 对齐（locale-aware Collator，处理 Cyrillic / diacritic）
-            if (inserted) {
-                words.value.sort((a, b) => wordCollator.compare(a.word, b.word));
-                totalWords.value = words.value.length;
-                loadedWords.value = words.value.length;
-            }
-            invalidateWordIndex();
-
-            // 校验：增量后的本地 fingerprint 必须与 remote 一致；否则说明发生了 "删+加" 之类的扭曲
-            // 期间产生的 pendingDirty 也会让 fingerprint 不一致 → 降级 fullReload，由 fullReload 内的 applyPendingDirty 兜回
-            const postFp = wordsCache.computeFingerprint(words.value);
-            if (!wordsCache.fingerprintEqual(postFp, remote)) {
-                return fullReload();
-            }
-            wordsCache.save(userId, words.value);
-            return;
-        }
-
-        return fullReload();
-    } finally {
-        pendingDirty = null;
-    }
-};
-
 onMounted(async () => {
     if (isDesktop.value) document.documentElement.classList.add('hide-scrollbar')
-    try {
-        await initializeFromData();
-
-        if (currentSource.value) {
-            filters.source.value = currentSource.value;
-        }
-
-        try {
-            const settings = await loadSettings();
-            batchSize.value = settings.management.wordsLoadBatchSize;
-        } catch (error) {
-            logger.error('Failed to load wordsLoadBatchSize from settings, using default 200:', error);
-        }
-
-        const userId = safeUserId();
-        const cached = userId ? wordsCache.load(userId) : null;
-
-        if (userId && cached && cached.words.length > 0) {
-            // 缓存命中：立即渲染，后台校验
-            words.value = cached.words;
-            totalWords.value = cached.fingerprint.count;
-            loadedWords.value = cached.fingerprint.count;
-            hasMoreWords.value = false;
-            invalidateWordIndex();
-            isLoading.value = false;
-
-            reconcileWithRemote(userId, cached.fingerprint).catch(error => {
-                logger.error('Failed to reconcile words cache:', error);
-            });
-            return;
-        }
-
-        // 缓存未命中：渐进式全量加载（第一批后即可交互，剩余在后台拉完写缓存）
-        await loadWordsBatch(0);
-
-        if (hasMoreWords.value) {
-            loadRemainingBatches()
-                .then(() => {
-                    // 仅在真正跑完时落盘，避免 onUnmounted 触发的中途停止把残缺快照写入缓存
-                    if (userId && !shouldStopLoading.value && !hasMoreWords.value) {
-                        wordsCache.save(userId, words.value);
-                    }
-                })
-                .catch(error => logger.error('Failed to save words cache after background load:', error));
-        } else if (userId) {
-            wordsCache.save(userId, words.value);
-        }
-    } catch (error) {
-        logger.error('Failed to load initial words batch:', error);
-    } finally {
-        isLoading.value = false;
+    await initializeFromData();
+    if (currentSource.value) {
+        filters.source.value = currentSource.value;
     }
+    await start();
 });
 
 // 打开负荷调整
 const handleOpenLoadAdjustment = () => {
     loadAdjustmentRef.value?.open(filters.source.value)
+}
+
+// 负荷调整只在库里改了日期，这里把新日期同步到列表和缓存
+const handleRescheduled = (
+    field: 'next_review' | 'spell_next_review',
+    changes: { wordId: number, newDate: string }[],
+) => {
+    upsertWords(changes.flatMap(({ wordId, newDate }) => {
+        const word = getWord(wordId);
+        return word ? [{ ...word, [field]: newDate }] : [];
+    }));
 }
 
 // 显示详情 - 使用 store.open() 打开模态框
@@ -605,154 +329,41 @@ const handleShowDetail = (word: Word) => {
         return api.words.checkWordExistsDirect(wordText, excludeId, lang)
     });
 
-    wordEditorStore.onClose((finalWord: Word | undefined) => {
-        if (finalWord) {
-            const index = getWordIndex(finalWord.id);
-            if (index !== -1) {
-                words.value[index] = finalWord;
-            }
-            syncCacheUpsert(finalWord);
-        }
-    });
-
-    wordEditorStore.onWordDeleted((wordId: number) => {
-        const index = getWordIndex(wordId);
-        if (index !== -1) {
-            words.value.splice(index, 1);
-            invalidateWordIndex();
-        }
-        syncCacheDelete(wordId);
-    });
+    // 不监听 onClose：它在删除后、以及放弃编辑时也会带着当前词触发，写回列表会让已删的词复活
+    wordEditorStore.onWordDeleted((wordId: number) => removeWords([wordId]));
 
     wordEditorStore.onWordUpdated((updatedWord: Word) => {
-        const index = getWordIndex(updatedWord.id);
-        if (index !== -1) {
-            words.value[index] = updatedWord;
-        }
+        // 弹窗里的操作返回得比删除晚时，词已经不在了，不能再写回列表
+        if (!getWord(updatedWord.id)) return;
+        upsertWords([updatedWord]);
         wordTableRef.value?.syncWord(updatedWord);
-        syncCacheUpsert(updatedWord);
     });
 };
 
-const handleWordInserted = async (word: Word) => {
-    words.value.unshift(word);
-    wordGridRef.value?.addNewWordId(word.id);
+const handleWordInserted = (word: Word) => handleBatchWordInserted([word]);
 
-    invalidateWordIndex();
-    syncCacheUpsert(word);
-
-    defProgress.start(1, '获取释义');
-    try {
-        const updatedWord = await api.words.fetchDefinition(word.id);
-        defProgress.increment();
-        const index = getWordIndex(word.id);
-        if (index !== -1) {
-            words.value[index] = updatedWord;
-        }
-        if (wordEditorStore.isOpen && wordEditorStore.currentWord?.id === word.id) {
-            wordEditorStore.updateCurrentWord(updatedWord);
-        }
-        syncCacheUpsert(updatedWord);
-    } catch (error) {
-        defProgress.incrementFailed(word.word);
-        logger.error('Failed to fetch definition for new word:', error);
-    } finally {
-        defProgress.finish();
-    }
-};
-
-const handleBatchWordInserted = async (insertedWords: Word[]) => {
-    insertedWords.forEach(word => {
-        words.value.unshift(word);
-        wordGridRef.value?.addNewWordId(word.id);
-    });
-
-    invalidateWordIndex();
+const handleBatchWordInserted = (insertedWords: Word[]) => {
     if (insertedWords.length === 0) return;
-    syncCacheUpsert(...insertedWords);
-
-    let threads = 3;
-    try {
-        const settings = await loadSettings();
-        threads = settings.management.definitionFetchThreads;
-    } catch {
-        // 使用默认值
-    }
-
-    const fetched: Word[] = [];
-    defProgress.start(insertedWords.length, '获取释义');
-    await concurrentMap(insertedWords, async (word) => {
-        try {
-            const updatedWord = await api.words.fetchDefinition(word.id);
-            defProgress.increment();
-            const index = getWordIndex(word.id);
-            if (index !== -1) {
-                words.value[index] = updatedWord;
-            }
-            if (wordEditorStore.isOpen && wordEditorStore.currentWord?.id === word.id) {
-                wordEditorStore.updateCurrentWord(updatedWord);
-            }
-            fetched.push(updatedWord);
-            return updatedWord;
-        } catch {
-            defProgress.incrementFailed(word.word);
-        }
-    }, threads);
-    if (fetched.length > 0) syncCacheUpsert(...fetched);
-    defProgress.finish();
+    upsertWords(insertedWords);
+    insertedWords.forEach(word => wordGridRef.value?.addNewWordId(word.id));
+    return fetchDefinitions(insertedWords, '获取释义');
 };
 
-const handleFixDefinitions = async () => {
+const handleFixDefinitions = () => {
     const isEmptyDefinition = (def: Word['definition']) =>
         !def || (typeof def === 'object' && (!def.definitions || def.definitions.length === 0));
 
     const emptyWords = words.value.filter(w => isEmptyDefinition(w.definition));
 
     if (emptyWords.length === 0) {
-        alert('所有单词均已有释义，无需修复。');
+        toast.info('所有单词均已有释义，无需修复。');
         return;
     }
-
-    let threads = 3;
-    try {
-        const settings = await loadSettings();
-        threads = settings.management.definitionFetchThreads;
-    } catch {
-        // 使用默认值
-    }
-
-    const fetched: Word[] = [];
-    defProgress.start(emptyWords.length, '修复释义');
-    await concurrentMap(emptyWords, async (word) => {
-        try {
-            const updatedWord = await api.words.fetchDefinition(word.id);
-            defProgress.increment();
-            const index = getWordIndex(word.id);
-            if (index !== -1) {
-                words.value[index] = updatedWord;
-            }
-            if (wordEditorStore.isOpen && wordEditorStore.currentWord?.id === word.id) {
-                wordEditorStore.updateCurrentWord(updatedWord);
-            }
-            fetched.push(updatedWord);
-            return updatedWord;
-        } catch {
-            defProgress.incrementFailed(word.word);
-        }
-    }, threads);
-    if (fetched.length > 0) syncCacheUpsert(...fetched);
-    defProgress.finish();
-};
-
-const handleBatchDelete = (wordIds: number[]) => {
-    words.value = words.value.filter(w => !wordIds.includes(w.id));
-    invalidateWordIndex();
-    syncCacheDelete(...wordIds);
+    return fetchDefinitions(emptyWords, '修复释义');
 };
 
 onUnmounted(() => {
     document.documentElement.classList.remove('hide-scrollbar')
-    shouldStopLoading.value = true;
 })
 </script>
 
@@ -896,7 +507,7 @@ onUnmounted(() => {
 
 .failure-dismiss:hover {
     color: var(--color-text-primary);
-    background: var(--color-surface-hover);
+    background: var(--color-bg-tertiary);
 }
 
 .failure-words {

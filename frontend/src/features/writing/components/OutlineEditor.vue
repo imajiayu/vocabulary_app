@@ -77,7 +77,6 @@
           :ask-handler="handleAsk"
           :edit-handler="handleEdit"
           :support-edit="hasEditHandler"
-          @replace="handleReplace"
         />
       </div>
     </div>
@@ -85,18 +84,18 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, nextTick } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import type { WritingPrompt } from '@/shared/types/writing'
 import { promptHasFigure } from '@/shared/types/writing'
 import type { ChatMessage as AiChatMessage } from '@/shared/services/ai'
 import { formatMarkdown } from '@/shared/utils/markdown'
+import { useToast } from '@/shared/composables/useToast'
 import PromptBar from './PromptBar.vue'
 import PromptFigure from './PromptFigure.vue'
 import RightPanelTabs, { type TabItem } from './RightPanelTabs.vue'
 import AiChatPanel from './AiChatPanel.vue'
 
 const props = defineProps<{
-  initialOutline?: string
   askHandler?: (
     message: string,
     history: AiChatMessage[],
@@ -108,18 +107,21 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  (e: 'save', outline: string): void
+  (e: 'save'): void
   (e: 'showImage'): void
 }>()
 
-const outlineText = ref(props.initialOutline || '')
-const isPreview = ref(!!props.initialOutline)
+const toast = useToast()
+
+const outlineText = defineModel<string>({ required: true })
+const isPreview = ref(false)
+/** 已离开大纲阶段：之后才返回的 AI 改写结果不再处理 */
+let isDisposed = false
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 const chatRef = ref<InstanceType<typeof AiChatPanel> | null>(null)
 
-// Selection tracking
-const selectedText = ref('')
-const selectionRange = ref<{ start: number; end: number } | null>(null)
+/** 聊天面板里那段选中文本在大纲中的起始位置，用来在多处相同的文字里认出选的是哪一处 */
+const selectionStart = ref(0)
 
 const hasEditHandler = computed(() => !!props.editHandler)
 
@@ -145,7 +147,7 @@ function toggleMode() {
 
 function handleSave() {
   if (!canSave.value) return
-  emit('save', outlineText.value)
+  emit('save')
 }
 
 // ── Selection handlers ──
@@ -154,41 +156,20 @@ function handleTextareaSelection() {
   const textarea = textareaRef.value
   if (!textarea) return
 
-  const start = textarea.selectionStart
-  const end = textarea.selectionEnd
-  const text = outlineText.value.substring(start, end).trim()
+  const raw = outlineText.value.substring(textarea.selectionStart, textarea.selectionEnd)
+  const text = raw.trim()
+  if (!text) return
 
-  if (text) {
-    selectedText.value = text
-    selectionRange.value = { start, end }
-    chatRef.value?.setSelectedText(text)
-  } else {
-    clearSelection()
-  }
+  selectionStart.value = textarea.selectionStart + raw.indexOf(text)
+  chatRef.value?.setSelectedText(text)
 }
 
 function handlePreviewSelection() {
-  const selection = window.getSelection()
-  const text = selection?.toString().trim() || ''
+  const text = window.getSelection()?.toString().trim()
+  if (!text) return
 
-  if (text) {
-    selectedText.value = text
-    // Find the text in the raw outline for replacement
-    const idx = outlineText.value.indexOf(text)
-    if (idx !== -1) {
-      selectionRange.value = { start: idx, end: idx + text.length }
-    } else {
-      selectionRange.value = null
-    }
-    chatRef.value?.setSelectedText(text)
-  } else {
-    clearSelection()
-  }
-}
-
-function clearSelection() {
-  selectedText.value = ''
-  selectionRange.value = null
+  selectionStart.value = Math.max(0, outlineText.value.indexOf(text))
+  chatRef.value?.setSelectedText(text)
 }
 
 // ── Chat handlers ──
@@ -203,41 +184,39 @@ function handleAsk(
   return props.askHandler(question, history, chatSelectedText, signal)
 }
 
-async function handleEdit(editSelectedText: string, instruction: string) {
-  if (!props.editHandler) throw new Error('No editHandler provided')
-  return await props.editHandler(editSelectedText, instruction)
+/** text 在 full 中离 position 最近的一次出现；没有则为 -1 */
+function nearestIndexOf(full: string, text: string, position: number): number {
+  let nearest = -1
+  for (let i = full.indexOf(text); i !== -1; i = full.indexOf(text, i + 1)) {
+    if (nearest === -1 || Math.abs(i - position) < Math.abs(nearest - position)) nearest = i
+  }
+  return nearest
 }
 
-function handleReplace(newText: string) {
-  const range = selectionRange.value
-  if (range) {
-    outlineText.value =
-      outlineText.value.substring(0, range.start) +
-      newText +
-      outlineText.value.substring(range.end)
-    isPreview.value = true
-  } else if (selectedText.value) {
-    // Fallback: find by string match
-    const idx = outlineText.value.indexOf(selectedText.value)
-    if (idx !== -1) {
-      outlineText.value =
-        outlineText.value.substring(0, idx) +
-        newText +
-        outlineText.value.substring(idx + selectedText.value.length)
-      isPreview.value = true
-    }
+/** 让 AI 改选中的文本并就地替换；返回显示在聊天里的回复 */
+async function handleEdit(selected: string, instruction: string): Promise<string> {
+  if (!props.editHandler) throw new Error('No editHandler provided')
+  // 等待期间用户可能改选别处，替换位置以发起时为准
+  const position = selectionStart.value
+  const { reply, modified } = await props.editHandler(selected, instruction)
+  if (isDisposed) return reply
+
+  const start = nearestIndexOf(outlineText.value, selected, position)
+  if (start === -1) {
+    toast.warning('原文已变化，未替换')
+    return `${reply}\n\n原文已变化，未替换。\n\n**建议改成：**\n${modified}`
   }
-  clearSelection()
+  outlineText.value =
+    outlineText.value.slice(0, start) + modified + outlineText.value.slice(start + selected.length)
+  isPreview.value = true
+  return reply
 }
 
 onMounted(() => {
   textareaRef.value?.focus()
 })
 
-defineExpose({
-  getOutline: () => outlineText.value,
-  setOutline: (text: string) => { outlineText.value = text }
-})
+onBeforeUnmount(() => { isDisposed = true })
 </script>
 
 <style src="@/shared/styles/markdown-content.css"></style>

@@ -18,12 +18,14 @@ export interface RelationStats {
 }
 
 export interface GenerationTaskStatus {
-  status: 'idle' | 'running' | 'completed' | 'stopped' | 'error'
+  /** queued：已受理，在等前一个任务完成（后端同一时刻只跑一个生成任务） */
+  status: 'idle' | 'queued' | 'running' | 'completed' | 'stopped' | 'error'
   processed: number
   total: number
   found: number
   saved: number
   skipped: number    // 因已生成过该类型关系而跳过的单词数
+  save_errors: number // 重试后仍保存失败、被丢弃的批次数（重新生成可补上）
   error?: string
 }
 

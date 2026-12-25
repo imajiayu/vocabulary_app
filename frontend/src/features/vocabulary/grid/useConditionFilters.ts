@@ -218,10 +218,17 @@ export function useConditionFilters(allWords: Ref<Word[]>) {
     })
   })
 
+  /** 生效条件的签名，用途同 useWordFilters 的 filterKey */
+  const filterKey = computed(() => JSON.stringify([
+    logicMode.value,
+    activeConditions.value.map(c => [c.field, c.operator, c.value, c.value2]),
+  ]))
+
   return {
     conditions,
     logicMode,
     filteredWords,
+    filterKey,
     addCondition,
     removeCondition,
     updateCondition,

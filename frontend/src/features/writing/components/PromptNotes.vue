@@ -2,12 +2,13 @@
   <div class="prompt-notes">
     <div class="notes-content">
       <textarea
-        v-if="isEditing"
+        v-if="draft !== undefined"
         ref="textareaRef"
-        v-model="localNotes"
+        :value="draft"
         class="notes-textarea"
         placeholder="记录本题的学习心得..."
         rows="6"
+        @input="notesDrafts.set(promptId, ($event.target as HTMLTextAreaElement).value)"
         @keydown.ctrl.enter="saveNotes"
         @keydown.meta.enter="saveNotes"
       ></textarea>
@@ -15,7 +16,7 @@
       <p v-else class="notes-empty">点击添加笔记...</p>
     </div>
 
-    <div v-if="isEditing" class="notes-actions">
+    <div v-if="draft !== undefined" class="notes-actions">
       <span class="hint">Ctrl+Enter 保存</span>
       <div class="action-btns">
         <button class="btn btn--secondary" @click="cancelEdit">取消</button>
@@ -37,52 +38,48 @@
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick, watch } from 'vue'
+import { computed, ref, nextTick } from 'vue'
 import { logger } from '@/shared/utils/logger'
+import { useToast } from '@/shared/composables/useToast'
+import { useWritingContext } from '../composables'
+
+const toast = useToast()
+// 编辑中的内容放在 context：切换面板 tab 或会话都会卸载本组件
+const { notesDrafts, updatePromptNotes } = useWritingContext()
 
 const props = defineProps<{
   notes: string | null
   promptId: number
 }>()
 
-const emit = defineEmits<{
-  (e: 'save', promptId: number, notes: string): Promise<void>
-}>()
-
-const isEditing = ref(false)
+const draft = computed(() => notesDrafts.value.get(props.promptId))
 const isSaving = ref(false)
-const localNotes = ref('')
 const textareaRef = ref<HTMLTextAreaElement | null>(null)
 
-// 当 promptId 变化时重置编辑状态
-watch(() => props.promptId, () => {
-  isEditing.value = false
-  localNotes.value = ''
-})
-
 function startEdit() {
-  localNotes.value = props.notes || ''
-  isEditing.value = true
+  notesDrafts.value.set(props.promptId, props.notes || '')
   nextTick(() => {
     textareaRef.value?.focus()
   })
 }
 
 function cancelEdit() {
-  isEditing.value = false
-  localNotes.value = ''
+  notesDrafts.value.delete(props.promptId)
 }
 
 async function saveNotes() {
-  if (isSaving.value) return
+  const { promptId } = props
+  const text = draft.value
+  if (isSaving.value || text === undefined) return
 
   isSaving.value = true
   try {
-    await emit('save', props.promptId, localNotes.value)
-    isEditing.value = false
+    await updatePromptNotes(promptId, text)
+    // 保存期间又改过就留在编辑态
+    if (notesDrafts.value.get(promptId) === text) notesDrafts.value.delete(promptId)
   } catch (e) {
     logger.error('保存笔记失败:', e)
-    alert('保存失败，请重试')
+    toast.error('保存失败，请重试')
   } finally {
     isSaving.value = false
   }

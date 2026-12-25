@@ -6,9 +6,10 @@
  */
 
 import type { SourceLang } from '@/shared/types'
-import { callAI } from '@/shared/services/ai'
+import { callAI, type ChatMessage } from '@/shared/services/ai'
 import { VOCABULARY_ASSISTANCE_PROMPTS } from '@/shared/prompts/vocabulary-assistance'
 import { AiCacheApi } from './ai-cache'
+import { fillTemplate } from '@/shared/utils/text'
 
 // 词汇助手消息参数接口
 export interface VocabularyAssistanceMessagePayload {
@@ -16,6 +17,8 @@ export interface VocabularyAssistanceMessagePayload {
   word?: string
   definition?: string
   lang?: SourceLang
+  /** 同一单词此前的对话，供追问时理解上文 */
+  history?: ChatMessage[]
 }
 
 // 词汇助手响应接口
@@ -33,19 +36,21 @@ export class VocabularyAssistanceApi {
    * @returns AI响应
    */
   static async sendMessage(payload: VocabularyAssistanceMessagePayload): Promise<VocabularyAssistanceResponse> {
-    // 缓存查询：检测 prompt type + 查缓存
-    const promptType = AiCacheApi.detectPromptType(payload.message)
+    const promptType = payload.word ? AiCacheApi.detectPromptType(payload.message) : null
     if (promptType && payload.word) {
       const cached = await AiCacheApi.getCached(payload.word, promptType)
       if (cached) return { response: cached }
     }
 
     const promptTemplate = VOCABULARY_ASSISTANCE_PROMPTS[payload.lang ?? 'en']
-    const systemPrompt = promptTemplate
-      .replace('{word}', payload.word || '暂无')
-      .replace('{definition}', payload.definition || '暂无')
+    const systemPrompt = fillTemplate(promptTemplate, {
+      word: payload.word || '暂无',
+      definition: payload.definition || '暂无'
+    })
 
-    const response = await callAI(systemPrompt, payload.message, [], {
+    // 快捷按钮的回答要写入共享缓存，不能掺入当前用户的对话上文
+    const history = promptType ? [] : payload.history
+    const response = await callAI(systemPrompt, payload.message, history, {
       caller: 'vocab_assist',
       temperature: 0.6,
     })

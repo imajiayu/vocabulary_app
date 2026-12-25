@@ -202,7 +202,7 @@
               v-if="!hideStopSpell"
               class="action-btn-sm skip"
               :disabled="isSubmitting"
-              @click="emit('skip')"
+              @click="handleSkip"
             >
               <span class="btn-sm-icon"><AppIcon name="stop-circle" /></span>
               <span class="btn-sm-label">不再拼写</span>
@@ -229,10 +229,11 @@ import type { Word, SpellingData, SpellingKeyEvent, BackspaceSequence } from '@/
 import SpellingKeyboard from './SpellingKeyboard.vue'
 import AppIcon from '@/shared/components/controls/Icons.vue'
 import KeyHint from '@/shared/components/controls/KeyHint.vue'
-import { playWordAudio, stopWordAudio } from '@/shared/utils/playWordAudio'
+import { playWordAudio, stopWordAudio } from '@/shared/utils/audio'
 import { useHotkeys } from '@/shared/composables/useHotkeys'
 import { useAudioAccent } from '@/shared/composables/useAudioAccent'
 import { useWordLangConfig } from '@/shared/composables/useWordLangConfig'
+import { useTimerPause } from '@/shared/composables/useTimerPause'
 import { logger } from '@/shared/utils/logger'
 
 const log = logger.create('Spelling')
@@ -298,6 +299,8 @@ const onSlideEnd = (e: TransitionEvent) => {
 // 详细输入数据
 const startTime = ref<number>(0)
 const keyEvents = ref<SpellingKeyEvent[]>([])
+// 覆盖层打开的时刻；为 null 表示正在计时
+let pausedAt: number | null = null
 const interactions = ref({ audioRequestCount: 0 })
 const backspaceSequences = ref<BackspaceSequence[]>([])
 const currentBackspaceSequence = ref<BackspaceSequence | null>(null)
@@ -444,7 +447,7 @@ const handleKeydown = (event: KeyboardEvent) => {
     return
   } else if (spellingKeys.stopSpell && event.key === spellingKeys.stopSpell) {
     event.preventDefault()
-    emit('skip')
+    if (!event.repeat) handleSkip()
     return
   }
 
@@ -574,10 +577,32 @@ const handleNext = async () => {
   }
 }
 
+// 「不再拼写」按钮在切词后原位不动，双击的第二下会落到还没看过的下一个词上
+const SKIP_GUARD_MS = 300
+let wordChangedAt = 0
+
+const handleSkip = () => {
+  if (Date.now() - wordChangedAt < SKIP_GUARD_MS) return
+  emit('skip')
+}
+
+// AI 助手、单词编辑等覆盖层打开期间不计时：把起点后移同样时长，之后的按键时间戳就不含这一段
+const { pauseCount } = useTimerPause()
+watch(pauseCount, (count) => {
+  if (count > 0) {
+    pausedAt ??= Date.now()
+  } else if (pausedAt !== null) {
+    startTime.value += Date.now() - pausedAt
+    pausedAt = null
+    if (!isMobile.value) inputRef.value?.focus()
+  }
+})
+
 const resetState = () => {
   userInput.value = ''
   forgotClicked.value = false
   startTime.value = Date.now()
+  pausedAt = pauseCount.value > 0 ? startTime.value : null
   keyEvents.value = []
   interactions.value = { audioRequestCount: 0 }
   backspaceSequences.value = []
@@ -585,7 +610,10 @@ const resetState = () => {
 }
 
 const handleResetInput = () => {
+  // 答案已经看过，重打一遍不能算独立拼对
+  const answerRevealed = forgotClicked.value
   resetState()
+  forgotClicked.value = answerRevealed
   playWordAudio(props.word.word, audioAccent.value, langConfig.value.ttsLang, props.word.source)
   if (!isMobile.value) {
     inputRef.value?.focus()
@@ -620,6 +648,7 @@ watch(() => props.word, (newWord, oldWord) => {
     }
 
     resetState()
+    wordChangedAt = Date.now()
     playWordAudio(newWord.word, audioAccent.value, langConfig.value.ttsLang, newWord.source)
     if (!isMobile.value) {
       setTimeout(() => inputRef.value?.focus(), 50)
@@ -627,10 +656,15 @@ watch(() => props.word, (newWord, oldWord) => {
   }
 })
 
+// 卸载后 await 仍会继续执行，据此避免离开页面后还播放发音
+let isUnmounted = false
+
 onMounted(async () => {
   await Promise.all([loadAudioAccent(), loadHotkeys()])
+  if (isUnmounted) return
   resetState()
   await nextTick()
+  if (isUnmounted) return
   playWordAudio(props.word.word, audioAccent.value, langConfig.value.ttsLang, props.word.source)
   if (isMobile.value && mobileInputAreaRef.value) {
     const h = mobileInputAreaRef.value.offsetHeight
@@ -642,6 +676,7 @@ onMounted(async () => {
 })
 
 onBeforeUnmount(() => {
+  isUnmounted = true
   stopWordAudio()
   if (slideFallbackTimer) clearTimeout(slideFallbackTimer)
   document.documentElement.style.removeProperty('--spelling-input-height')

@@ -1,8 +1,9 @@
 /**
  * AI 复习相关 Supabase 直连 API
  *
- * 涉及两张表：
+ * 涉及：
  * - review_history：当天做过的单词（读取）
+ * - stats_daily_activity 视图：哪些天有复习记录（读取）
  * - ai_review_sessions：生成的题目 session（读写）
  */
 
@@ -98,27 +99,22 @@ export class AiReviewApi {
     return (data ?? []).map((row) => row.date as string)
   }
 
-  /** 列出 [start, end] 区间内当前 source 有 review_history 的 UTC 日期（便于在日期栏打标） */
+  /**
+   * 列出 [start, end] 区间内当前 source 有复习记录的 UTC 日期（便于在日期栏打标）
+   * 查按天聚合的视图而不是 review_history 明细：明细一个月就会超过 PostgREST 单次 1000 行的上限
+   */
   static async listHistoryDates(startDate: string, endDate: string, source: string): Promise<string[]> {
     const userId = getCurrentUserId()
-    // PostgREST 的 gte/lte 作用在 timestamptz 上；转为 UTC 起止时刻
-    const startTs = `${startDate}T00:00:00Z`
-    const endTs = `${endDate}T23:59:59.999Z`
     const { data, error } = await supabase
-      .from('review_history')
-      .select('reviewed_at')
+      .from('stats_daily_activity')
+      .select('date')
       .eq('user_id', userId)
       .eq('source', source)
-      .gte('reviewed_at', startTs)
-      .lte('reviewed_at', endTs)
+      .gte('date', startDate)
+      .lte('date', endDate)
 
     if (error) throw new Error(`读取复习历史日期失败: ${error.message}`)
-    const set = new Set<string>()
-    for (const row of data ?? []) {
-      const ts = row.reviewed_at as string
-      set.add(ts.slice(0, 10)) // ISO 字符串前 10 位 = UTC 日期
-    }
-    return [...set]
+    return (data ?? []).map((row) => row.date as string)
   }
 
   /**

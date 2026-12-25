@@ -24,6 +24,9 @@ export interface CreateRecordPayload {
   score?: number
 }
 
+// speaking_questions 表的行：part 和主题名存在 speaking_topics 上，由调用方按所属主题补成 Question
+export type QuestionRow = Pick<Question, 'id' | 'topic_id' | 'question_text'>
+
 // AI 反馈响应接口
 export interface AiFeedbackResponse {
   chineseFeedback: string
@@ -150,8 +153,8 @@ export class SpeakingApi {
   static async getAiFeedback(
     questionText: string,
     userAnswer: string,
-    topicTitle?: string,
-    part?: number
+    topicTitle: string,
+    part: number
   ): Promise<AiFeedbackResponse> {
     const result = await getSpeakingFeedback(questionText, userAnswer, topicTitle, part)
     return {
@@ -324,7 +327,7 @@ export class SpeakingApi {
   /**
    * 创建新问题
    */
-  static async createQuestionDirect(data: { topic_id: number; question_text: string }): Promise<Question> {
+  static async createQuestionDirect(data: { topic_id: number; question_text: string }): Promise<QuestionRow> {
     const userId = getCurrentUserId()
     const { data: question, error } = await supabase
       .from('speaking_questions')
@@ -333,13 +336,13 @@ export class SpeakingApi {
       .single()
 
     throwIfError(error, '创建问题失败')
-    return question as Question
+    return question as QuestionRow
   }
 
   /**
    * 更新问题文本
    */
-  static async updateQuestionDirect(questionId: number, data: { question_text: string }): Promise<Question> {
+  static async updateQuestionDirect(questionId: number, data: { question_text: string }): Promise<QuestionRow> {
     const userId = getCurrentUserId()
     const { data: question, error } = await supabase
       .from('speaking_questions')
@@ -350,7 +353,7 @@ export class SpeakingApi {
       .single()
 
     throwIfError(error, '更新问题失败')
-    return question as Question
+    return question as QuestionRow
   }
 
   /**

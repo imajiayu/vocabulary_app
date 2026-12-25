@@ -39,10 +39,7 @@
     <div class="voice-practice-sticky">
       <VoicePractice
         :question="selectQuestion"
-        @new-record="handleNewRecord"
         @temporary-record="handleTemporaryRecord"
-        @record-saved="handleRecordSaved"
-        @record-save-failed="handleRecordSaveFailed"
       />
     </div>
 
@@ -54,17 +51,20 @@
             <div class="pulse-dot" :class="{ active: temporaryRecord }"></div>
             <span>录音历史</span>
           </div>
-          <div class="record-counter" v-if="records.length > 0">
-            <span class="counter-value">{{ records.length }}</span>
+          <div class="record-counter" v-if="sortedRecords.length > 0">
+            <span class="counter-value">{{ sortedRecords.length }}</span>
             <span class="counter-label">次</span>
           </div>
         </div>
         <div class="chrome-content">
+          <LoadError v-if="recordsFailed" message="录音历史加载失败" @retry="fetchRecords" />
           <RecordsList
+            v-if="!recordsFailed || sortedRecords.length > 0"
             :records="sortedRecords"
             :loading="loadingRecords"
             :temporary-record="temporaryRecord"
             @delete-record="handleDeleteRecord"
+            @retry-save="handleRetrySave"
           />
         </div>
       </div>
@@ -76,14 +76,17 @@
 import { ref, watch, computed } from 'vue'
 import { speakingLogger } from '@/shared/utils/logger'
 import { Question, SpeakingRecord } from '@/shared/types'
+import LoadError from '@/shared/components/feedback/LoadError.vue'
 import RecordsList from './RecordsList.vue'
 import VoicePractice from './VoicePractice.vue'
 import { api } from '@/shared/api'
-import { useSpeakingPracticeTimesStore } from '../stores/speakingPracticeTimes'
+import { useToast } from '@/shared/composables/useToast'
+import { useConfirm } from '@/shared/composables/useConfirm'
+import { useSpeakingPendingRecordsStore, type RecordListItem } from '../stores/pendingRecords'
 
-const practiceTimes = useSpeakingPracticeTimesStore()
-// 乐观记录 tempId → topicId，用于保存确认后刷新左栏时间（避免保存期间切题错标主题）
-const pendingTopicIds = new Map<number, number>()
+const toast = useToast()
+const { confirm } = useConfirm()
+const pendingRecords = useSpeakingPendingRecordsStore()
 
 const props = defineProps<{
   selectQuestion: Question | null
@@ -91,6 +94,7 @@ const props = defineProps<{
 
 const records = ref<SpeakingRecord[]>([])
 const loadingRecords = ref(false)
+const recordsFailed = ref(false)
 const notes = ref('')
 const temporaryRecord = ref<Partial<SpeakingRecord> | null>(null)
 
@@ -99,39 +103,45 @@ const isRecordingActive = computed(() => {
   return temporaryRecord.value !== null
 })
 
-// 按时间倒序排列记录（最新的在前面）
-const sortedRecords = computed(() => {
-  if (!Array.isArray(records.value)) {
-    return []
-  }
-  return [...records.value].sort((a, b) =>
+// 已入库的加上还没入库的，按时间倒序排列（最新的在前面）
+const sortedRecords = computed((): RecordListItem[] => {
+  const unsaved = pendingRecords.pending.filter(r => r.question_id === props.selectQuestion?.id)
+  return [...records.value, ...unsaved].sort((a, b) =>
     new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   )
 })
 
 // 获取记录列表（使用 Supabase 直接查询）
 const fetchRecords = async () => {
-  if (!props.selectQuestion?.id) return
+  const questionId = props.selectQuestion?.id
+  if (!questionId) return
+  // 切题后才返回的旧题记录不能覆盖当前题的列表
+  const isCurrent = () => props.selectQuestion?.id === questionId
 
   loadingRecords.value = true
+  recordsFailed.value = false
   try {
-    const result = await api.speaking.getRecordsDirect(props.selectQuestion.id)
-    if (result && typeof result === 'object' && 'records' in result && Array.isArray(result.records)) {
-      records.value = result.records
-    } else {
-      speakingLogger.error('API返回的记录数据格式不正确:', result)
-      records.value = []
-    }
+    const result = await api.speaking.getRecordsDirect(questionId)
+    if (!isCurrent()) return
+    records.value = result.records
   } catch (error) {
     speakingLogger.error('获取记录失败:', error)
-    records.value = []
+    if (isCurrent()) recordsFailed.value = true
   } finally {
-    loadingRecords.value = false
+    if (isCurrent()) loadingRecords.value = false
   }
 }
 
 // 删除记录 (使用 Supabase 直接写入)
 const handleDeleteRecord = async (recordId: number) => {
+  if (pendingRecords.pending.some(r => r.id === recordId)) {
+    // 还没入库，内存里这份就是唯一的一份
+    if (await confirm({ message: '这条录音还没有保存，删除后无法找回。确定要删除吗？', danger: true })) {
+      pendingRecords.discard(recordId)
+    }
+    return
+  }
+
   try {
     const recordIndex = records.value.findIndex(r => r.id === recordId)
     if (recordIndex > -1) {
@@ -140,55 +150,33 @@ const handleDeleteRecord = async (recordId: number) => {
     await api.speaking.deleteRecordDirect(recordId)
   } catch (error) {
     speakingLogger.error('删除记录失败:', error)
+    toast.error('删除记录失败，请稍后重试')
     await fetchRecords()
   }
 }
 
-// 处理新记录（含乐观记录）
-const handleNewRecord = (newRecord: SpeakingRecord) => {
-  records.value.push(newRecord)
-  // 记下该乐观记录归属的主题，待保存确认后再刷新左栏时间
-  const topicId = props.selectQuestion?.topic_id
-  if (topicId != null) pendingTopicIds.set(newRecord.id, topicId)
+const handleRetrySave = async (recordId: number) => {
+  if (!(await pendingRecords.retry(recordId))) toast.error('保存失败，请稍后重试')
 }
 
-// 后台保存成功：替换乐观记录为真实数据
-const handleRecordSaved = ({ tempId, savedRecord }: { tempId: number, savedRecord: SpeakingRecord }) => {
-  const index = records.value.findIndex(r => r.id === tempId)
-  if (index > -1) {
-    records.value[index] = savedRecord
+// 入库成功后把真实记录补进列表。sync：两条记录紧挨着入库时也不会漏掉前一条
+watch(() => pendingRecords.lastSaved, (saved) => {
+  if (saved && saved.question_id === props.selectQuestion?.id && !records.value.some(r => r.id === saved.id)) {
+    records.value.push(saved)
   }
-  // 保存确认后再刷新左侧该主题「上次练习时间」（兄弟树，走 Pinia 桥接）
-  const topicId = pendingTopicIds.get(tempId)
-  if (topicId != null) practiceTimes.markPracticed(topicId)
-  pendingTopicIds.delete(tempId)
-}
-
-// 后台保存失败：移除乐观记录（不刷新左栏时间，避免残留幻影时间）
-const handleRecordSaveFailed = (tempId: number) => {
-  const index = records.value.findIndex(r => r.id === tempId)
-  if (index > -1) {
-    records.value.splice(index, 1)
-  }
-  pendingTopicIds.delete(tempId)
-}
+}, { flush: 'sync' })
 
 // 处理临时记录
 const handleTemporaryRecord = (record: Partial<SpeakingRecord> | null) => {
   temporaryRecord.value = record
 }
 
-// 监听选中题目变化
-watch(() => props.selectQuestion, (newQuestion) => {
-  if (newQuestion) {
-    fetchRecords()
-    notes.value = ''
-    temporaryRecord.value = null
-  } else {
-    records.value = []
-    notes.value = ''
-    temporaryRecord.value = null
-  }
+// 切题时重置。按 id 监听：题目改字后会换成新对象，不能因此清空笔记
+watch(() => props.selectQuestion?.id, () => {
+  records.value = []
+  notes.value = ''
+  temporaryRecord.value = null
+  fetchRecords()
 }, { immediate: true })
 </script>
 

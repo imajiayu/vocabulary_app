@@ -131,16 +131,7 @@ async function checkExisting() {
     failedWords.value = new Set()
     return
   }
-  const normalizedMap = new Map<string, string>()
-  for (const w of allWords.value) {
-    normalizedMap.set(w.word.normalize('NFC').trim().toLowerCase(), w.word)
-  }
-  const existing = await fetchExistingWords([...normalizedMap.keys()])
-  const next = new Set<string>()
-  for (const [norm, original] of normalizedMap) {
-    if (existing.has(norm)) next.add(original)
-  }
-  addedWords.value = next
+  addedWords.value = await fetchExistingWords(allWords.value.map(w => w.word))
   failedWords.value = new Set()
 }
 

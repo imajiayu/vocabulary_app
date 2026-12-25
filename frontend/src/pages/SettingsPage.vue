@@ -293,30 +293,13 @@
             <div class="card-title-row">
               <span class="card-icon"><AppIcon name="sliders" /></span>
               <h2 class="card-title">单词管理</h2>
-              <span class="card-badge">2</span>
+              <span class="card-badge">1</span>
             </div>
             <span :class="['chevron', { expanded: expandedSections.management }]"><AppIcon name="expand" /></span>
           </div>
 
           <div v-show="expandedSections.management" class="card-body">
             <div class="setting-list">
-              <div class="setting-row" v-show="matchesSearchItem('wordsLoadBatchSize')">
-                <div class="setting-info">
-                  <label class="setting-label">分页加载数量</label>
-                  <span class="setting-hint">单词管理页每批加载数</span>
-                </div>
-                <div class="setting-control">
-                  <WheelSelector
-                    v-model="settings.management.wordsLoadBatchSize"
-                    :min="50"
-                    :max="500"
-                    :step="50"
-                  />
-                  <span class="setting-value">{{ settings.management.wordsLoadBatchSize }}</span>
-                  <span class="setting-unit">词</span>
-                </div>
-              </div>
-
               <div class="setting-row" v-show="matchesSearchItem('definitionFetchThreads')">
                 <div class="setting-info">
                   <label class="setting-label">释义获取线程</label>
@@ -404,7 +387,8 @@
                   type="text"
                   placeholder="+ 新来源"
                   class="source-input"
-                  @keyup.enter="addSource"
+                  :maxlength="SOURCE_NAME_MAX_LENGTH"
+                  @keydown.enter="!isImeEnter($event) && addSource()"
                 />
                 <select v-model="newSourceLang" class="source-lang-select">
                   <option value="en">English</option>
@@ -477,7 +461,7 @@
                         </div>
                       </div>
                       <div class="progress-meta">
-                        <span class="progress-percent">{{ progressPercent(rt.type) }}%</span>
+                        <span class="progress-percent">{{ progressLabel(rt.type) }}</span>
                         <span v-if="generationStatus[rt.type]?.skipped" class="progress-detail">
                           跳过 {{ generationStatus[rt.type]?.skipped }} 词
                         </span>
@@ -687,15 +671,17 @@ import KeySelector from '@/shared/components/controls/KeySelector.vue'
 import SettingsAiModelsTab from './settings/SettingsAiModelsTab.vue'
 import { AI_CALLER_GROUPS, callersByGroup } from '@/shared/constants/ai-callers'
 import { useSettings } from '@/shared/composables/useSettings'
-import { api } from '@/shared/api'
-import type { GenerationTaskStatus } from '@/shared/api/relations'
-import type { UserSettings, SourceLang, SourceSpecificSettings } from '@/shared/types'
-import { createDefaultSourceSettings } from '@/shared/api/settings-supabase'
+import { useConfirm } from '@/shared/composables/useConfirm'
+import { useRelationsGeneration } from './settings/useRelationsGeneration'
+import { useSourceManagement, SOURCE_NAME_MAX_LENGTH } from './settings/useSourceManagement'
+import { useSettingsSnapshot } from './settings/useSettingsSnapshot'
+import type { UserSettings, SourceSpecificSettings } from '@/shared/types'
+import { createDefaultSettings, createDefaultSourceSettings } from '@/shared/api/settings-supabase'
 import { getSourceLangConfig } from '@/shared/config/sourceLanguage'
-import { deleteTtsCacheSource } from '@/shared/utils/playWordAudio'
 import { logger } from '@/shared/utils/logger'
 import { BaseIcon } from '@/shared/components/base'
 import AppIcon, { type IconName } from '@/shared/components/controls/Icons.vue'
+import { isImeEnter } from '@/shared/utils/ime'
 
 // 搜索和导航
 const searchQuery = ref('')
@@ -721,29 +707,8 @@ const activeTab = ref<string>('')  // source name 或 '__global__'
 // 设置数据
 const { settings: globalSettings, loadSettings, updateSettings } = useSettings()
 
-// ═══════════════════════════════════════════════════════════════════════════
-// 脏状态追踪 - 记录最后保存的快照，与当前值对比
-// ═══════════════════════════════════════════════════════════════════════════
-const savedSnapshot = ref<string>('')
-
-const takeSavableSnapshot = () => {
-  if (!globalSettings.value) return ''
-  const { sourceSettings, management, hotkeys } = globalSettings.value
-  return JSON.stringify({ sourceSettings, management, hotkeys })
-}
-
-const currentSavableState = computed(() => {
-  if (!globalSettings.value) return ''
-  const { sourceSettings, management, hotkeys } = globalSettings.value
-  return JSON.stringify({ sourceSettings, management, hotkeys })
-})
-
-const isDirty = computed(() => {
-  if (!savedSnapshot.value || !currentSavableState.value) return false
-  return savedSnapshot.value !== currentSavableState.value
-})
-
-const isSaving = ref(false)
+// 脏状态追踪 / 统一保存 / patchSnapshot 抽到 composable（见 settings/useSettingsSnapshot）
+// 在 settings computed + showToast 定义后才能调用，故实际 useSettingsSnapshot(...) 在下方
 
 // 搜索关键词映射
 const searchKeywords: Record<string, string[]> = {
@@ -752,7 +717,6 @@ const searchKeywords: Record<string, string[]> = {
   maxPrepDays: ['准备', '天数', '考试', 'prep', 'days'],
   lowEfExtraCount: ['低EF', '额外', '难词', 'ef', 'extra'],
   lapseQueueSize: ['错题', '队列', '大小', 'lapse', 'queue'],
-  wordsLoadBatchSize: ['分页', '加载', '批量', 'batch'],
   definitionFetchThreads: ['释义', '线程', '并发', 'threads'],
   accent: ['发音', '口音', '美音', '英音', 'accent'],
   autoPlayOnWordChange: ['自动播放', '新单词', 'autoplay'],
@@ -763,7 +727,7 @@ const sectionKeywords: Record<string, string[]> = {
   learning: ['学习', '复习', '拼写', 'learning'],
   lapse: ['错题', 'lapse'],
   accent: ['发音', '口音', '美音', '英音', 'accent'],
-  management: ['管理', '加载', 'management'],
+  management: ['管理', '释义', 'management'],
   sources: ['来源', '词库', 'sources'],
   audio: ['音频', '自动播放', 'audio', 'autoplay'],
   hotkeys: ['快捷键', 'hotkey'],
@@ -793,7 +757,7 @@ const sections = computed<{ id: string; title: string; icon: IconName; itemCount
   if (activeTab.value === '__global__') {
     const result: { id: string; title: string; icon: IconName; itemCount: number }[] = [
       { id: 'audio', title: '自动播放', icon: 'music-note', itemCount: 2 },
-      { id: 'management', title: '管理', icon: 'sliders', itemCount: 2 },
+      { id: 'management', title: '管理', icon: 'sliders', itemCount: 1 },
       { id: 'sources', title: '来源', icon: 'layers', itemCount: sourceCount.value },
     ]
     if (englishSources.value.length > 0) {
@@ -844,43 +808,8 @@ const learningItems = {
   lowEfExtraCount: true,
 }
 
-// 设置数据 - 带默认值
-const settings = computed<UserSettings>(() =>
-  globalSettings.value || {
-    sourceSettings: { IELTS: createDefaultSourceSettings() },
-    audio: {
-      autoPlayOnWordChange: true,
-      autoPlayAfterAnswer: true,
-    },
-    management: {
-      wordsLoadBatchSize: 200,
-      definitionFetchThreads: 3,
-    },
-    sources: {
-      customSources: { IELTS: 'en' },
-      sourceOrder: ['IELTS'],
-    },
-    hotkeys: {
-      reviewInitial: {
-        remembered: 'ArrowRight',
-        notRemembered: 'ArrowLeft',
-        stopReview: 'ArrowDown',
-        resetTimer: '',
-      },
-      reviewAfter: {
-        wrong: 'ArrowLeft',
-        next: 'ArrowRight',
-      },
-      spelling: {
-        playAudio: 'ArrowLeft',
-        forgot: 'ArrowRight',
-        next: 'Enter',
-        resetInput: '',
-        stopSpell: '',
-      },
-    },
-  }
-)
+// 设置数据 - 加载完成前用默认值占位
+const settings = computed<UserSettings>(() => globalSettings.value ?? createDefaultSettings())
 
 // 当前 Tab 对应的 source settings（per-source 设置的双向绑定入口）
 const currentSourceSettings = computed<SourceSpecificSettings>(() => {
@@ -917,30 +846,10 @@ const englishSources = computed(() =>
   localSourceOrder.value.filter(name => localSources.value[name] === 'en')
 )
 
-// 来源管理
-const localSources = ref<Record<string, SourceLang>>({})
-const localSourceOrder = ref<string[]>([])
-const sourceCount = computed(() => localSourceOrder.value.length)
-const sourceStats = ref<Record<string, number>>({})
-const newSourceName = ref('')
-const newSourceLang = ref<SourceLang>('en')
-const isDeleting = ref(false)
-
-// 拖拽状态
-const dragIndex = ref<number | null>(null)
-const dropIndex = ref<number | null>(null)
+// 来源管理状态机抽到 composable（来源增删 + 拖拽/触摸排序，自动保存）
+// 注意：localSources/localSourceOrder 是 tabs/englishSources/sections 等 computed 的反应式根
 
 // supportsRelations 已被 englishSources 替代
-
-// 关系统计
-const relationStats = ref({
-  synonym: 0,
-  antonym: 0,
-  root: 0,
-  confused: 0,
-  topic: 0,
-  total: 0,
-})
 
 // 保存状态
 const toastMessage = ref('')
@@ -989,16 +898,6 @@ const handleScroll = () => {
   }
 }
 
-/**
- * 自动保存后 patch 快照中对应字段，而非重拍整个快照
- * （避免将内存中未持久化的 learning/hotkeys 修改纳入快照，导致 isDirty 误清除）
- */
-const patchSnapshot = (patcher: (snap: Record<string, unknown>) => void) => {
-  const snap = JSON.parse(savedSnapshot.value || '{}')
-  patcher(snap)
-  savedSnapshot.value = JSON.stringify(snap)
-}
-
 const showToast = (message: string) => {
   toastMessage.value = message
   setTimeout(() => {
@@ -1006,95 +905,74 @@ const showToast = (message: string) => {
   }, 2000)
 }
 
-// ═══════════════════════════════════════════════════════════════════════════
-// 统一保存 - 一次性保存所有需要手动保存的设置
-// ═══════════════════════════════════════════════════════════════════════════
-const saveAllSettings = async () => {
-  isSaving.value = true
-  try {
-    // 从快照中提取旧的 sourceSettings 用于 maxPrepDays 变小检测
-    // （v-model 已原地修改了 reactive 对象，不能直接取 settings.value 作为旧值）
-    const oldSourceSettings = savedSnapshot.value
-      ? (JSON.parse(savedSnapshot.value) as Pick<UserSettings, 'sourceSettings'>).sourceSettings
-      : undefined
+const { confirm } = useConfirm()
 
-    await updateSettings({
-      sourceSettings: settings.value.sourceSettings,
-      management: settings.value.management,
-      hotkeys: settings.value.hotkeys,
-    }, oldSourceSettings)
-    savedSnapshot.value = takeSavableSnapshot()
-    showToast('设置已保存')
-  } catch (error) {
-    logger.error('保存设置失败:', error)
-    alert('保存失败，请重试')
-  } finally {
-    isSaving.value = false
-  }
-}
+// 保存 / 脏状态机（isDirty/saveAllSettings/discardChanges/patchSnapshot）
+// patchSnapshot 须先于 useSourceManagement 与 setAccent 取得（三者共用同一实例）
+const {
+  savedSnapshot,
+  takeSavableSnapshot,
+  isDirty,
+  isSaving,
+  patchSnapshot,
+  saveAllSettings,
+  discardChanges,
+} = useSettingsSnapshot({ globalSettings, updateSettings, showToast })
 
-// 放弃修改 - 还原到快照状态
-const discardChanges = () => {
-  if (!savedSnapshot.value || !globalSettings.value) return
-  try {
-    const snapshot = JSON.parse(savedSnapshot.value) as Pick<UserSettings, 'sourceSettings' | 'management' | 'hotkeys'>
-    globalSettings.value.sourceSettings = JSON.parse(JSON.stringify(snapshot.sourceSettings))
-    globalSettings.value.management = { ...snapshot.management }
-    globalSettings.value.hotkeys = JSON.parse(JSON.stringify(snapshot.hotkeys))
-  } catch (error) {
-    logger.error('放弃修改失败:', error)
-  }
-}
+// 关系统计 + 生成（SSE）状态机抽到 composable，生命周期仍由本页 onMounted/onUnmounted 驱动
+const {
+  relationStats,
+  relationTypes,
+  generationStatus,
+  loadRelationStats,
+  isRunning,
+  hasResult,
+  progressPercent,
+  progressLabel,
+  handleGenerate,
+  handleStop,
+  handleClear,
+  initGenerationStatus,
+  closeSSE,
+} = useRelationsGeneration(showToast)
+
+// 来源管理（增删 + 拖拽/触摸排序，自动保存）
+const {
+  localSources,
+  localSourceOrder,
+  sourceCount,
+  sourceStats,
+  newSourceName,
+  newSourceLang,
+  isDeleting,
+  dragIndex,
+  dropIndex,
+  addSource,
+  confirmDeleteSource,
+  onDragStart,
+  onDragOver,
+  onDragEnd,
+  onTouchStart,
+  onTouchMove,
+  onTouchEnd,
+  loadSourceStats,
+} = useSourceManagement({ globalSettings, updateSettings, patchSnapshot, activeTab, showToast })
 
 // 重置各区块（仅还原本地状态，不立即保存 —— 需要点全局保存）
-const resetSection = (section: string) => {
-  if (!confirm('确定要恢复默认值吗？恢复后需点击"保存设置"生效。')) return
+const resetSection = async (section: string) => {
+  if (!(await confirm('确定要恢复默认值吗？恢复后需点击"保存设置"生效。'))) return
 
-  if (section === 'learning' && activeTab.value !== '__global__') {
-    const source = activeTab.value
-    if (globalSettings.value?.sourceSettings[source]) {
-      globalSettings.value.sourceSettings[source].learning = {
-        ...globalSettings.value.sourceSettings[source].learning,
-        dailyReviewLimit: 300,
-        dailySpellLimit: 200,
-        maxPrepDays: 45,
-        defaultShuffle: false,
-        lowEfExtraCount: 50,
-      }
-    }
-  } else if (section === 'lapse' && activeTab.value !== '__global__') {
-    const source = activeTab.value
-    if (globalSettings.value?.sourceSettings[source]) {
-      globalSettings.value.sourceSettings[source].learning = {
-        ...globalSettings.value.sourceSettings[source].learning,
-        lapseQueueSize: 20,
-      }
-    }
+  const defaults = createDefaultSettings()
+  if (section === 'learning' || section === 'lapse') {
+    const current = globalSettings.value?.sourceSettings[activeTab.value]
+    if (!current) return
+    // 「打乱」在首页切换，不在这张卡片上，不能顺带改掉
+    const { lapseQueueSize, defaultShuffle: _, ...learning } = createDefaultSourceSettings().learning
+    Object.assign(current.learning, section === 'lapse' ? { lapseQueueSize } : learning)
   } else if (section === 'management') {
-    settings.value.management = {
-      wordsLoadBatchSize: 200,
-      definitionFetchThreads: 3,
-    }
+    Object.assign(settings.value.management, defaults.management)
   } else if (section === 'hotkeys') {
-    settings.value.hotkeys = {
-      reviewInitial: {
-        remembered: 'ArrowRight',
-        notRemembered: 'ArrowLeft',
-        stopReview: 'ArrowDown',
-        resetTimer: '',
-      },
-      reviewAfter: {
-        wrong: 'ArrowLeft',
-        next: 'ArrowRight',
-      },
-      spelling: {
-        playAudio: 'ArrowLeft',
-        forgot: 'ArrowRight',
-        next: 'Enter',
-        resetInput: '',
-        stopSpell: '',
-      },
-    }
+    settings.value.hotkeys = defaults.hotkeys
   }
 }
 
@@ -1111,9 +989,7 @@ const setAccent = async (accent: 'us' | 'uk') => {
   })
   try {
     // 只传 accent，避免意外将未保存的 learning 修改写入 DB
-    await updateSettings({
-      sourceSettings: { [source]: { accent } as SourceSpecificSettings }
-    })
+    await updateSettings({ sourceSettings: { [source]: { accent } } })
     showToast('口音设置已保存')
   } catch (error) {
     // 回滚响应式状态和快照
@@ -1135,352 +1011,6 @@ const saveAudioSettings = async () => {
     showToast('自动播放设置已保存')
   } catch (error) {
     logger.error('保存音频设置失败:', error)
-  }
-}
-
-// 来源管理（自动保存，不受统一保存控制）
-const addSource = async () => {
-  const name = newSourceName.value.trim()
-  const lang = newSourceLang.value
-  if (!name || sourceCount.value >= 3 || name in localSources.value) return
-
-  // 乐观更新：先更新本地状态防止快速重复提交
-  localSources.value[name] = lang
-  localSourceOrder.value.push(name)
-  newSourceName.value = ''
-  newSourceLang.value = 'en'
-
-  // 为新 source 创建默认 sourceSettings
-  if (globalSettings.value) {
-    globalSettings.value.sourceSettings[name] = createDefaultSourceSettings()
-  }
-  // 同步 patch 快照，与响应式变更在同一 tick 内完成，避免 save bar 闪现
-  patchSnapshot(snap => {
-    const ss = snap.sourceSettings as Record<string, unknown> | undefined
-    if (ss) ss[name] = JSON.parse(JSON.stringify(createDefaultSourceSettings()))
-  })
-
-  try {
-    await updateSettings({
-      sources: {
-        customSources: { ...localSources.value },
-        sourceOrder: [...localSourceOrder.value],
-      },
-      sourceSettings: { [name]: createDefaultSourceSettings() },
-    })
-    activeTab.value = name
-    showToast(`已添加来源"${name}"`)
-  } catch (error) {
-    delete localSources.value[name]
-    localSourceOrder.value = localSourceOrder.value.filter(s => s !== name)
-    if (globalSettings.value) delete globalSettings.value.sourceSettings[name]
-    // 回滚快照
-    patchSnapshot(snap => {
-      const ss = snap.sourceSettings as Record<string, unknown> | undefined
-      if (ss) delete ss[name]
-    })
-    logger.error('添加来源失败:', error)
-    alert('添加失败，请重试')
-  }
-}
-
-const confirmDeleteSource = async (source: string) => {
-  const wordCount = sourceStats.value[source] || 0
-  if (!confirm(`删除来源"${source}"将删除 ${wordCount} 个单词，不可撤销！`)) return
-
-  try {
-    isDeleting.value = true
-    const ttsLang = getSourceLangConfig(source, localSources.value).ttsLang
-    await api.config.deleteSource(source)
-    if (ttsLang) deleteTtsCacheSource(source)
-    delete localSources.value[source]
-    if (globalSettings.value) delete globalSettings.value.sourceSettings[source]
-    localSourceOrder.value = localSourceOrder.value.filter(s => s !== source)
-    if (globalSettings.value?.sources) {
-      delete globalSettings.value.sources.customSources[source]
-      globalSettings.value.sources.sourceOrder = localSourceOrder.value
-    }
-    // 同步 patch 快照，与响应式变更在同一 tick 内完成，避免 await 期间 save bar 闪现
-    patchSnapshot(snap => {
-      const ss = snap.sourceSettings as Record<string, unknown> | undefined
-      if (ss) delete ss[source]
-    })
-    if (activeTab.value === source) {
-      activeTab.value = localSourceOrder.value[0] || '__global__'
-    }
-    await loadSourceStats()
-    showToast(`已删除来源"${source}"`)
-  } catch (error) {
-    logger.error('删除来源失败:', error)
-    alert('删除失败，请重试')
-  } finally {
-    isDeleting.value = false
-  }
-}
-
-// 拖拽排序（桌面端 HTML5 Drag and Drop）
-const onDragStart = (index: number, e: DragEvent) => {
-  dragIndex.value = index
-  if (e.dataTransfer) {
-    e.dataTransfer.effectAllowed = 'move'
-  }
-}
-
-const onDragOver = (index: number) => {
-  dropIndex.value = index
-}
-
-const onDragEnd = () => {
-  commitDrag()
-}
-
-// 拖拽排序（移动端 Touch Events）
-const touchStartY = ref(0)
-const touchStartX = ref(0)
-const touchMoved = ref(false)
-
-const onTouchStart = (index: number, e: TouchEvent) => {
-  if (localSourceOrder.value.length <= 1) return
-  dragIndex.value = index
-  const touch = e.touches[0]
-  touchStartY.value = touch.clientY
-  touchStartX.value = touch.clientX
-  touchMoved.value = false
-}
-
-const onTouchMove = (e: TouchEvent) => {
-  if (dragIndex.value === null) return
-  const touch = e.touches[0]
-
-  // 判断是否超过拖拽阈值（5px），避免误触
-  if (!touchMoved.value) {
-    const dx = Math.abs(touch.clientX - touchStartX.value)
-    const dy = Math.abs(touch.clientY - touchStartY.value)
-    if (dx < 5 && dy < 5) return
-    touchMoved.value = true
-  }
-
-  // 进入拖拽后才阻止默认滚动
-  e.preventDefault()
-
-  // 找到手指下方的 source-chip 元素
-  const el = document.elementFromPoint(touch.clientX, touch.clientY)
-  if (!el) return
-  const chip = el.closest('.source-chip') as HTMLElement | null
-  if (!chip) return
-
-  // 从 DOM 顺序确定目标索引
-  const chips = Array.from(chip.parentElement!.querySelectorAll('.source-chip'))
-  const targetIndex = chips.indexOf(chip)
-  if (targetIndex !== -1) {
-    dropIndex.value = targetIndex
-  }
-}
-
-const onTouchEnd = () => {
-  if (!touchMoved.value) {
-    // 没有实际拖拽，清除状态
-    dragIndex.value = null
-    dropIndex.value = null
-    return
-  }
-  commitDrag()
-}
-
-// 共用：提交拖拽结果
-const commitDrag = async () => {
-  const from = dragIndex.value
-  const to = dropIndex.value
-  dragIndex.value = null
-  dropIndex.value = null
-
-  if (from === null || to === null || from === to) return
-
-  // 保存旧顺序用于回滚
-  const oldOrder = [...localSourceOrder.value]
-
-  // 数组重排
-  const order = [...oldOrder]
-  const [moved] = order.splice(from, 1)
-  order.splice(to, 0, moved)
-  localSourceOrder.value = order
-
-  // 自动保存
-  try {
-    await updateSettings({
-      sources: {
-        customSources: { ...localSources.value },
-        sourceOrder: [...localSourceOrder.value],
-      },
-    })
-    showToast('排序已保存')
-  } catch (error) {
-    localSourceOrder.value = oldOrder
-    logger.error('保存排序失败:', error)
-  }
-}
-
-const loadSourceStats = async () => {
-  try {
-    sourceStats.value = await api.config.getSourcesStats(Object.keys(localSources.value))
-  } catch (error) {
-    logger.error('加载来源统计失败:', error)
-  }
-}
-
-// 关系统计
-const loadRelationStats = async () => {
-  try {
-    const data = await api.relations.getStatsDirect()
-    relationStats.value = data
-  } catch (error) {
-    logger.error('加载关系统计失败:', error)
-  }
-}
-
-// ═══════════════════════════════════════════════════════════════════════════
-// 关系生成
-// ═══════════════════════════════════════════════════════════════════════════
-
-const relationTypes: { type: string; label: string; icon: IconName }[] = [
-  { type: 'synonym', label: '同义词', icon: 'synonym' },
-  { type: 'antonym', label: '反义词', icon: 'antonym' },
-  { type: 'root', label: '词根', icon: 'word-root' },
-  { type: 'confused', label: '易混淆', icon: 'confused' },
-  { type: 'topic', label: '主题', icon: 'topic' },
-]
-
-const generationStatus = ref<Record<string, GenerationTaskStatus>>({})
-let eventSource: EventSource | null = null
-
-const isRunning = (type: string) =>
-  generationStatus.value[type]?.status === 'running'
-
-const hasResult = (type: string) => {
-  const s = generationStatus.value[type]
-  return s && (s.status === 'completed' || s.status === 'stopped')
-}
-
-const clearResultAfterDelay = (type: string, delay = 5000) => {
-  setTimeout(() => {
-    const s = generationStatus.value[type]
-    if (s && (s.status === 'completed' || s.status === 'stopped')) {
-      generationStatus.value[type] = { ...s, status: 'idle' }
-    }
-  }, delay)
-}
-
-const progressPercent = (type: string) => {
-  const s = generationStatus.value[type]
-  if (!s || !s.total) return 0
-  return Math.round((s.processed / s.total) * 100)
-}
-
-const ensureSSE = async () => {
-  if (eventSource) return
-
-  eventSource = await api.relations.createProgressStream()
-
-  eventSource.addEventListener('progress', (e) => {
-    const data = JSON.parse((e as MessageEvent).data)
-    for (const [rt, status] of Object.entries(data)) {
-      generationStatus.value[rt] = status as GenerationTaskStatus
-    }
-  })
-
-  eventSource.addEventListener('completed', (e) => {
-    const data = JSON.parse((e as MessageEvent).data)
-    generationStatus.value[data.relation_type] = data
-    loadRelationStats()
-    clearResultAfterDelay(data.relation_type)
-  })
-
-  eventSource.addEventListener('stopped', (e) => {
-    const data = JSON.parse((e as MessageEvent).data)
-    generationStatus.value[data.relation_type] = data
-    loadRelationStats()
-    clearResultAfterDelay(data.relation_type)
-  })
-
-  eventSource.addEventListener('error', (e) => {
-    // SSE error event from browser (connection lost) vs our custom error event
-    if (e instanceof MessageEvent && e.data) {
-      const data = JSON.parse(e.data)
-      generationStatus.value[data.relation_type] = data
-    }
-  })
-
-  eventSource.addEventListener('done', () => {
-    closeSSE()
-  })
-}
-
-const closeSSE = () => {
-  if (eventSource) {
-    eventSource.close()
-    eventSource = null
-  }
-}
-
-const handleGenerate = async (type: string) => {
-  try {
-    generationStatus.value[type] = {
-      status: 'running',
-      processed: 0,
-      total: 0,
-      found: 0,
-      saved: 0,
-      skipped: 0,
-    }
-    await api.relations.startGeneration(type)
-    ensureSSE()
-  } catch (error: any) {
-    logger.error('启动生成失败:', error)
-    generationStatus.value[type] = { status: 'idle', processed: 0, total: 0, found: 0, saved: 0, skipped: 0 }
-    alert(error.apiMessage || '启动生成失败')
-  }
-}
-
-const handleStop = async (type: string) => {
-  try {
-    await api.relations.stopGeneration(type)
-  } catch (error) {
-    logger.error('停止生成失败:', error)
-  }
-}
-
-const handleClear = async (type: string, label: string) => {
-  const count = relationStats.value[type as keyof typeof relationStats.value] || 0
-  if (!confirm(`确定清空所有${label}关系（${count} 对）？此操作不可撤销。`)) return
-
-  try {
-    await api.relations.clearByType(type)
-    await loadRelationStats()
-    showToast(`已清空${label}关系`)
-  } catch (error) {
-    logger.error('清空关系失败:', error)
-    alert('清空失败，请重试')
-  }
-}
-
-const initGenerationStatus = async () => {
-  try {
-    const status = await api.relations.getGenerationStatus()
-    generationStatus.value = status
-
-    // 有活跃任务则开启 SSE
-    if (Object.values(status).some((s) => s.status === 'running')) {
-      ensureSSE()
-    }
-
-    // 已完成的任务 5 秒后自动消失
-    for (const [rt, s] of Object.entries(status)) {
-      if (s.status === 'completed' || s.status === 'stopped') {
-        clearResultAfterDelay(rt)
-      }
-    }
-  } catch {
-    // 后端未启动时忽略
   }
 }
 
@@ -2635,7 +2165,7 @@ onUnmounted(() => {
   align-items: center;
   gap: var(--space-2);
   box-shadow: var(--shadow-lg);
-  z-index: 1000;
+  z-index: var(--z-toast);
 }
 
 .toast-icon {

@@ -1,4 +1,4 @@
-antonym_false_paris = {
+antonym_false_pairs = {
     ("illusion", "disillusion"),  # 幻想 vs 醒悟（相关但不是反义）
     ("cord", "discord"),  # 绳索 vs 不和（完全不同意思）
     ("compose", "decompose"),  # 组成 vs 分解（可以作为反义词，但需要验证）
@@ -2465,7 +2465,7 @@ antonym_manual_pairs = [
     ("proud", "humble"),
     ("proud", "ashamed"),
     ("prove", "disprove"),
-    ("ProvideProvide", "withhold"),
+    ("provide", "withhold"),
     ("provincial", "cosmopolitan"),
     ("provincial", "sophisticated"),
     ("provisional", "permanent"),
@@ -3948,7 +3948,7 @@ confused_pairs = [
     ("angel", "angle"),
     ("casual", "causal"),
     ("dessert", "desert"),
-    ("martial", "martial"),
+    ("martial", "marital"),
     ("metal", "mental"),
     ("moral", "mortal"),
     ("statue", "statute"),
@@ -4047,11 +4047,6 @@ LATIN_GREEK_ROOTS = {
         "meaning": "authority, increase",
         "examples": ["authoritarian", "authoritative", "authority", "author"],
         "variants": ["auct"],
-    },
-    "cred": {
-        "meaning": "believe, trust",
-        "examples": ["credential", "credible", "incredible", "credit", "confident"],
-        "variants": ["creed"],
     },
     "fid": {
         "meaning": "faith, trust",
@@ -4322,12 +4317,6 @@ LATIN_GREEK_ROOTS = {
         "examples": ["place", "displace", "replace"],
         "variants": [],
     },
-    # 拉/紧相关
-    "strict": {
-        "meaning": "tight, bind",
-        "examples": ["strict", "restrict", "district", "distress"],
-        "variants": ["string", "strain"],
-    },
     # 流动相关
     "flu": {
         "meaning": "flow",
@@ -4439,16 +4428,6 @@ LATIN_GREEK_ROOTS = {
         "variants": [],
     },
     # 连接/绑定相关（拆分不同含义）
-    "liab": {
-        "meaning": "bind, liable",
-        "examples": ["reliable", "reliably", "liability"],
-        "variants": [],
-    },
-    "liev": {
-        "meaning": "lift, lighten",
-        "examples": ["relieve", "relief", "alleviate"],
-        "variants": ["lieve", "leve"],
-    },
     "lign": {
         "meaning": "bind, tie",
         "examples": ["ligament", "oblige"],
@@ -4597,18 +4576,6 @@ LATIN_GREEK_ROOTS = {
         "examples": ["suicide", "homicide", "accident", "accidental"],
         "variants": ["cid"],
     },
-    # 拉/紧（distress/district）
-    "stress": {
-        "meaning": "tight, draw tight",
-        "examples": ["stress", "distress"],
-        "variants": ["strain", "strict"],
-    },
-    # 信任（confident/credential需要分开）
-    "fide": {
-        "meaning": "faith, trust",
-        "examples": ["confident", "confidence", "fidelity"],
-        "variants": ["fid"],
-    },
     # 倾倒/传播（dissemination）
     "semin": {
         "meaning": "seed, sow",
@@ -4656,7 +4623,7 @@ LATIN_GREEK_ROOTS = {
     # strict系统
     "strict": {
         "meaning": "tight, bind",
-        "examples": ["strict", "restrict", "constrict"],
+        "examples": ["strict", "restrict", "constrict", "district"],
         "variants": [],
     },
     "stress": {

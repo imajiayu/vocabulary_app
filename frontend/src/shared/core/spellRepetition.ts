@@ -11,6 +11,13 @@ import type { SpellingData } from '@/shared/types'
 export const SPELL_LAPSE_MAX_DEFER = 2
 
 /**
+ * 拼写记忆强度上限（0–5 标度的封顶）。是该 0–5 标度的算法真相源——
+ * 强度 clamp（本文件）、毕业判定（wordResultService.shouldStopSpell）、
+ * 热力图归一化（statsColors）三处共用，避免改一处漏其它。
+ */
+export const MAX_SPELL_STRENGTH = 5.0
+
+/**
  * 强制推迟上限：若负荷均衡把 rawDay 推到 cap 之外，改为在 [lowBound, cap] 内取负荷最低天
  * （并列取最早，允许超限）。用于落实"严格推迟上限"的设计意图——findOptimalDay 的向后
  * 搜索阶段本身并不尊重 maxDeviationDays，会把弱词推到远超上限的天。
@@ -127,7 +134,7 @@ function _calculateDetailedSpellStrength(
   }
 
   return [
-    Math.round(Math.max(0.0, Math.min(5.0, newStrength)) * 100) / 100,
+    Math.round(Math.max(0.0, Math.min(MAX_SPELL_STRENGTH, newStrength)) * 100) / 100,
     breakdownInfo,
   ]
 }

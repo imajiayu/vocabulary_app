@@ -1,15 +1,18 @@
 // stores/wordEditor.ts - Word Editor Modal 状态管理
 import { defineStore } from 'pinia'
-import { ref, shallowRef, computed, watch } from 'vue'
+import { ref, shallowRef, computed, watch, toRaw } from 'vue'
 import { api } from '@/shared/api'
-import type { Word, RelatedWord, SourceLang } from '@/shared/types'
+import { getImportLoadBalanceParams } from '@/shared/services/importLoadBalance'
+import type { UpdateWordPayload } from '@/shared/api/words'
+import type { Word, RelatedWord, SourceLang, DefinitionObject } from '@/shared/types'
 import { logger } from '@/shared/utils/logger'
 import { applyBoldToDefinition, stripBoldFromDefinition, mergeDefinitionFillingGaps, isDefinitionEmpty } from '@/shared/utils/definition'
 import { findOptimalDay } from '@/shared/core/loadBalancer'
-import { addDays } from '@/shared/utils/date'
+import { addDays, getUtcToday } from '@/shared/utils/date'
 import { useSettings } from '@/shared/composables/useSettings'
+import { useToast } from '@/shared/composables/useToast'
 import { getSourceLangConfig } from '@/shared/config/sourceLanguage'
-import { deleteTtsCache } from '@/shared/utils/playWordAudio'
+import { deleteTtsCacheForWord } from '@/shared/utils/audio/ttsCacheCleanup'
 
 const log = logger.create('WordEditor')
 
@@ -21,6 +24,41 @@ export interface WordCreateContext {
   lang: SourceLang
   /** AI 释义兜底的例句领域（领域 key）；不传则用通用例句 */
   exampleDomain?: string
+}
+
+type WordPatch = Partial<Word> & UpdateWordPayload
+
+/**
+ * 一次弹窗会话注册的监听。close() 只换新的一组，不清空旧的：
+ * 写入在发起时拿住自己那一组，弹窗关掉之后回执仍能送达列表。
+ */
+interface EditorListeners {
+  updated: Array<(word: Word) => void>
+  deleted: Array<(wordId: number) => void>
+  forgot: Array<(wordId: number, updatedWord: Word, scheduledDay: number) => void>
+  spellReset: Array<(wordId: number, updatedWord: Word, scheduledDay: number) => void>
+  mastered: Array<(wordId: number) => void>
+  close: Array<(finalWord: Word | undefined) => void>
+}
+
+const createListeners = (): EditorListeners =>
+  ({ updated: [], deleted: [], forgot: [], spellReset: [], mastered: [], close: [] })
+
+interface WriteOptions {
+  /** 失败时的提示文案 */
+  failure: string
+  /** false：落库成功才更新界面。用于副作用（改队列、计负荷、发通知）撤不回来的操作 */
+  optimistic?: boolean
+  lang?: SourceLang
+  /** 默认取当前会话的监听；发起前已有 await 的操作须传入 await 之前拿住的那一组 */
+  listeners?: EditorListeners
+  /** 落库成功后、通知 updated 监听之前执行 */
+  onSaved?: (word: Word) => void
+}
+
+/** 忽略加粗标签比较释义：进入编辑态会去掉加粗，那不算用户改动 */
+function sameDefinition(a: DefinitionObject, b: DefinitionObject): boolean {
+  return JSON.stringify(stripBoldFromDefinition(a)) === JSON.stringify(stripBoldFromDefinition(b))
 }
 
 /** 构造空白 Word 占位（id=-1，尚未写入 DB）— 供新建 / 课程点词未命中时使用 */
@@ -78,13 +116,84 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
     }
   })
 
-  // 回调函数：用于通知调用方单词已被更新/删除/标记
-  const onWordUpdatedCallbacks = ref<Array<(word: Word) => void>>([])
-  const onWordDeletedCallbacks = ref<Array<(wordId: number) => void>>([])
-  const onWordForgotCallbacks = ref<Array<(wordId: number, updatedWord: Word, scheduledDay: number) => void>>([])
-  const onWordSpellResetCallbacks = ref<Array<(wordId: number, updatedWord: Word, scheduledDay: number) => void>>([])
-  const onWordMasteredCallbacks = ref<Array<(wordId: number) => void>>([])
-  const onCloseCallbacks = ref<Array<(finalWord: Word | undefined) => void>>([])
+  const toast = useToast()
+  let listeners = createListeners()
+
+  // ── 写入 ──
+
+  // 有写入在途的词：latest 是界面上的内容（含未确认的改动），confirmed 是已知落库的内容。
+  // 弹窗可能先于回执关闭，或对同一词连续操作，回执只能以这里为底，不能用各自发起时的快照
+  const inFlight = new Map<number, { latest: Word; confirmed: Word; writes: number }>()
+
+  /**
+   * 更新某个词的已保存内容；弹窗正显示它时一并刷新。
+   * 编辑态下用户动过的字段保留草稿、只换底稿，取消编辑即可看到新内容。
+   */
+  function applySaved(next: Word) {
+    const entry = inFlight.get(next.id)
+    if (entry) entry.latest = next
+
+    const saved = originalWord.value
+    const draft = currentWord.value
+    if (!saved || !draft || saved.id !== next.id) return
+
+    originalWord.value = { ...next }
+    currentWord.value = isEditing.value
+      ? {
+          ...next,
+          word: draft.word === saved.word ? next.word : draft.word,
+          definition: sameDefinition(draft.definition, saved.definition)
+            ? stripBoldFromDefinition(next.definition)
+            : draft.definition,
+        }
+      : { ...next }
+  }
+
+  /**
+   * 单词字段写入的唯一出口：先更新界面再落库，成功后并入服务端结果
+   * （updated_at 由触发器维护，列表缓存靠它判断新旧），失败则退回已落库的值并提示。
+   */
+  async function writeWord(word: Word, patch: WordPatch, options: WriteOptions): Promise<boolean> {
+    const { failure, optimistic = true, lang, onSaved } = options
+    const target = options.listeners ?? listeners
+    const entry = inFlight.get(word.id) ?? { latest: word, confirmed: word, writes: 0 }
+    inFlight.set(word.id, entry)
+    entry.writes++
+
+    const publish = (changes: Partial<Word>, beforeNotify?: (word: Word) => void) => {
+      entry.latest = { ...entry.latest, ...changes }
+      applySaved(entry.latest)
+      beforeNotify?.({ ...entry.latest })
+      target.updated.forEach(cb => cb({ ...entry.latest }))
+    }
+    const keys = Object.keys(patch) as (keyof WordPatch)[]
+    const pick = (source: Word, picked: (keyof WordPatch)[]) =>
+      Object.fromEntries(picked.map(key => [key, source[key]])) as Partial<Word>
+    // 回执只动仍停留在本次写入值上的字段：期间又被改过的，以更晚那次写入为准
+    const ownKeys = () => optimistic
+      ? keys.filter(key => toRaw(entry.latest[key]) === toRaw(patch[key]))
+      : keys
+
+    if (optimistic) publish(patch)
+
+    let row: Word | null = null
+    try {
+      row = await api.words.updateWordDirect(word.id, patch, lang)
+    } catch (error) {
+      log.error(failure, error)
+      toast.error(failure)
+    }
+    if (--entry.writes === 0) inFlight.delete(word.id)
+
+    if (row) {
+      entry.confirmed = { ...entry.confirmed, ...pick(row, keys) }
+      const updated_at = row.updated_at > entry.latest.updated_at ? row.updated_at : entry.latest.updated_at
+      publish({ ...pick(row, ownKeys()), updated_at }, onSaved)
+    } else if (optimistic) {
+      publish(pick(entry.confirmed, ownKeys()))
+    }
+    return row !== null
+  }
 
   // ── Getters ──
   const hasChanges = computed(() => {
@@ -191,6 +300,7 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
     if (!createContext.value || !currentWord.value) return false
 
     const ctx = createContext.value
+    const target = listeners
     const wordText = currentWord.value.word.trim()
     if (!wordText) return false
 
@@ -219,37 +329,20 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
     const hasDef = !!(boldedDef?.definitions && boldedDef.definitions.length)
 
     try {
-      const settings = await api.settings.getSettings()
-      const learning = settings.sourceSettings[ctx.source]?.learning
-      const dailyLimit = learning?.dailyReviewLimit ?? 50
-      const maxPrepDays = learning?.maxPrepDays ?? 90
-
-      const [todayDue, futureLoads] = await Promise.all([
-        api.words.getTodayDueCountDirect(ctx.source),
-        api.words.getDailyReviewLoadsDirect(ctx.source, maxPrepDays),
-      ])
-
       const created = await api.words.createWordDirect(
         wordText,
         ctx.source,
-        { dailyLimit, loadsWithToday: [todayDue, ...futureLoads] },
+        await getImportLoadBalanceParams(ctx.source),
         ctx.lang,
         hasDef ? { definition: boldedDef } : undefined
       )
 
-      // 切到正常模式
-      currentWord.value = { ...created }
-      originalWord.value = { ...created }
-      isEditing.value = false
-      isCreating.value = false
-      createContext.value = null
-      duplicateCheckState.value = 'idle'
-
-      onWordUpdatedCallbacks.value.forEach(cb => cb({ ...created }))
-      loadRelatedWords(created)
+      // 切到正常模式（请求期间弹窗可能已关闭或换了词，那就只通知列表）
+      if (createContext.value === ctx) showExisting(created)
+      target.updated.forEach(cb => cb({ ...created }))
 
       // 无预填释义 → 后台爬取
-      if (!hasDef) fetchDefinitionAsync(created.id, ctx.lang)
+      if (!hasDef) fetchDefinitionAsync(created.id, ctx.lang, target)
 
       return true
     } catch (error) {
@@ -257,25 +350,30 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
       log.error('创建单词失败:', error)
       // 并发竞态：刚好被其他入口创建 → 查询后切到正常模式
       if (msg.includes('已存在')) {
-        try {
-          const found = await api.words.getWordByTextAndSourceDirect(wordText, ctx.source, ctx.lang)
-          if (found) {
-            currentWord.value = { ...found }
-            originalWord.value = { ...found }
-            isEditing.value = false
-            isCreating.value = false
-            createContext.value = null
-            duplicateCheckState.value = 'idle'
-            loadRelatedWords(found)
-            return true
-          }
-        } catch {
-          // 忽略，回退到 duplicate
+        const found = await api.words.getWordByTextAndSourceDirect(wordText, ctx.source, ctx.lang)
+          .catch(() => null)
+        if (createContext.value !== ctx) return false
+        if (found) {
+          showExisting(found)
+          return true
         }
         duplicateCheckState.value = 'duplicate'
+      } else {
+        toast.error('新建单词失败，请检查网络后重试')
       }
       return false
     }
+  }
+
+  /** 创建态 → 正常模式，显示已入库的词 */
+  function showExisting(word: Word) {
+    currentWord.value = { ...word }
+    originalWord.value = { ...word }
+    isEditing.value = false
+    isCreating.value = false
+    createContext.value = null
+    duplicateCheckState.value = 'idle'
+    loadRelatedWords(word)
   }
 
   /**
@@ -288,22 +386,28 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
     if (!langConfig.supportsRelations) return
 
     isLoadingRelated.value = true
+    let loaded: RelatedWord[] = []
     try {
-      relatedWords.value = await api.words.getRelatedWordsDirect(word.id)
+      loaded = await api.words.getRelatedWordsDirect(word.id)
     } catch (error) {
       log.error('加载关联词失败:', error)
-      relatedWords.value = []
-    } finally {
-      isLoadingRelated.value = false
     }
+    // 等待期间可能已切到别的词，那边有自己的加载
+    if (currentWord.value?.id !== word.id) return
+    relatedWords.value = loaded
+    isLoadingRelated.value = false
   }
 
   /**
-   * 关闭单词编辑器
+   * 关闭单词编辑器。交给调用方的是已保存的内容：
+   * 编辑中途离开时草稿并未落库，不能让列表和缓存当真；创建态的占位词更不能流出去
    */
   function close() {
-    // 触发关闭回调，传递最终数据
-    onCloseCallbacks.value.forEach(cb => cb(currentWord.value ?? undefined))
+    closeWith(isCreating.value || !originalWord.value ? undefined : { ...originalWord.value })
+  }
+
+  function closeWith(finalWord: Word | undefined) {
+    listeners.close.forEach(cb => cb(finalWord))
 
     // 重置状态
     isOpen.value = false
@@ -316,9 +420,8 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
     duplicateCheckState.value = 'idle'
     isCreating.value = false
     createContext.value = null
-
-    // 清空回调
-    clearCallbacks()
+    listeners = createListeners()
+    duplicateChecker.value = null
   }
 
   /**
@@ -358,14 +461,16 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
    * 如果只修改了 definition，直接保存。
    */
   async function save(): Promise<boolean> {
-    if (!currentWord.value || !canSave.value) return false
+    if (!currentWord.value || !originalWord.value || !canSave.value) return false
 
     // 创建态走独立路径
     if (isCreating.value) return saveCreate()
 
-    const wordId = currentWord.value.id
-    const wordFieldChanged = !!originalWord.value && currentWord.value.word !== originalWord.value.word
-    const oldWordText = originalWord.value?.word
+    const saved = originalWord.value
+    const wordId = saved.id
+    const wordFieldChanged = currentWord.value.word !== saved.word
+    const customSources = useSettings().settings.value?.sources?.customSources || {}
+    const lang: SourceLang = customSources[saved.source || ''] ?? 'en'
 
     // ── 重复检测阶段 ──
     if (wordFieldChanged && duplicateCheckState.value === 'idle') {
@@ -377,9 +482,6 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
         if (duplicateChecker.value) {
           exists = await duplicateChecker.value(wordTextSnapshot, wordId)
         } else {
-          const { settings } = useSettings()
-          const customSources = settings.value?.sources?.customSources as Record<string, SourceLang> | undefined
-          const lang: SourceLang = customSources?.[currentWord.value?.source || ''] ?? 'en'
           exists = await api.words.checkWordExistsDirect(wordTextSnapshot, wordId, lang)
         }
 
@@ -403,47 +505,37 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
 
     // ── 实际保存 ──
     // 保存前：strip → re-bold（基于当前 word 文本重新加粗）
-    const wordText = currentWord.value.word
-    const strippedDef = stripBoldFromDefinition(currentWord.value.definition)
-    const boldedDef = applyBoldToDefinition(strippedDef, wordText)
+    const draft = {
+      word: currentWord.value.word,
+      definition: stripBoldFromDefinition(currentWord.value.definition),
+    }
+    const definitionChanged = !sameDefinition(draft.definition, saved.definition)
+    const target = listeners
 
-    // 乐观更新
-    currentWord.value = { ...currentWord.value, definition: boldedDef }
-    originalWord.value = { ...currentWord.value }
     isEditing.value = false
     duplicateCheckState.value = 'idle'
 
-    onWordUpdatedCallbacks.value.forEach(cb => cb({ ...currentWord.value! }))
-
-    // 修改单词文本时，清理旧文本的 TTS 缓存（fire-and-forget）
-    if (wordFieldChanged && oldWordText) {
-      const source = currentWord.value.source
-      if (source) {
-        const { settings } = useSettings()
-        const customSources = settings.value?.sources?.customSources || {}
-        const ttsLang = getSourceLangConfig(source, customSources).ttsLang
-        if (ttsLang) deleteTtsCache([oldWordText], source)
+    const ok = await writeWord(
+      saved,
+      { word: draft.word, definition: applyBoldToDefinition(draft.definition, draft.word) },
+      {
+        failure: '保存失败，请检查网络后重试',
+        lang, // 触发 word 规范化，如乌克兰语 ' / ' → ʼ
+        onSaved: () => {
+          if (!wordFieldChanged) return
+          deleteTtsCacheForWord(saved.word, saved.source, customSources)
+          // 用户这次自己写了释义就不再抓取：抓取会直接写库，把刚保存的内容盖掉
+          if (!definitionChanged) fetchDefinitionAsync(wordId, undefined, target)
+        },
       }
+    )
+
+    // 没存上就回到编辑态，用户输入的内容不能跟着回滚一起丢
+    if (!ok && currentWord.value?.id === wordId && !isEditing.value) {
+      isEditing.value = true
+      currentWord.value = { ...currentWord.value, ...draft }
     }
-
-    // 后台持久化（传 lang 触发 word 规范化，如乌克兰语 ' / ' → ʼ）
-    const saveLang: SourceLang = (() => {
-      const { settings } = useSettings()
-      const customSources = settings.value?.sources?.customSources as Record<string, SourceLang> | undefined
-      return customSources?.[currentWord.value?.source || ''] ?? 'en'
-    })()
-    api.words.updateWordDirect(wordId, {
-      word: wordText,
-      definition: boldedDef
-    }, saveLang)
-      .then(() => {
-        if (wordFieldChanged) fetchDefinitionAsync(wordId)
-      })
-      .catch(error => {
-        log.error('保存单词失败:', error)
-      })
-
-    return true
+    return ok
   }
 
   // ── 创建态：获取释义 ──
@@ -458,6 +550,8 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
     const wordText = currentWord.value.word.trim()
     if (!wordText || isFetchingDefinition.value) return false
 
+    const ctx = createContext.value
+    const definitionBefore = currentWord.value.definition
     isFetchingDefinition.value = true
     try {
       const fetched = await api.words.fetchDefinitionByTextDirect(
@@ -465,11 +559,13 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
         createContext.value.lang,
         createContext.value.exampleDomain
       )
-      // 仅当已有释义归属当前单词时做非破坏性合并（保护课程预填，仅补齐音标/例句）；
+      if (createContext.value !== ctx) return true
+      // 已有释义归属当前单词（课程预填），或是等待期间用户刚敲进去的 → 只补齐空缺；
       // 单词已变化（或属于上次抓取的旧词）则整体替换，避免旧释义被一直保留
       const existing = currentWord.value.definition ?? {}
-      const sameWord = definitionWord.value === wordText && !isDefinitionEmpty(existing)
-      const next = sameWord ? mergeDefinitionFillingGaps(existing, fetched) : fetched
+      const typedMeanwhile = !sameDefinition(existing, definitionBefore)
+      const keepExisting = (definitionWord.value === wordText || typedMeanwhile) && !isDefinitionEmpty(existing)
+      const next = keepExisting ? mergeDefinitionFillingGaps(existing, fetched) : fetched
       // 编辑表单展示纯文本，由 saveCreate 时再 strip → re-bold
       currentWord.value = {
         ...currentWord.value,
@@ -486,65 +582,62 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
   }
 
   /**
-   * 异步获取释义并更新状态
+   * 异步获取释义（由 API 层写库）并更新弹窗与列表
    * @param lang 可选语言：传入可避免后端查 user_config 解析 source → lang
    */
-  async function fetchDefinitionAsync(wordId: number, lang?: SourceLang) {
+  async function fetchDefinitionAsync(wordId: number, lang?: SourceLang, target = listeners) {
     try {
-      const wordWithDefinition = await api.words.fetchDefinition(wordId, lang)
-
-      // 只有当 modal 还在显示同一个单词时才更新
-      if (currentWord.value?.id === wordId) {
-        currentWord.value = wordWithDefinition
-        originalWord.value = { ...wordWithDefinition }
-      }
-
-      // 再次触发回调，用新释义更新外部 UI（如 hover tooltip）
-      onWordUpdatedCallbacks.value.forEach(cb => cb(wordWithDefinition))
+      const word = updateCurrentWord(await api.words.fetchDefinition(wordId, lang))
+      target.updated.forEach(cb => cb(word))
     } catch (defError) {
       log.error('获取释义失败:', defError)
     }
   }
 
   /**
-   * 删除单词
+   * 并入抓取到的释义（列表页批量抓取时也会调用），返回合并后的完整单词。
+   * 只取释义：其余字段可能正有写入在途，返回行里的是旧值
    */
-  function deleteWord(): boolean {
-    if (!currentWord.value) return false
+  function updateCurrentWord(fetched: Word): Word {
+    const base = inFlight.get(fetched.id)?.latest
+      ?? (originalWord.value?.id === fetched.id ? originalWord.value : fetched)
+    const next = { ...base, definition: fetched.definition, updated_at: fetched.updated_at }
+    applySaved(next)
+    return next
+  }
 
-    const wordId = currentWord.value.id
-    const wordText = currentWord.value.word
-    const wordSource = currentWord.value.source
+  /**
+   * 删除单词：确认落库后才从列表移除并关闭弹窗，失败时一切保持原样
+   */
+  async function deleteWord(): Promise<boolean> {
+    const word = originalWord.value
+    if (!word) return false
+    const target = listeners
 
-    // 乐观删除：立即触发回调 + 关闭浮窗，网络请求异步完成
-    onWordDeletedCallbacks.value.forEach(cb => cb(wordId))
-    close()
-
-    // 异步：DB 删除 + TTS 缓存清理
-    api.words.deleteWordDirect(wordId).then(() => {
-      if (wordSource) {
-        const { settings } = useSettings()
-        const customSources = settings.value?.sources?.customSources || {}
-        const ttsLang = getSourceLangConfig(wordSource, customSources).ttsLang
-        if (ttsLang) deleteTtsCache([wordText], wordSource)
-      }
-    }).catch(error => {
+    try {
+      await api.words.deleteWordDirect(word.id)
+    } catch (error) {
       log.error('删除单词失败:', error)
-    })
+      toast.error('删除失败，请检查网络后重试')
+      return false
+    }
 
+    target.deleted.forEach(cb => cb(word.id))
+    if (originalWord.value?.id === word.id) closeWith(undefined)
+    const { settings } = useSettings()
+    deleteTtsCacheForWord(word.word, word.source, settings.value?.sources?.customSources || {})
     return true
   }
 
   /**
-   * 标记单词为"忘记"（进入错题集）— 计算阶段 await，DB 写入乐观
+   * 标记单词为"忘记"（进入错题集）
    * 重置学习进度，设置 lapse = 1（二值标记，前端维护 expanding retrieval）
    * 通过负载均衡选择最优复习日期，避免某天负荷堆积
    */
   async function markForgot(): Promise<boolean> {
-    if (!currentWord.value) return false
-
-    const wordId = currentWord.value.id
-    const word = currentWord.value
+    const word = originalWord.value
+    if (!word) return false
+    const target = listeners
     const { loadSettings } = useSettings()
 
     try {
@@ -569,11 +662,11 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
         currentLoads: loads,
       })
 
-      const today = new Date().toISOString().split('T')[0]
+      const today = getUtcToday()
       const nextReview = addDays(today, chosenDay)
       const newEaseFactor = parseFloat(Math.max(1.3, word.ease_factor - 0.4).toFixed(2))
 
-      const updatePayload = {
+      return await writeWord(word, {
         repetition: 0,
         interval: 1,
         next_review: nextReview,
@@ -582,38 +675,27 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
         stop_review: 0,
         last_review: today,
         forget_count: word.forget_count + 1,
-      }
-
-      // 乐观更新
-      currentWord.value = { ...currentWord.value, ...updatePayload }
-      originalWord.value = { ...currentWord.value }
-
-      const optimisticWord = { ...currentWord.value }
-      onWordForgotCallbacks.value.forEach(cb => cb(wordId, optimisticWord, chosenDay))
-      onWordUpdatedCallbacks.value.forEach(cb => cb(optimisticWord))
-
-      // 后台持久化
-      api.words.updateWordDirect(wordId, updatePayload)
-        .catch(error => {
-          log.error('标记忘记失败:', error)
-        })
-
-      return true
+      }, {
+        failure: '设为忘记失败，请检查网络后重试',
+        optimistic: false,
+        listeners: target,
+        onSaved: updated => target.forgot.forEach(cb => cb(word.id, updated, chosenDay)),
+      })
     } catch (error) {
       log.error('标记忘记失败:', error)
+      toast.error('设为忘记失败，请检查网络后重试')
       return false
     }
   }
 
   /**
-   * 重置拼写进度 — 计算阶段 await，DB 写入乐观
+   * 重置拼写进度
    * 将 spell_strength 归零，通过负载均衡选择最优拼写日期
    */
   async function resetSpelling(): Promise<boolean> {
-    if (!currentWord.value) return false
-
-    const wordId = currentWord.value.id
-    const word = currentWord.value
+    const word = originalWord.value
+    if (!word) return false
+    const target = listeners
     const { loadSettings } = useSettings()
 
     try {
@@ -639,199 +721,89 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
         currentLoads: loads,
       })
 
-      const today = new Date().toISOString().split('T')[0]
+      const today = getUtcToday()
       const nextSpellReview = addDays(today, chosenDay)
 
-      const updatePayload = {
+      return await writeWord(word, {
         spell_strength: 0,
         spell_next_review: nextSpellReview,
         stop_spell: 0,
-      }
-
-      // 乐观更新
-      currentWord.value = { ...currentWord.value, ...updatePayload }
-      originalWord.value = { ...currentWord.value }
-
-      const optimisticWord = { ...currentWord.value }
-      onWordSpellResetCallbacks.value.forEach(cb => cb(wordId, optimisticWord, chosenDay))
-      onWordUpdatedCallbacks.value.forEach(cb => cb(optimisticWord))
-
-      // 后台持久化
-      api.words.updateWordDirect(wordId, updatePayload)
-        .catch(error => {
-          log.error('重置拼写失败:', error)
-        })
-
-      return true
+      }, {
+        failure: '重置拼写失败，请检查网络后重试',
+        optimistic: false,
+        listeners: target,
+        onSaved: updated => target.spellReset.forEach(cb => cb(word.id, updated, chosenDay)),
+      })
     } catch (error) {
       log.error('重置拼写失败:', error)
+      toast.error('重置拼写失败，请检查网络后重试')
       return false
     }
   }
 
-  function downgradeSpell(): boolean {
-    if (!currentWord.value) return false
+  /** 当前单词的乐观字段写入 */
+  async function patchCurrent(patch: WordPatch, failure: string, onSaved?: () => void): Promise<boolean> {
+    if (!originalWord.value) return false
+    return writeWord(originalWord.value, patch, { failure, onSaved })
+  }
 
-    const wordId = currentWord.value.id
-    const newStrength = parseFloat(Math.max(0, (currentWord.value.spell_strength ?? 0) - 1.0).toFixed(2))
+  async function downgradeSpell(): Promise<boolean> {
+    const word = originalWord.value
+    if (!word) return false
+    const spell_strength = parseFloat(Math.max(0, (word.spell_strength ?? 0) - 1.0).toFixed(2))
     // 降级意味着该词未掌握牢固，若此前已"不再拼写"，需翻转回 0 重新纳入拼写队列
-    const updatePayload: { spell_strength: number; stop_spell?: number } = { spell_strength: newStrength }
-    if (currentWord.value.stop_spell === 1) {
-      updatePayload.stop_spell = 0
-    }
-
-    currentWord.value = { ...currentWord.value, ...updatePayload }
-    originalWord.value = { ...currentWord.value }
-
-    onWordUpdatedCallbacks.value.forEach(cb => cb({ ...currentWord.value! }))
-
-    api.words.updateWordDirect(wordId, updatePayload)
-      .catch(error => { log.error('拼写降级失败:', error) })
-
-    return true
+    return patchCurrent(
+      word.stop_spell === 1 ? { spell_strength, stop_spell: 0 } : { spell_strength },
+      '拼写降级失败，请检查网络后重试'
+    )
   }
 
-  /**
-   * 标记单词为"已掌握"（停止复习）— 乐观更新
-   * @param closeAfter 是否在操作后关闭模态框
-   */
-  function markMastered(closeAfter = true): boolean {
-    if (!currentWord.value) return false
-
-    const wordId = currentWord.value.id
-
-    currentWord.value = { ...currentWord.value, stop_review: 1 }
-    originalWord.value = { ...currentWord.value }
-
-    onWordMasteredCallbacks.value.forEach(cb => cb(wordId))
-    onWordUpdatedCallbacks.value.forEach(cb => cb({ ...currentWord.value! }))
-
-    if (closeAfter) close()
-
-    api.words.updateWordDirect(wordId, { stop_review: 1 })
-      .catch(error => {
-        log.error('标记掌握失败:', error)
-      })
-
-    return true
+  /** 标记单词为"已掌握"（停止复习） */
+  function markMastered(): Promise<boolean> {
+    const wordId = originalWord.value?.id
+    const target = listeners
+    return patchCurrent({ stop_review: 1 }, '标记掌握失败，请检查网络后重试', () => {
+      if (wordId !== undefined) target.mastered.forEach(cb => cb(wordId))
+    })
   }
 
-  /**
-   * 标记单词为"不再拼写"（停止拼写）— 乐观更新
-   */
-  function markSpellMastered(closeAfter = true): boolean {
-    if (!currentWord.value) return false
+  /** 标记单词为"不再拼写"（停止拼写） */
+  const markSpellMastered = () => patchCurrent({ stop_spell: 1 }, '停止拼写失败，请检查网络后重试')
 
-    const wordId = currentWord.value.id
+  /** 恢复拼写（取消"不再拼写"状态） */
+  const restoreSpell = () => patchCurrent({ stop_spell: 0 }, '恢复拼写失败，请检查网络后重试')
 
-    currentWord.value = { ...currentWord.value, stop_spell: 1 }
-    originalWord.value = { ...currentWord.value }
-
-    onWordUpdatedCallbacks.value.forEach(cb => cb({ ...currentWord.value! }))
-
-    if (closeAfter) close()
-
-    api.words.updateWordDirect(wordId, { stop_spell: 1 })
-      .catch(error => {
-        log.error('停止拼写失败:', error)
-      })
-
-    return true
-  }
-
-  /**
-   * 恢复拼写（取消"不再拼写"状态）— 乐观更新
-   */
-  function restoreSpell(): boolean {
-    if (!currentWord.value) return false
-
-    const wordId = currentWord.value.id
-
-    currentWord.value = { ...currentWord.value, stop_spell: 0 }
-    originalWord.value = { ...currentWord.value }
-
-    onWordUpdatedCallbacks.value.forEach(cb => cb({ ...currentWord.value! }))
-
-    api.words.updateWordDirect(wordId, { stop_spell: 0 })
-      .catch(error => {
-        log.error('恢复拼写失败:', error)
-      })
-
-    return true
-  }
-
-  /**
-   * 恢复复习（取消"已掌握"状态）— 乐观更新
-   */
-  function restoreReview(): boolean {
-    if (!currentWord.value) return false
-
-    const wordId = currentWord.value.id
-
-    currentWord.value = { ...currentWord.value, stop_review: 0 }
-    originalWord.value = { ...currentWord.value }
-
-    onWordUpdatedCallbacks.value.forEach(cb => cb({ ...currentWord.value! }))
-
-    api.words.updateWordDirect(wordId, { stop_review: 0 })
-      .catch(error => {
-        log.error('恢复复习失败:', error)
-      })
-
-    return true
-  }
-
-  /**
-   * 更新当前单词数据（用于外部更新，如释义获取完成）
-   * 非编辑模式下同步 originalWord，避免 hasChanges 误判
-   */
-  function updateCurrentWord(word: Partial<Word>) {
-    if (currentWord.value) {
-      currentWord.value = { ...currentWord.value, ...word }
-      if (!isEditing.value) {
-        originalWord.value = { ...currentWord.value }
-      }
-    }
-  }
+  /** 恢复复习（取消"已掌握"状态） */
+  const restoreReview = () => patchCurrent({ stop_review: 0 }, '恢复复习失败，请检查网络后重试')
 
   // ── 回调注册 ──
 
   function onWordUpdated(callback: (word: Word) => void) {
-    onWordUpdatedCallbacks.value.push(callback)
+    listeners.updated.push(callback)
   }
 
   function onWordDeleted(callback: (wordId: number) => void) {
-    onWordDeletedCallbacks.value.push(callback)
+    listeners.deleted.push(callback)
   }
 
   function onWordForgot(callback: (wordId: number, updatedWord: Word, scheduledDay: number) => void) {
-    onWordForgotCallbacks.value.push(callback)
+    listeners.forgot.push(callback)
   }
 
   function onWordSpellReset(callback: (wordId: number, updatedWord: Word, scheduledDay: number) => void) {
-    onWordSpellResetCallbacks.value.push(callback)
+    listeners.spellReset.push(callback)
   }
 
   function onWordMastered(callback: (wordId: number) => void) {
-    onWordMasteredCallbacks.value.push(callback)
+    listeners.mastered.push(callback)
   }
 
   function onClose(callback: (finalWord: Word | undefined) => void) {
-    onCloseCallbacks.value.push(callback)
+    listeners.close.push(callback)
   }
 
   function setDuplicateChecker(fn: DuplicateCheckerFn) {
     duplicateChecker.value = fn
-  }
-
-  function clearCallbacks() {
-    onWordUpdatedCallbacks.value = []
-    onWordDeletedCallbacks.value = []
-    onWordForgotCallbacks.value = []
-    onWordSpellResetCallbacks.value = []
-    onWordMasteredCallbacks.value = []
-    onCloseCallbacks.value = []
-    duplicateChecker.value = null
   }
 
   return {
@@ -878,6 +850,5 @@ export const useWordEditorStore = defineStore('wordEditor', () => {
     onWordMastered,
     onClose,
     setDuplicateChecker,
-    clearCallbacks,
   }
 })

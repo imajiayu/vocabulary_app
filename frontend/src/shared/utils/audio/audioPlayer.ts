@@ -119,11 +119,11 @@ export async function playWordAudio(
       audio.currentTime = 0
     }
   } catch {
-    if (aborted) return
+    // 起播前被停止或被新的播放取代时，pause() 会让 play() 以 AbortError 拒绝，这不是音频本身的问题
+    if (aborted || playId !== currentPlayId) return
     // 缓存音频失败（浏览器可能已回收解码数据）→ 删除坏缓存
     if (cachedAudio) {
       preloadCache.delete(cacheKey)
-      if (playId !== currentPlayId) return
 
       if (canFallback) {
         doFallback()
@@ -155,9 +155,10 @@ export async function playWordAudio(
 }
 
 /**
- * 停止当前音频播放
+ * 停止当前音频播放，并作废仍在取地址或尚未起播的请求
  */
 export function stopWordAudio(): void {
+  playId++
   if (currentAudio) {
     const audio = currentAudio
     currentAudio = null

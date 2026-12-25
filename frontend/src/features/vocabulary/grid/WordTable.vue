@@ -105,7 +105,7 @@
                                         :class="{ 'cell-error': nr.duplicateState === 'duplicate' }"
                                         placeholder="输入单词..."
                                         @blur="checkNewRowDuplicate(nr)"
-                                        @keydown.enter="saveNewRow(nr)"
+                                        @keydown.enter="!isImeEnter($event) && saveNewRow(nr)"
                                     />
                                 </template>
                                 <template v-else-if="col.key === 'source'">
@@ -231,8 +231,14 @@ import { api } from '@/shared/api'
 import { concurrentMap } from '@/shared/utils/concurrent'
 import { logger } from '@/shared/utils/logger'
 import { useSettings } from '@/shared/composables/useSettings'
+import { deleteTtsCacheForWords } from '@/shared/utils/audio/ttsCacheCleanup'
+import { useToast } from '@/shared/composables/useToast'
+import { useConfirm } from '@/shared/composables/useConfirm'
+import { isImeEnter } from '@/shared/utils/ime'
 
 const log = logger.create('WordTable')
+const toast = useToast()
+const { confirm } = useConfirm()
 
 // ── Column definitions ──────────────────────────────────────
 
@@ -278,7 +284,8 @@ const COLUMN_DEFS: ColumnDef[] = [
 interface Props {
     filteredWords: Word[]
     allWords: Word[]
-    searchQuery?: string
+    /** 筛选条件的签名 */
+    filterKey: string
     allWordsLoaded?: boolean
     availableSources?: readonly string[]
 }
@@ -359,11 +366,15 @@ function toggleSelectAll() {
 
 async function handleBatchDelete() {
     if (selectedIds.size === 0) return
-    if (!confirm(`确定删除选中的 ${selectedIds.size} 个单词？此操作不可撤销。`)) return
+    if (!(await confirm({ message: `确定删除选中的 ${selectedIds.size} 个单词？此操作不可撤销。`, danger: true }))) return
 
     const ids = [...selectedIds]
+    // 删除前先取出待删词，用于清理 TTS 缓存（此前表格视图漏清，留下孤儿 mp3）
+    const customSources = settings.value?.sources?.customSources || {}
+    const wordsToDelete = props.allWords.filter(w => selectedIds.has(w.id))
     try {
         await api.words.batchDeleteDirect(ids)
+        deleteTtsCacheForWords(wordsToDelete, customSources)
         ids.forEach(id => {
             draftsMap.delete(id)
             originalsMap.delete(id)
@@ -374,7 +385,7 @@ async function handleBatchDelete() {
         emit('batchDelete', ids)
     } catch (err) {
         log.error('批量删除失败:', err)
-        alert('批量删除失败，请重试。')
+        toast.error('批量删除失败，请重试。')
     }
 }
 
@@ -477,6 +488,19 @@ function refreshDraftFromWord(word: Word): void {
     draftsVersion.value++
 }
 
+/** 别处更新了这个词：没改过的格子跟着变，正在编辑、还没保存的格子保留 */
+function mergeIntoDraft(word: Word): void {
+    const draft = draftsMap.get(word.id)
+    const original = originalsMap.get(word.id)
+    if (!draft || !original) return
+    const latest = wordToDraft(word)
+    for (const key of Object.keys(latest)) {
+        if (draft[key] === original[key]) draft[key] = latest[key]
+    }
+    originalsMap.set(word.id, latest)
+    draftsVersion.value++
+}
+
 function isCellDirty(id: number, field: string): boolean {
     void draftsVersion.value
     const d = draftsMap.get(id)
@@ -510,9 +534,9 @@ function setFlag(id: number, key: string, checked: boolean): void {
     if (d) d[key] = checked ? 1 : 0
 }
 
-function buildPatch(id: number): Partial<UpdateWordPayload> {
-    const d = draftsMap.get(id)!
-    const o = originalsMap.get(id)!
+function buildPatch(word: Word): Partial<UpdateWordPayload> {
+    const d = draftsMap.get(word.id)!
+    const o = originalsMap.get(word.id)!
     const patch: Partial<UpdateWordPayload> = {}
 
     if (d.word !== o.word) patch.word = d.word.trim()
@@ -543,26 +567,20 @@ function buildPatch(id: number): Partial<UpdateWordPayload> {
         patch.spell_next_review = (d.spell_next_review as string) || undefined
     }
 
-    const defChanged =
-        d.phoneticUs !== o.phoneticUs ||
-        d.phoneticUk !== o.phoneticUk ||
-        d.definitionsText !== o.definitionsText ||
-        d.examplesText !== o.examplesText
+    const phoneticChanged = d.phoneticUs !== o.phoneticUs || d.phoneticUk !== o.phoneticUk
+    const definitionsChanged = d.definitionsText !== o.definitionsText
+    const examplesChanged = d.examplesText !== o.examplesText
 
-    if (defChanged) {
-        const wordText = (patch.word ?? d.word).trim()
-        const phonetic: DefinitionObject['phonetic'] = {}
-        const us = (d.phoneticUs as string).trim()
-        const uk = (d.phoneticUk as string).trim()
-        if (us) phonetic.us = us
-        if (uk) phonetic.uk = uk
-
-        const definition: DefinitionObject = {
-            phonetic: us || uk ? phonetic : undefined,
-            definitions: parseDefinitions(d.definitionsText as string),
-            examples: parseExamples(d.examplesText as string),
+    if (phoneticChanged || definitionsChanged || examplesChanged) {
+        // definition 是整列覆盖写入：以原值为底只换改过的部分，表格没展示的字段（如 IPA 音标）才不会丢
+        const definition: DefinitionObject = { ...stripBoldFromDefinition(word.definition ?? {}) }
+        if (phoneticChanged) {
+            const phonetic = { ...definition.phonetic, us: d.phoneticUs.trim(), uk: d.phoneticUk.trim() }
+            definition.phonetic = Object.fromEntries(Object.entries(phonetic).filter(([, value]) => value))
         }
-        patch.definition = applyBoldToDefinition(definition, wordText)
+        if (definitionsChanged) definition.definitions = parseDefinitions(d.definitionsText)
+        if (examplesChanged) definition.examples = parseExamples(d.examplesText)
+        patch.definition = applyBoldToDefinition(definition, (patch.word ?? d.word).trim())
     }
     return patch
 }
@@ -602,15 +620,17 @@ async function saveAll(): Promise<void> {
     // Save dirty existing rows
     const ids = [...dirtyIds.value].filter(id => !duplicateIds.has(id))
     if (ids.length > 0) {
-        const sourceOf = (id: number) => props.filteredWords.find(w => w.id === id)?.source
-        const items = ids.map(id => ({ id, patch: buildPatch(id), source: sourceOf(id) }))
+        // 从全量里取：编辑后可能换过筛选条件，待保存的行不一定还在 filteredWords 里
+        const dirty = new Set(ids)
+        const items = props.allWords.filter(w => dirty.has(w.id)).map(word => ({ word, patch: buildPatch(word) }))
 
         await concurrentMap(
             items,
-            async ({ id, patch, source }) => {
+            async ({ word: { id, source }, patch }) => {
                 savingIds.add(id)
                 try {
                     const updated = await api.words.updateWordDirect(id, patch, langOfSource(source))
+                    failedIds.delete(id) // 上一次尝试可能失败过（concurrentMap 会重试）
                     refreshDraftFromWord(updated)
                     emit('saved', updated)
                     return updated
@@ -629,13 +649,13 @@ async function saveAll(): Promise<void> {
 
     saving.value = false
     if (failedIds.size > 0) {
-        alert(`${failedIds.size} 个单词保存失败，已保留在表格中以便重试。`)
+        toast.warning(`${failedIds.size} 个单词保存失败，已保留在表格中以便重试。`)
     }
 }
 
-function resetAll(): void {
+async function resetAll(): Promise<void> {
     if (dirtyIds.value.length === 0) return
-    if (!confirm(`确定撤销 ${dirtyIds.value.length} 项变更？`)) return
+    if (!(await confirm(`确定撤销 ${dirtyIds.value.length} 项变更？`))) return
     for (const id of dirtyIds.value) {
         const d = draftsMap.get(id)
         const o = originalsMap.get(id)
@@ -806,13 +826,17 @@ const visibleWords = computed(() =>
     props.filteredWords.slice(0, renderCount.value),
 )
 
-watch(
-    () => [props.filteredWords.length, props.searchQuery],
-    () => {
-        renderCount.value = RENDER_BATCH
-        selectedIds.clear()
-    },
-)
+watch(() => props.filterKey, () => {
+    renderCount.value = RENDER_BATCH
+    selectedIds.clear()
+})
+
+// 条件没变，但单词更新后可能不再符合筛选：看不见的行不能留在勾选里，否则会被批量删除带上
+watch(() => props.filteredWords, (words) => {
+    if (selectedIds.size === 0) return
+    const visible = new Set(words.map(w => w.id))
+    for (const id of selectedIds) if (!visible.has(id)) selectedIds.delete(id)
+})
 
 onMounted(() => {
     observer = new IntersectionObserver(entries => {
@@ -844,14 +868,9 @@ function handleBeforeUnload(e: BeforeUnloadEvent): void {
     }
 }
 
-function syncWord(updated: Word): void {
-    if (draftsMap.has(updated.id)) {
-        refreshDraftFromWord(updated)
-    }
-}
 
 defineExpose({
-    syncWord,
+    syncWord: mergeIntoDraft,
     hasUnsaved: () => dirtyIds.value.length > 0 || newRows.value.length > 0,
 })
 </script>
@@ -1350,7 +1369,7 @@ defineExpose({
     inset: 0;
     background: rgba(26, 32, 44, 0.35);
     backdrop-filter: blur(2px);
-    z-index: 1000;
+    z-index: var(--z-modal);
     display: flex;
     align-items: center;
     justify-content: center;

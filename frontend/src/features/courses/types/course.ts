@@ -15,6 +15,8 @@ export interface CourseConfig {
   ttsLang: string
   /** 课程 URL 前缀（如 '/uk'） */
   basePath: string
+  /** 返回课程目录时写入 localStorage.activeTab 的值（如 'course-uk'） */
+  tabId: string
   /** CSS data-course 属性值 */
   theme: string
   /** 单词 CSS 类名 */

@@ -1,6 +1,6 @@
 # 阿里云部署 Python 依赖（后端关系生成服务）
 Flask==3.1.2
-Flask-CORS==4.0.1
+Flask-CORS>=6.0.0
 SQLAlchemy==2.0.43
 psycopg2-binary==2.9.9
 python-dotenv>=1.0.0
@@ -8,3 +8,6 @@ PyJWT>=2.8.0,<3.0
 cryptography>=41.0.0
 nltk>=3.8.1
 requests>=2.31
+# 生产 WSGI 服务器（systemd 经 gunicorn 跑后端）。floor 版本即可重建可运行环境；
+# 如需与线上完全一致，按服务器实际版本精确 pin（见部署命令清单 1.6）
+gunicorn>=21.2.0

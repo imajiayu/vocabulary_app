@@ -37,19 +37,19 @@ Flask 后端 — 关系生成 + TTS 缓存 + 外部 AI 代理（LLM/STT/TTS）�
 |------|------|
 | `app.py` | Flask 入口（CORS 来源限制、请求体大小限制 10MB、健康检查含活跃任务数） |
 | `api/ai.py` | 外部 AI 代理（LLM chat 同步+流式 / STT / TTS），上游 API key 只在本端；上游状态码经 `_proxy_status` 处理：4xx 透传、5xx 归一 502，流式则塞进 SSE 错误帧的 `status` 字段 |
-| `tests/` | pytest（AI 代理状态码契约，配合前端 `__tests__/ai-image-fallback.test.ts`） |
+| `tests/` | pytest：AI 代理状态码契约（配合前端 `ai-image-fallback.test.ts`）、生成器增量=全量、任务调度、错误处理 |
 | `api/generation.py` | 关系生成/停止/进度 API（SSE 空闲 5min 超时断开） |
 | `api/tts_cache.py` | TTS 音频缓存保存/删除（base64 → 文件系统，路径遍历防护） |
 | `generators/` | 5种关系生成器（synonym, antonym, root, confused, topic） |
 | `generators/base.py` | BaseGenerator 基类（进度回调 + 停止信号 + 增量保存，flush_threshold 可配置） |
 | `generators/data.py` | 统一数据源（反义词对、词根、易混淆词） |
 | `generators/wordnet_utils.py` | WordNet 公共工具函数（词形还原、同义词查询等） |
-| `services/generation_service.py` | 生成任务管理（线程安全锁 + atexit 优雅关闭 + 已完成任务清理） |
-| `models/word.py` | SQLAlchemy 模型（Word, WordRelation, RelationGenerationLog） |
+| `services/generation_service.py` | 生成任务管理：全进程同一时刻只跑一个，其余为 `queued`；落库失败计入 `save_errors`；收到退出信号先停任务再退出 |
 | `extensions.py` | 数据库 session 管理（显式连接池参数） |
-| `exceptions.py` | 自定义异常 |
 | `middleware/user_context.py` | 用户上下文（JWKS 内置 1h TTL 缓存） |
 | `utils/response.py` | 统一 API 响应：`api_success(data)` / `api_error(msg, status)` |
+| `utils/error_handlers.py` | 全局异常处理：HTTPException 保留原状态码，其余记日志并返回 500 |
+| `../gunicorn.conf.py` | gunicorn 从仓库根自动加载，退出信号的处理在这里；移动位置会失效 |
 
 ## API 端点
 
@@ -99,7 +99,15 @@ source .venv/bin/activate && python -m backend.app
 source .venv/bin/activate && python -m pytest backend/tests/ -q
 ```
 
-不依赖数据库与 JWKS：`conftest.py` 只挂蓝图起最小 Flask 应用，上游 `requests.post` 由 `FakeResponse` 替身接管。
+生成器测试需要 WordNet 语料，首次运行先 `python -m nltk.downloader wordnet`。生产是 Python 3.9，CI 也用 3.9，别用更高版本才有的语法。
+
+不依赖数据库与 JWKS：`conftest.py` 只挂蓝图起最小 Flask 应用，上游 `_session.post` 由 `FakeResponse` 替身接管。
+
+## Edge Functions 测试
+
+```bash
+node --test 'supabase/functions/tests/*.test.mjs'   # 需 Node ≥ 22.18
+```
 
 ## 本地直连数据库（运维 / 数据补录）
 

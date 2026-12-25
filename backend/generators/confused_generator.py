@@ -4,18 +4,14 @@
 
 识别形似义不同的词对（如 angel/angle, affect/effect）。
 """
+from collections import defaultdict
 from difflib import SequenceMatcher
 from typing import Callable, Dict, Optional, Set, Tuple, List
 from threading import Event
 
 from .base import BaseGenerator, GenerationResult
 from .data import confused_pairs
-
-try:
-    from nltk.corpus import wordnet
-    NLTK_AVAILABLE = True
-except ImportError:
-    NLTK_AVAILABLE = False
+from .wordnet_utils import get_synsets, NLTK_AVAILABLE
 
 
 def levenshtein_distance(s1: str, s2: str) -> int:
@@ -37,6 +33,17 @@ def levenshtein_distance(s1: str, s2: str) -> int:
         previous_row = current_row
 
     return previous_row[-1]
+
+
+def _deletion_variants(word: str) -> Set[str]:
+    """
+    删去至多 2 个字符能得到的所有串（含自身）。
+
+    编辑距离 <= 2 的两个词必有公共变体，据此建倒排索引即可直接取到候选，不必两两计算编辑距离。
+    """
+    once = {word[:i] + word[i + 1:] for i in range(len(word))}
+    twice = {v[:i] + v[i + 1:] for v in once for i in range(len(v))}
+    return {word} | once | twice
 
 
 class ConfusedGenerator(BaseGenerator):
@@ -68,8 +75,8 @@ class ConfusedGenerator(BaseGenerator):
         if not NLTK_AVAILABLE:
             return True
 
-        synsets1 = set(wordnet.synsets(word1.lower()))
-        synsets2 = set(wordnet.synsets(word2.lower()))
+        synsets1 = set(get_synsets(word1))
+        synsets2 = set(get_synsets(word2))
 
         if not synsets1 or not synsets2:
             return False
@@ -96,6 +103,10 @@ class ConfusedGenerator(BaseGenerator):
 
         if (w1, w2) in self.classic_confused_pairs:
             return True, 0.95
+
+        # 长度差是编辑距离下界：差 > 2 时编辑距离必 > 2，零成本提前排除
+        if abs(len(w1) - len(w2)) > 2:
+            return False, 0.0
 
         edit_dist = levenshtein_distance(w1, w2)
         if edit_dist > 2:
@@ -136,51 +147,26 @@ class ConfusedGenerator(BaseGenerator):
     ) -> GenerationResult:
         """生成易混淆词关系"""
 
-        unprocessed = [
-            w for w in words
-            if w['id'] not in processed_word_ids and len(w['word']) >= self.min_length
-        ]
+        # 经典词对直接按词查，不受最短词长限制（lose/loose、its/it's）
+        classic_partners: Dict[str, Set[str]] = defaultdict(set)
+        for w1, w2 in self.classic_confused_pairs:
+            classic_partners[w1].add(w2)
 
-        if not unprocessed:
-            return GenerationResult(stats={'skipped': True})
+        ids_by_variant: Dict[str, List[int]] = defaultdict(list)
+        for w in words:
+            if len(w['word']) >= self.min_length:
+                for variant in _deletion_variants(w['word'].lower()):
+                    ids_by_variant[variant].append(w['id'])
 
-        # 所有满足长度要求的词作为候选（含已处理），确保新词能和旧词比较
-        all_candidates = [w for w in words if len(w['word']) >= self.min_length]
+        def candidates(word: Dict) -> Set[int]:
+            text = word['word'].lower()
+            found = {word_index[p] for p in classic_partners.get(text, ()) if p in word_index}
+            if len(text) >= self.min_length:
+                for variant in _deletion_variants(text):
+                    found.update(ids_by_variant[variant])
+            return found
 
-        total_found = 0
-        skipped_existing = 0
-        stats_by_type = {'classic': 0, 'computed': 0}
-
-        for i, w1 in enumerate(unprocessed):
-            if self._is_stopped():
-                break
-
-            found_count = 0
-
-            for w2 in all_candidates:
-                if w1['id'] >= w2['id']:
-                    continue
-
-                is_confused, score = self.calculate_confusion_score(w1['word'], w2['word'])
-
-                if is_confused:
-                    if self._add_relation(w1['id'], w2['id'], score, existing_relations):
-                        found_count += 1
-                        total_found += 1
-                        if (w1['word'].lower(), w2['word'].lower()) in self.classic_confused_pairs:
-                            stats_by_type['classic'] += 1
-                        else:
-                            stats_by_type['computed'] += 1
-                    else:
-                        skipped_existing += 1
-
-            self._add_log(w1['id'], found_count)
-            self._flush()
-            self._report_progress(i + 1, len(unprocessed), total_found)
-
-        return self._finalize({
-            'total_found': total_found,
-            'skipped_existing': skipped_existing,
-            'by_type': stats_by_type,
-            'processed_count': len(unprocessed),
-        })
+        return self._generate_pairs(
+            words, existing_relations, processed_word_ids, candidates,
+            score=lambda lo, hi: self.calculate_confusion_score(lo['word'], hi['word']),
+        )

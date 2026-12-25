@@ -8,7 +8,39 @@
 
 import { supabase } from '@/shared/config/supabase'
 import { getCurrentUserId } from '@/shared/composables/useAuth'
-import type { UserSettings, SourceLang, SourceSpecificSettings } from '@/shared/types'
+import type { UserSettings, SourceLang, SourceSpecificSettings, HotkeySettings, LearningSettings } from '@/shared/types'
+
+/** 单个来源的局部更新：learning 可以只带要改的字段 */
+export type SourceSettingsPatch = Partial<Omit<SourceSpecificSettings, 'learning'>> & {
+  learning?: Partial<LearningSettings>
+}
+
+/** 设置的局部更新，合并规则见 applySettingsPatch */
+export type SettingsPatch = Partial<Omit<UserSettings, 'sourceSettings' | 'sources'>> & {
+  sourceSettings?: Record<string, SourceSettingsPatch>
+  sources?: Partial<UserSettings['sources']>
+}
+
+/** 默认快捷键（单一来源）。复习的左右方向与按钮位置一致：「没记住」在左，「记住了」在右 */
+export const DEFAULT_HOTKEYS: HotkeySettings = {
+  reviewInitial: {
+    remembered: 'ArrowRight',
+    notRemembered: 'ArrowLeft',
+    stopReview: 'ArrowDown',
+    resetTimer: ''
+  },
+  reviewAfter: {
+    wrong: 'ArrowLeft',
+    next: 'ArrowRight'
+  },
+  spelling: {
+    playAudio: 'ArrowLeft',
+    forgot: 'ArrowRight',
+    next: 'Enter',
+    resetInput: '',
+    stopSpell: ''
+  }
+}
 
 // 每个 source 的默认设置
 const _DEFAULT_SOURCE_SETTINGS: SourceSpecificSettings = {
@@ -25,7 +57,7 @@ const _DEFAULT_SOURCE_SETTINGS: SourceSpecificSettings = {
 
 /** 每次返回独立深拷贝，避免共享引用污染 */
 export function createDefaultSourceSettings(): SourceSpecificSettings {
-  return JSON.parse(JSON.stringify(_DEFAULT_SOURCE_SETTINGS))
+  return structuredClone(_DEFAULT_SOURCE_SETTINGS)
 }
 
 // 默认配置
@@ -38,32 +70,18 @@ const DEFAULT_CONFIG: UserSettings = {
     autoPlayAfterAnswer: true
   },
   management: {
-    wordsLoadBatchSize: 200,
     definitionFetchThreads: 3
   },
   sources: {
     customSources: { IELTS: 'en' },
     sourceOrder: ['IELTS']
   },
-  hotkeys: {
-    reviewInitial: {
-      remembered: 'ArrowLeft',
-      notRemembered: 'ArrowRight',
-      stopReview: 'ArrowDown',
-      resetTimer: ''
-    },
-    reviewAfter: {
-      wrong: 'ArrowLeft',
-      next: 'ArrowRight'
-    },
-    spelling: {
-      playAudio: 'ArrowLeft',
-      forgot: 'ArrowRight',
-      next: 'Enter',
-      resetInput: '',
-      stopSpell: ''
-    }
-  }
+  hotkeys: DEFAULT_HOTKEYS
+}
+
+/** 完整默认配置的独立深拷贝：设置页会直接改返回的对象，不能把模块常量交出去 */
+export function createDefaultSettings(): UserSettings {
+  return structuredClone(DEFAULT_CONFIG)
 }
 
 /**
@@ -94,6 +112,25 @@ function deepMerge<T extends object>(base: T, override: Partial<T>): T {
   return result
 }
 
+/**
+ * 把局部更新合进完整配置，写库与更新内存缓存共用同一套规则，不修改入参
+ */
+export function applySettingsPatch(base: UserSettings, patch: SettingsPatch): UserSettings {
+  const { sourceSettings = {}, ...rest } = patch
+  const merged = deepMerge(base, rest as Partial<UserSettings>)
+
+  // aiModels 用"缺键"表示恢复默认，递归合并表达不了删除，必须整体替换
+  if (patch.aiModels) merged.aiModels = { ...patch.aiModels }
+
+  merged.sourceSettings = { ...base.sourceSettings }
+  for (const [source, partial] of Object.entries(sourceSettings)) {
+    merged.sourceSettings[source] = deepMerge(
+      base.sourceSettings[source] ?? createDefaultSourceSettings(),
+      partial as Partial<SourceSpecificSettings>
+    )
+  }
+  return merged
+}
 
 // Edge Function 响应接口
 interface AdjustMaxPrepDaysResponse {
@@ -134,7 +171,7 @@ export class SettingsSupabaseApi {
     if (error) {
       // 没有记录时返回默认配置
       if (error.code === 'PGRST116') {
-        return { ...DEFAULT_CONFIG }
+        return createDefaultSettings()
       }
       throw new Error(`获取设置失败: ${error.message}`)
     }
@@ -143,7 +180,7 @@ export class SettingsSupabaseApi {
     const dbConfig = (data?.config || {}) as any
 
     // 将数据库配置与默认配置合并，确保所有字段存在
-    const merged = deepMerge(DEFAULT_CONFIG, dbConfig as Partial<UserSettings>)
+    const merged = deepMerge(createDefaultSettings(), dbConfig as Partial<UserSettings>)
 
     // sourceSettings 是动态键集合，整体替换而非递归合并（同 customSources）
     if (dbConfig.sourceSettings) {
@@ -196,45 +233,35 @@ export class SettingsSupabaseApi {
 
   /**
    * 更新用户设置（直连 Supabase）
-   * @param settings 要更新的设置（部分更新）
+   *
+   * 读整份 → 合并 → 写整份，自身不防并发；业务代码应走 useSettings().updateSettings，由它排队
+   * @param patch 要更新的设置（部分更新）
    * @param oldSourceSettings 如果传入，会对比每个 source 的 maxPrepDays 是否变小
    */
   static async updateSettings(
-    settings: Partial<UserSettings>,
+    patch: SettingsPatch,
     oldSourceSettings?: Record<string, SourceSpecificSettings>
   ): Promise<UserSettings> {
     const userId = getCurrentUserId()
 
-    // 1. 获取当前配置
-    const currentSettings = await this.getSettings()
-
-    // 2. 合并新配置
-    const mergedConfig = deepMerge(currentSettings, settings)
-
-    // sourceSettings 需要特殊合并：source key 级别浅合并，每个 source 内部 deepMerge
-    if (settings.sourceSettings) {
-      for (const [source, partial] of Object.entries(settings.sourceSettings)) {
-        const current = currentSettings.sourceSettings[source] ?? createDefaultSourceSettings()
-        mergedConfig.sourceSettings[source] = deepMerge(current, partial)
+    // 1. maxPrepDays 变小时先调整单词。必须在读配置之前：改期要跑几秒，
+    //    夹在读和写之间会把这段时间里其它设备写入的设置覆盖回旧值
+    for (const [source, { learning }] of Object.entries(patch.sourceSettings ?? {})) {
+      const oldMaxPrepDays = oldSourceSettings?.[source]?.learning?.maxPrepDays
+      const newMaxPrepDays = learning?.maxPrepDays
+      if (
+        oldMaxPrepDays !== undefined &&
+        newMaxPrepDays !== undefined &&
+        newMaxPrepDays < oldMaxPrepDays
+      ) {
+        await this.adjustMaxPrepDays(newMaxPrepDays, source)
       }
     }
 
-    // 3. 检查是否需要调整单词（per-source maxPrepDays 变小）
-    if (oldSourceSettings && settings.sourceSettings) {
-      for (const [source, newSourceSettings] of Object.entries(settings.sourceSettings)) {
-        const oldMaxPrepDays = oldSourceSettings[source]?.learning?.maxPrepDays
-        const newMaxPrepDays = newSourceSettings.learning?.maxPrepDays
-        if (
-          oldMaxPrepDays !== undefined &&
-          newMaxPrepDays !== undefined &&
-          newMaxPrepDays < oldMaxPrepDays
-        ) {
-          await this.adjustMaxPrepDays(newMaxPrepDays, source)
-        }
-      }
-    }
+    // 2. 合并到当前配置
+    const mergedConfig = applySettingsPatch(await this.getSettings(), patch)
 
-    // 4. 写入前一致性兜底：剔除 sourceSettings 中不在 customSources 里的孤立条目
+    // 3. 写入前一致性兜底：剔除 sourceSettings 中不在 customSources 里的孤立条目
     // 防御：避免 deepMerge 把 base 中的孤立条目持续写回 DB
     const validSourceKeys = new Set(Object.keys(mergedConfig.sources?.customSources ?? {}))
     for (const key of Object.keys(mergedConfig.sourceSettings)) {
@@ -243,7 +270,7 @@ export class SettingsSupabaseApi {
       }
     }
 
-    // 5. 保存到数据库（upsert）
+    // 4. 保存到数据库（upsert）
     const { error } = await supabase
       .from('user_config')
       .upsert({ user_id: userId, config: mergedConfig }, { onConflict: 'user_id' })

@@ -201,9 +201,14 @@ import {
 import CustomSelect from '@/shared/components/CustomSelect.vue'
 import AppIcon, { type IconName } from '@/shared/components/controls/Icons.vue'
 import { useSettings } from '@/shared/composables/useSettings'
-import { invalidateAiModelPrefs } from '@/shared/services/aiModelPrefs'
+import { useToast } from '@/shared/composables/useToast'
+import { logger } from '@/shared/utils/logger'
 
 const { settings, updateSettings } = useSettings()
+const toast = useToast()
+
+/** 非 null 表示有改动等待提交 */
+let saveTimer: number | null = null
 
 // ── 本地反应式副本 ──
 const localTextModels = reactive<Record<string, string>>({})
@@ -222,7 +227,10 @@ syncFromSettings()
 
 watch(
   computed(() => [settings.value?.aiModels, settings.value?.aiSttModel, settings.value?.aiTtsModel]),
-  () => syncFromSettings(),
+  () => {
+    // 去抖窗口里还有没提交的选择，同步会把它冲掉；稍后的保存会带上完整的本地副本
+    if (saveTimer === null) syncFromSettings()
+  },
   { deep: true }
 )
 
@@ -370,10 +378,14 @@ function resetVoice() {
 }
 
 // ── Debounced 自动保存 ──
-let saveTimer: number | null = null
 const SAVE_DEBOUNCE_MS = 300
 
 function scheduleSave() {
+  // 设置加载完成前本地副本是空的，而 aiModels 是整体替换写库，存下去会清掉其它调用方的配置
+  if (!settings.value) {
+    syncFromSettings()
+    return
+  }
   if (saveTimer !== null) window.clearTimeout(saveTimer)
   saveTimer = window.setTimeout(() => {
     saveTimer = null
@@ -387,12 +399,16 @@ async function doSave() {
     const v = (localTextModels[caller] ?? '').trim()
     if (v) textPayload[caller] = v
   }
-  await updateSettings({
-    aiModels: textPayload,
-    aiSttModel: localSttModel.value.trim(),
-    aiTtsModel: localTtsModel.value.trim(),
-  })
-  invalidateAiModelPrefs()
+  try {
+    await updateSettings({
+      aiModels: textPayload,
+      aiSttModel: localSttModel.value.trim(),
+      aiTtsModel: localTtsModel.value.trim(),
+    })
+  } catch (error) {
+    logger.error('保存 AI 模型设置失败:', error)
+    toast.error('AI 模型设置保存失败，已还原')
+  }
 }
 
 onBeforeUnmount(() => {

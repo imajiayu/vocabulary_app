@@ -135,6 +135,13 @@ export function useWordFilters(allWords: Ref<Word[]>) {
     })
   })
 
+  /** 筛选条件的签名：列表据此判断"换了筛选"，而不是看结果数组（任一单词更新都会产生新数组） */
+  const filterKey = computed(() => JSON.stringify([
+    source.value, search.value, reviewStatus.value, spellStatus.value,
+    lapseOnly.value, overdueOnly.value, easePreset.value,
+    dateAddedPreset.value, dateAddedCustom.value, lastReviewPreset.value,
+  ]))
+
   // ── Counts for chips/badges ────────────────────────────
 
   const lapseCounts = computed(() => {
@@ -239,6 +246,7 @@ export function useWordFilters(allWords: Ref<Word[]>) {
 
     // Computed
     filteredWords,
+    filterKey,
     filteredBySource,
     reviewCounts,
     spellCounts,

@@ -83,26 +83,25 @@ export interface ParagraphFeedback {
 }
 
 /**
- * IELTS 评分
+ * IELTS 四个评分维度（taskAchievement 在 Task 2 里对应 Task Response）
+ */
+export type WritingScoreDimension =
+  | 'taskAchievement'
+  | 'coherenceCohesion'
+  | 'lexicalResource'
+  | 'grammaticalRange'
+
+/**
+ * IELTS 评分，整体存进 writing_sessions.scores（JSONB）
  * overall 由前端按 IELTS 官方规则从四项计算（见 shared/services/writing-ai.ts 的 ieltsRoundOverall）。
  * LLM 不再返回 overall 字段。
  */
-export interface WritingScores {
-  taskAchievement: number    // Task 1: Task Achievement / Task 2: Task Response
-  coherenceCohesion: number  // 连贯与衔接
-  lexicalResource: number    // 词汇资源
-  grammaticalRange: number   // 语法范围与准确性
+export interface WritingScores extends Record<WritingScoreDimension, number> {
   overall: number            // 总分（前端计算）
-}
-
-/**
- * 评分详细反馈
- */
-export interface WritingScoreFeedback {
-  taskAchievement: string
-  coherenceCohesion: string
-  lexicalResource: string
-  grammaticalRange: string
+  /** 总结性建议；2026-12 之前评分的会话没有 */
+  summary?: string
+  /** 逐项点评；2026-12 之前评分的会话没有 */
+  feedback?: Partial<Record<WritingScoreDimension, string>>
 }
 
 // ============================================================================
@@ -189,9 +188,6 @@ export const TASK_TIME_LIMITS = {
 } as const
 
 /**
- * 评分维度中文名
- */
-/**
  * 会话状态中文名
  */
 export const SESSION_STATUS_LABELS: Record<WritingSessionStatus, string> = {
@@ -205,12 +201,12 @@ export const SESSION_STATUS_LABELS: Record<WritingSessionStatus, string> = {
 /**
  * 评分维度中文名
  */
-export const SCORE_DIMENSION_LABELS = {
+export const SCORE_DIMENSION_LABELS: Record<WritingScoreDimension, string> = {
   taskAchievement: '任务完成度',
   coherenceCohesion: '连贯与衔接',
   lexicalResource: '词汇资源',
   grammaticalRange: '语法范围与准确性'
-} as const
+}
 
 // ============================================================================
 // 派生判定

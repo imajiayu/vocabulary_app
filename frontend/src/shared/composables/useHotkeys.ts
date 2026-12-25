@@ -6,26 +6,8 @@
 import { computed } from 'vue'
 import type { HotkeySettings } from '@/shared/types'
 import { useSettings } from './useSettings'
-
-const DEFAULT_HOTKEYS: HotkeySettings = {
-  reviewInitial: {
-    remembered: 'ArrowLeft',
-    notRemembered: 'ArrowRight',
-    stopReview: 'ArrowDown',
-    resetTimer: ''
-  },
-  reviewAfter: {
-    wrong: 'ArrowLeft',
-    next: 'ArrowRight'
-  },
-  spelling: {
-    playAudio: 'ArrowLeft',
-    forgot: 'ArrowRight',
-    next: 'Enter',
-    resetInput: '',
-    stopSpell: ''
-  }
-}
+// 默认快捷键单一来源（与 DEFAULT_CONFIG 共用），避免双份维护漂移
+import { DEFAULT_HOTKEYS } from '@/shared/api/settings-supabase'
 
 export function useHotkeys() {
   const { settings, loadSettings } = useSettings()

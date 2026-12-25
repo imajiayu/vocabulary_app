@@ -9,60 +9,49 @@
     </header>
 
     <div class="score-breakdown">
-      <div
-        v-for="(score, key) in dimensionScores"
-        :key="key"
-        class="score-item"
-      >
+      <div v-for="key in DIMENSIONS" :key="key" class="score-item">
         <div class="score-info">
-          <span class="score-name">{{ getDimensionLabel(key) }}</span>
-          <span class="score-band">{{ score }}</span>
+          <span class="score-name">{{ SCORE_DIMENSION_LABELS[key] }}</span>
+          <span class="score-band">{{ scores[key] }}</span>
         </div>
         <div class="score-bar">
           <div
             class="score-fill"
-            :style="{ width: `${(score / 9) * 100}%` }"
-            :class="getScoreClass(score)"
+            :style="{ width: `${(scores[key] / 9) * 100}%` }"
+            :class="getScoreClass(scores[key])"
           ></div>
         </div>
+        <div
+          v-if="scores.feedback?.[key]"
+          class="score-comment markdown-content"
+          v-html="formatMarkdown(scores.feedback[key])"
+        ></div>
       </div>
     </div>
 
-    <div v-if="summary" class="feedback-detail">
-      <h4 class="detail-title">详细反馈</h4>
-      <div class="detail-content markdown-content" v-html="formatMarkdown(summary || '')"></div>
+    <div v-if="scores.summary" class="feedback-detail">
+      <h4 class="detail-title">总结</h4>
+      <div class="detail-content markdown-content" v-html="formatMarkdown(scores.summary)"></div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
-import type { WritingScores } from '@/shared/types/writing'
+import type { WritingScoreDimension, WritingScores } from '@/shared/types/writing'
 import { SCORE_DIMENSION_LABELS } from '@/shared/types/writing'
 import { formatMarkdown } from '@/shared/utils/markdown'
 
-const props = defineProps<{
+defineProps<{
   scores: WritingScores
-  summary: string | null
 }>()
 
-const dimensionScores = computed(() => ({
-  taskAchievement: props.scores.taskAchievement,
-  coherenceCohesion: props.scores.coherenceCohesion,
-  lexicalResource: props.scores.lexicalResource,
-  grammaticalRange: props.scores.grammaticalRange
-}))
-
-function getDimensionLabel(key: string): string {
-  return SCORE_DIMENSION_LABELS[key as keyof typeof SCORE_DIMENSION_LABELS] || key
-}
+const DIMENSIONS = Object.keys(SCORE_DIMENSION_LABELS) as WritingScoreDimension[]
 
 function getScoreClass(score: number): string {
   if (score >= 7) return 'score-high'
   if (score >= 6) return 'score-mid'
   return 'score-low'
 }
-
 </script>
 
 <style src="@/shared/styles/markdown-content.css"></style>
@@ -196,6 +185,7 @@ function getScoreClass(score: number): string {
 }
 
 /* markdown styles: inherits from markdown-content.css */
+.score-comment,
 .detail-content {
   font-family: var(--font-serif);
   font-size: 13px;
@@ -204,14 +194,17 @@ function getScoreClass(score: number): string {
 }
 
 /* Score-specific overrides */
+.score-comment :deep(strong),
 .detail-content :deep(strong) {
   color: rgba(250, 247, 242, 0.85);
 }
 
+.score-comment :deep(em),
 .detail-content :deep(em) {
   color: rgba(250, 247, 242, 0.45);
 }
 
+.score-comment :deep(p),
 .detail-content :deep(p) {
   margin: 0 0 10px;
 }
@@ -227,10 +220,6 @@ function getScoreClass(score: number): string {
 
   .overall-score {
     width: 100%;
-  }
-
-  .scores-grid {
-    grid-template-columns: 1fr;
   }
 }
 </style>

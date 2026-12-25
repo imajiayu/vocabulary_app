@@ -10,6 +10,8 @@
 export interface Lesson {
   title: string
   objective?: string
+  /** 可选课前引言（如"上节回顾"），渲染在学习目标之后、正文之前 */
+  intro?: string
   sections: Section[]
 }
 

@@ -93,10 +93,10 @@ defineProps({
     /* 主渐变：深琥珀/金色调 */
     linear-gradient(
       145deg,
-      #1a1510 0%,
-      #1f1a14 25%,
-      #2a2218 50%,
-      #1a1510 100%
+      var(--color-surface-dark-warm-900) 0%,
+      var(--color-surface-dark-warm-800) 25%,
+      var(--color-surface-dark-warm-700) 50%,
+      var(--color-surface-dark-warm-900) 100%
     );
   position: relative;
   overflow: hidden;

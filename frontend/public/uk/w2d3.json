@@ -93,7 +93,9 @@
     {
       "type": "exercises",
       "heading": "3. 练习题",
-      "preface": "共 <strong>28 道题</strong>，分为 5 组。",
+      "blocks": [
+        { "type": "p", "html": "共 <strong>28 道题</strong>，分为 5 组。" }
+      ],
       "groups": [
         {
           "style": "quiz",

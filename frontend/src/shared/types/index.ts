@@ -135,9 +135,9 @@ export interface SpellingPersistData {
 export interface Question {
   id: number
   question_text: string
-  topic_id?: number
-  topic_title?: string
-  part?: number
+  topic_id: number
+  topic_title: string
+  part: number
 }
 
 export interface TopicGroup {
@@ -174,7 +174,6 @@ export interface LearningSettings {
 }
 
 export interface ManagementSettings {
-  wordsLoadBatchSize: number;
   definitionFetchThreads: number;
 }
 

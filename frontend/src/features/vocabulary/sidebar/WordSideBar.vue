@@ -112,7 +112,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted, onUnmounted, TransitionGroup } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, TransitionGroup } from 'vue'
+import { useClickOutside } from '@/shared/composables/useClickOutside'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import type { Word } from '@/shared/types'
 import WordEditorModal from '@/features/vocabulary/editor/WordEditorModal.vue'
@@ -246,11 +247,10 @@ const openModal = (word: Word) => {
   requestPause()
   wordEditorStore.open(word, false, props.mode || '')
 
-  wordEditorStore.onClose((finalWord: Word | undefined) => {
-    if (finalWord) {
-      emit('sidebarWordChange', finalWord)
-    }
-    releasePause()
+  wordEditorStore.onClose(releasePause)
+
+  wordEditorStore.onWordUpdated((updatedWord: Word) => {
+    emit('sidebarWordChange', updatedWord)
   })
 
   wordEditorStore.onWordDeleted((wordId: number) => {
@@ -312,21 +312,13 @@ watch(
 )
 
 // Click outside → 收起移动端面板
-const handleDocumentClick = (e: MouseEvent) => {
-  if (isCollapsed.value || !mobileSidebarRef.value) return
-  if (!mobileSidebarRef.value.contains(e.target as Node)) {
-    isCollapsed.value = true
-  }
-}
+useClickOutside(mobileSidebarRef, () => { isCollapsed.value = true }, {
+  enabled: () => !isCollapsed.value
+})
 
 // Lifecycle
 onMounted(() => {
   setTimeout(() => isLapseMode.value ? scrollToTop() : scrollToBottom(), 100)
-  document.addEventListener('click', handleDocumentClick)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleDocumentClick)
 })
 </script>
 

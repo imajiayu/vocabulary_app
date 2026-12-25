@@ -16,7 +16,7 @@
       <!-- 第一行：添加单词输入框 -->
       <div class="input-group">
         <div class="input-with-clear">
-          <input v-model="word" @keydown.enter="handleSubmit" type="text" placeholder="请输入要添加的单词..." class="word-input"
+          <input v-model="word" @keydown.enter="!isImeEnter($event) && handleSubmit()" type="text" placeholder="请输入要添加的单词..." class="word-input"
             :disabled="isLoading" ref="inputRef" />
           <button v-if="word.trim()" @click="word = ''" class="clear-button" type="button">
             ×
@@ -63,7 +63,7 @@
             <input
               v-model="lookupWord"
               @input="handleLookupInput"
-              @keydown.enter="lookupDefinition"
+              @keydown.enter="!isImeEnter($event) && lookupDefinition()"
               type="text"
               placeholder="在线搜索释义..."
               class="lookup-input"
@@ -132,6 +132,7 @@ import { useSourceSelectionReadOnly } from '@/shared/composables/useSourceSelect
 import { useWordLookup } from './composables/useWordLookup'
 import { useWordImport } from './composables/useWordImport'
 import { logger } from '@/shared/utils/logger'
+import { isImeEnter } from '@/shared/utils/ime'
 
 const log = logger.create('WordInsert')
 

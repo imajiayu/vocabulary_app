@@ -151,7 +151,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, nextTick, watch } from 'vue'
+import { ref, onMounted, nextTick, watch } from 'vue'
+import { useClickOutside } from '@/shared/composables/useClickOutside'
 import { useBreakpoint } from '@/shared/composables/useBreakpoint'
 import Loading from '@/shared/components/feedback/Loading.vue'
 import PartItem from './PartItem.vue'
@@ -160,6 +161,11 @@ import SpeakingImportMenu from './SpeakingImportMenu.vue'
 import type { Question } from '@/shared/types'
 import { createSpeakingContext } from '../composables/useSpeakingContext'
 import { useSpeakingImport } from '../composables/useSpeakingImport'
+import { useToast } from '@/shared/composables/useToast'
+import { useConfirm } from '@/shared/composables/useConfirm'
+
+const toast = useToast()
+const { confirm } = useConfirm()
 
 const props = defineProps<{
   selectQuestionId: number | undefined
@@ -169,12 +175,15 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   (e: 'question-selected', question: Question | null): void
+  (e: 'questions-updated', questions: Question[]): void
   (e: 'sidebar-expanded', expanded: boolean): void
 }>()
 
 // Speaking Context for child components
 const { data } = createSpeakingContext({
-  onQuestionSelected: (question) => emit('question-selected', question)
+  selectedQuestionId: () => props.selectQuestionId,
+  onQuestionSelected: (question) => emit('question-selected', question),
+  onQuestionsUpdated: (questions) => emit('questions-updated', questions)
 })
 const importHandler = useSpeakingImport()
 
@@ -183,29 +192,19 @@ const { isMobile } = useBreakpoint()
 const fileInputRef = ref<HTMLInputElement | null>(null)
 const searchBarRef = ref<InstanceType<typeof SpeakingSearchBar> | null>(null)
 
-// Sidebar toggle
+// 加载 / 清空数据由下方对 props.expanded 的监听统一处理
 function toggleSidebar() {
-  const newExpandedState = !props.expanded
-
-  if (newExpandedState) {
-    data.loadTopics()
-    emit('sidebar-expanded', newExpandedState)
-  } else {
-    data.clearData()
-    setTimeout(() => {
-      emit('sidebar-expanded', newExpandedState)
-    }, 50)
-  }
+  emit('sidebar-expanded', !props.expanded)
 }
 
 async function handleClearQuestions() {
-  if (!confirm('确定要清除所有题目、主题和记录吗？此操作不可恢复！')) return
+  if (!(await confirm({ message: '确定要清除所有题目、主题和记录吗？此操作不可恢复！', danger: true }))) return
   try {
     await data.clearAllQuestions()
     emit('question-selected', null)
-    alert('所有题目已清除')
+    toast.success('所有题目已清除')
   } catch {
-    alert('清除题目失败，请稍后重试')
+    toast.error('清除题目失败，请稍后重试')
   }
 }
 
@@ -219,7 +218,7 @@ async function handleFileSelected(event: Event) {
   const result = await importHandler.handleFileSelected(event, async () => {
     await data.loadTopics()
   })
-  alert(result.message)
+  toast.info(result.message)
 }
 
 // Scroll to question
@@ -241,13 +240,10 @@ function expandToSelectedQuestion(questionId: number | undefined) {
   }
 }
 
-// Click outside handler
-function handleClickOutside(event: MouseEvent) {
-  const target = event.target as HTMLElement
-  if (importHandler.showImportMenu.value && !target.closest('.header-actions')) {
-    importHandler.closeImportMenu()
-  }
-}
+// Click outside → 关闭导入菜单
+useClickOutside('.header-actions', () => importHandler.closeImportMenu(), {
+  enabled: () => importHandler.showImportMenu.value
+})
 
 // Watchers
 watch(() => props.selectQuestionId, (newQuestionId) => {
@@ -277,30 +273,12 @@ watch(() => props.expanded, (newExpanded, oldExpanded) => {
 // Lifecycle
 onMounted(async () => {
   await nextTick()
-  document.addEventListener('click', handleClickOutside)
 
   if (props.expanded) {
     setTimeout(() => data.loadTopics(), 400)
   }
 })
 
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
-
-// Expose methods
-defineExpose({
-  loadTopics: data.loadTopics,
-  toggleSidebar,
-  selectQuestion: (question: Question) => {
-    data.selectQuestion(question)
-    emit('question-selected', question)
-  },
-  clearSelection: () => {
-    data.selectQuestion(null)
-    emit('question-selected', null)
-  }
-})
 </script>
 
 <style scoped>

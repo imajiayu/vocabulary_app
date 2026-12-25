@@ -13,7 +13,7 @@ import {
   calculateSpellingResult,
   persistSpellingResult,
 } from '@/shared/services/wordResultService'
-import { addDays } from '@/shared/utils/date'
+import { addDays, getUtcToday } from '@/shared/utils/date'
 import { findOptimalDay } from '@/shared/core/loadBalancer'
 import { calculateSpellStrength } from '@/shared/core/spellRepetition'
 import { useSettings } from '@/shared/composables/useSettings'
@@ -70,6 +70,67 @@ function updateWordInQueue(wordQueue: Word[], wordId: number, updates: Partial<W
   }
 }
 
+// 辅助：构造"复习重置"通知（EF 走低，ease_factor 变体）。
+// 被 handleMasteredReview 与侧边栏 applyForgetReset 共用，避免逐字复刻通知 blob。
+function buildEaseFactorResetNotification(
+  word: string,
+  easeChange: number,
+  newEaseValue: number,
+  nextReviewDate: string,
+  interval: number,
+  elapsedTime = 0,
+): ReviewNotificationData {
+  return {
+    word,
+    param_type: 'ease_factor',
+    param_change: easeChange,
+    new_param_value: newEaseValue,
+    next_review_date: nextReviewDate,
+    breakdown: {
+      elapsed_time: elapsedTime,
+      remembered: false,
+      score: 0,
+      repetition: 0,
+      interval,
+    },
+  }
+}
+
+// 辅助：构造"拼写重置"通知（strength 归零，spell_strength 变体）。
+// 被 handleSkilledSpelling 与侧边栏 applySpellReset 共用。
+function buildSpellResetNotification(
+  word: string,
+  oldStrength: number,
+  nextReviewDate: string,
+  remembered: boolean,
+): ReviewNotificationData {
+  return {
+    word,
+    param_type: 'spell_strength',
+    param_change: -oldStrength,
+    new_param_value: 0,
+    next_review_date: nextReviewDate,
+    breakdown: {
+      remembered,
+      typed_count: 0,
+      backspace_count: 0,
+      word_length: word.length,
+      avg_key_interval: 0,
+      longest_pause: 0,
+      total_typing_time: 0,
+      audio_requests: 0,
+      accuracy_score: 0,
+      fluency_score: 0,
+      independence_score: 0,
+      weighted_accuracy: 0,
+      weighted_fluency: 0,
+      weighted_independence: 0,
+      total_score: 0,
+      strength_gain: -oldStrength,
+    },
+  }
+}
+
 export function useReviewResult() {
   const { loadSettings } = useSettings()
 
@@ -79,6 +140,9 @@ export function useReviewResult() {
     data: null
   })
   const persistError = ref<string | null>(null)
+  const reportPersistError = (message: string) => {
+    persistError.value = message
+  }
 
   // 负荷缓存：会话内复用
   const reviewLoadsCache = ref<number[] | null>(null)
@@ -210,7 +274,7 @@ export function useReviewResult() {
 
   // === 模式 3：已掌握复习 ===
   const handleMasteredReview = async (ctx: ProcessContext) => {
-    const today = new Date().toISOString().split('T')[0]
+    const today = getUtcToday()
 
     if (ctx.result.remembered) {
       // 记住了：更新 last_review + remember_count
@@ -254,20 +318,10 @@ export function useReviewResult() {
     const easeChange = Math.round((newEaseFactor - ctx.wordForCalc.ease_factor) * 100) / 100
     notification.value = {
       show: true,
-      data: {
-        word: ctx.wordForCalc.word,
-        param_type: 'ease_factor',
-        param_change: easeChange,
-        new_param_value: newEaseFactor,
-        next_review_date: nextReview,
-        breakdown: {
-          elapsed_time: Math.round(ctx.result.elapsed_time ?? 3),
-          remembered: false,
-          score: 0,
-          repetition: 0,
-          interval: chosenDay,
-        }
-      }
+      data: buildEaseFactorResetNotification(
+        ctx.wordForCalc.word, easeChange, newEaseFactor, nextReview, chosenDay,
+        Math.round(ctx.result.elapsed_time ?? 3),
+      ),
     }
 
     await api.words.updateWordDirect(ctx.wordId, updatePayload)
@@ -290,7 +344,7 @@ export function useReviewResult() {
 
     if (!needsReset) {
       // remembered 且 totalScore >= 0.55：只更新 last_spell 检查时间
-      const today = new Date().toISOString().split('T')[0]
+      const today = getUtcToday()
       await api.words.updateWordDirect(ctx.wordId, { last_spell: today })
       return
     }
@@ -302,7 +356,7 @@ export function useReviewResult() {
       )
     }
 
-    const today = new Date().toISOString().split('T')[0]
+    const today = getUtcToday()
     const { chosenDay } = findOptimalDay({
       baseInterval: 1,
       // fallback 100，与 wordResultService 普通拼写路径的默认上限对齐
@@ -324,31 +378,9 @@ export function useReviewResult() {
     const oldStrength = ctx.wordForCalc.spell_strength ?? 0
     notification.value = {
       show: true,
-      data: {
-        word: ctx.wordForCalc.word,
-        param_type: 'spell_strength',
-        param_change: -oldStrength,
-        new_param_value: 0,
-        next_review_date: nextSpellReview,
-        breakdown: {
-          remembered: ctx.result.remembered,
-          typed_count: 0,
-          backspace_count: 0,
-          word_length: ctx.wordForCalc.word.length,
-          avg_key_interval: 0,
-          longest_pause: 0,
-          total_typing_time: 0,
-          audio_requests: 0,
-          accuracy_score: 0,
-          fluency_score: 0,
-          independence_score: 0,
-          weighted_accuracy: 0,
-          weighted_fluency: 0,
-          weighted_independence: 0,
-          total_score: 0,
-          strength_gain: -oldStrength,
-        }
-      }
+      data: buildSpellResetNotification(
+        ctx.wordForCalc.word, oldStrength, nextSpellReview, ctx.result.remembered,
+      ),
     }
 
     await api.words.updateWordDirect(ctx.wordId, updatePayload)
@@ -360,10 +392,8 @@ export function useReviewResult() {
     result: { is_spelling: boolean; remembered: boolean; elapsed_time?: number; spelling_data?: SpellingData },
     mode: ReviewMode,
     currentSource: string,
-    globalIndex: number,
     wordQueue: Word[],
-    wordId: number,
-    debouncedUpdateProgressIndex: (idx: number) => void
+    wordId: number
   ) => {
     try {
       const userSettings = await loadSettings()
@@ -383,45 +413,85 @@ export function useReviewResult() {
       }
 
       api.stats.invalidateCache(ctx.source)
-      debouncedUpdateProgressIndex(globalIndex)
     } catch (err) {
-      persistError.value = '结果保存失败，请检查网络连接后重试'
+      reportPersistError(`「${wordForCalc.word}」的结果未保存，下次会话会再次出现`)
       log.error('Failed to calculate/persist result:', err)
     }
   }
 
-  const stopReviewWordNonLapse = (
+  // 非 lapse 路径的「停止复习/拼写」：两者只差更新的字段，参数化收敛
+  const stopWordNonLapse = (
+    field: 'stop_review' | 'stop_spell',
     wordId: number,
-    wordQueue: Ref<Word[]>,
-    debouncedUpdateProgressIndex: (idx: number) => void,
-    getGlobalIndex: () => number
+    wordQueue: Ref<Word[]>
   ) => {
-    api.words.updateWordDirect(wordId, { stop_review: 1 })
+    api.words.updateWordDirect(wordId, { [field]: 1 } as { stop_review?: number; stop_spell?: number })
       .then((updatedWord) => {
         const index = wordQueue.value.findIndex(w => w.id === updatedWord.id)
         if (index !== -1) {
           wordQueue.value[index] = updatedWord
         }
-        debouncedUpdateProgressIndex(getGlobalIndex())
       })
-      .catch(log.error)
+      .catch((err) => {
+        const action = field === 'stop_review' ? '不再复习' : '不再拼写'
+        reportPersistError(`「${action}」未保存，该词下次会话会再次出现`)
+        log.error('Failed to stop word:', err)
+      })
   }
 
-  const stopSpellWordNonLapse = (
+  // === 侧边栏「忘记 / 拼写重置」收尾：原在 ReviewPage 复刻队列/负荷/通知，收回 store 统一口径 ===
+  // updatedWord 已由调用方（WordSidebar）算好并持久化，这里只做内存态收尾。
+  const applyForgetReset = (
     wordId: number,
-    wordQueue: Ref<Word[]>,
-    debouncedUpdateProgressIndex: (idx: number) => void,
-    getGlobalIndex: () => number
+    updatedWord: Word,
+    scheduledDay: number,
+    mode: ReviewMode,
+    wordQueue: Word[],
   ) => {
-    api.words.updateWordDirect(wordId, { stop_spell: 1 })
-      .then((updatedWord) => {
-        const index = wordQueue.value.findIndex(w => w.id === updatedWord.id)
-        if (index !== -1) {
-          wordQueue.value[index] = updatedWord
-        }
-        debouncedUpdateProgressIndex(getGlobalIndex())
-      })
-      .catch(log.error)
+    wordResults.value.set(wordId, false)
+
+    // 在替换队列前用旧 ease_factor 算变化量
+    const queueWord = wordQueue.find(w => w.id === wordId)
+    const oldEaseFactor = queueWord?.ease_factor ?? updatedWord.ease_factor
+    const easeChange = Math.round((updatedWord.ease_factor - oldEaseFactor) * 100) / 100
+
+    const index = wordQueue.findIndex(w => w.id === wordId)
+    if (index !== -1) wordQueue[index] = updatedWord
+
+    if (mode === 'mode_review') {
+      incrementLoadsCache(reviewLoadsCache.value, scheduledDay - 1)
+      notification.value = {
+        show: true,
+        data: buildEaseFactorResetNotification(
+          updatedWord.word, easeChange, updatedWord.ease_factor, updatedWord.next_review, scheduledDay,
+        ),
+      }
+    }
+  }
+
+  const applySpellReset = (
+    wordId: number,
+    updatedWord: Word,
+    scheduledDay: number,
+    mode: ReviewMode,
+    wordQueue: Word[],
+  ) => {
+    // 在替换队列前取旧 spell_strength
+    const queueWord = wordQueue.find(w => w.id === wordId)
+    const oldStrength = queueWord?.spell_strength ?? 0
+
+    const index = wordQueue.findIndex(w => w.id === wordId)
+    if (index !== -1) wordQueue[index] = updatedWord
+
+    if (mode === 'mode_spelling') {
+      incrementLoadsCache(spellLoadsCache.value, scheduledDay - 1)
+      notification.value = {
+        show: true,
+        data: buildSpellResetNotification(
+          updatedWord.word, oldStrength, updatedWord.spell_next_review ?? '', false,
+        ),
+      }
+    }
   }
 
   const reset = () => {
@@ -447,14 +517,16 @@ export function useReviewResult() {
     wordResults,
     notification,
     persistError,
+    reportPersistError,
     reviewLoadsCache,
     spellLoadsCache,
     spellWeakWords,
     sessionStats,
     closeNotification,
     processNonLapseResult,
-    stopReviewWordNonLapse,
-    stopSpellWordNonLapse,
+    stopWordNonLapse,
+    applyForgetReset,
+    applySpellReset,
     reset,
   }
 }

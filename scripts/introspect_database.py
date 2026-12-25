@@ -2,14 +2,17 @@
 """
 Database Introspection Script
 
-Extracts schema information directly from Supabase PostgreSQL,
-outputting both JSON and Markdown documentation.
+Extracts schema information directly from Supabase PostgreSQL and prints it as Markdown,
+for comparing against docs/database-schema.md. That document is maintained by hand (it explains
+the reasoning behind the schema), so never write this output over it.
 
 Usage:
-    python -m scripts.introspect_database [--output-dir DIR]
+    python -m scripts.introspect_database                    # Markdown to stdout
+    python -m scripts.introspect_database --output-dir DIR   # database-schema.{json,md} in DIR
 """
 
 import os
+import sys
 import json
 import argparse
 from datetime import datetime
@@ -376,15 +379,20 @@ def generate_markdown(schema: dict) -> str:
     return "\n".join(lines)
 
 
+def log(message: str):
+    """Progress goes to stderr so that stdout only carries the Markdown."""
+    print(message, file=sys.stderr)
+
+
 def main():
     parser = argparse.ArgumentParser(description="Introspect Supabase database schema")
-    parser.add_argument("--output-dir", default="docs", help="Output directory for generated files")
+    parser.add_argument("--output-dir", help="Write JSON and Markdown files here instead of printing to stdout")
     args = parser.parse_args()
 
-    print("Connecting to database...")
+    log("Connecting to database...")
     engine = get_connection()
 
-    print("Querying tables...")
+    log("Querying tables...")
     tables = query_tables(engine)
 
     # Enrich tables with columns, constraints, indexes
@@ -393,27 +401,27 @@ def main():
         table["constraints"] = query_constraints(engine, table["name"])
         table["indexes"] = query_indexes(engine, table["name"])
 
-    print(f"Found {len(tables)} tables")
+    log(f"Found {len(tables)} tables")
 
-    print("Querying views...")
+    log("Querying views...")
     views = query_views(engine)
-    print(f"Found {len(views)} views")
+    log(f"Found {len(views)} views")
 
-    print("Querying RLS policies...")
+    log("Querying RLS policies...")
     rls_policies = query_rls_policies(engine)
-    print(f"Found {len(rls_policies)} RLS policies")
+    log(f"Found {len(rls_policies)} RLS policies")
 
-    print("Querying triggers...")
+    log("Querying triggers...")
     triggers = query_triggers(engine)
-    print(f"Found {len(triggers)} triggers")
+    log(f"Found {len(triggers)} triggers")
 
-    print("Querying functions...")
+    log("Querying functions...")
     functions = query_functions(engine)
-    print(f"Found {len(functions)} functions")
+    log(f"Found {len(functions)} functions")
 
-    print("Scanning Edge Functions...")
+    log("Scanning Edge Functions...")
     edge_functions = scan_edge_functions()
-    print(f"Found {len(edge_functions)} Edge Functions")
+    log(f"Found {len(edge_functions)} Edge Functions")
 
     # Build schema object
     schema = {
@@ -426,23 +434,26 @@ def main():
         "edge_functions": edge_functions,
     }
 
-    # Ensure output directory exists
+    markdown = generate_markdown(schema)
+    if not args.output_dir:
+        print(markdown)
+        return
+
     os.makedirs(args.output_dir, exist_ok=True)
 
     # Write JSON output
     json_path = os.path.join(args.output_dir, "database-schema.json")
     with open(json_path, "w") as f:
         json.dump(schema, f, indent=2, default=str)
-    print(f"Written: {json_path}")
+    log(f"Written: {json_path}")
 
     # Write Markdown output
     md_path = os.path.join(args.output_dir, "database-schema.md")
-    markdown = generate_markdown(schema)
     with open(md_path, "w") as f:
         f.write(markdown)
-    print(f"Written: {md_path}")
+    log(f"Written: {md_path}")
 
-    print("Done!")
+    log("Done!")
 
 
 if __name__ == "__main__":

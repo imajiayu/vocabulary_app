@@ -180,6 +180,15 @@ describe('getParagraphFeedback — 段落对齐', () => {
     expect(result[0].improved).toBe('A+')
   })
 
+  it.each([
+    ['有标注', [{ quote: 'bad', message: '拼写' }]],
+    ['无标注', []],
+  ])('只有一段时模型直接返回单个对象（%s）→ 当作该段的反馈', async (_label, issues) => {
+    callAIMock.mockResolvedValue(JSON.stringify({ index: 1, improved: 'A better one.', issues, changed: true }))
+    const result = await getParagraphFeedback('题目', 'A bad one.', 2)
+    expect(result).toEqual([{ improved: 'A better one.', issues, changed: true }])
+  })
+
   it('把大纲注入 prompt；无大纲时用占位符', async () => {
     callAIMock.mockResolvedValue(JSON.stringify([{ index: 1, improved: 'A', notes: 'n' }]))
 
@@ -209,12 +218,47 @@ describe('getFinalScores — 评分与 prompt 注入', () => {
 
   it('overall 由前端按 IELTS 规则计算（不取 LLM）', async () => {
     callAIMock.mockResolvedValue(validScores)
-    const { scores, summary } = await getFinalScores('题目', 'one two three', 2)
+    const scores = await getFinalScores('题目', 'one two three', 2)
 
     // avg = (7+6+6.5+6)/4 = 6.375 → 6.5
     expect(scores.overall).toBe(6.5)
     expect(scores.taskAchievement).toBe(7)
-    expect(summary).toBe('总评')
+    expect(scores.summary).toBe('总评')
+  })
+
+  const reply = (scores: Record<string, unknown>, extra: object = {}) =>
+    callAIMock.mockResolvedValue(JSON.stringify({ scores, ...extra }))
+
+  it('保留四项点评', async () => {
+    reply(
+      { taskAchievement: 6, coherenceCohesion: 6, lexicalResource: 6, grammaticalRange: 6 },
+      { feedback: { taskResponse: '论证不足', coherenceCohesion: '衔接好', lexicalResource: '', grammaticalRange: 3 } }
+    )
+    const { feedback } = await getFinalScores('题目', 'a', 2)
+    expect(feedback).toEqual({ taskAchievement: '论证不足', coherenceCohesion: '衔接好' })
+  })
+
+  it('第一项写成 taskResponse 时照常取分', async () => {
+    reply({ taskResponse: 7, coherenceCohesion: 7, lexicalResource: 7, grammaticalRange: 7 })
+    const scores = await getFinalScores('题目', 'a', 2)
+    expect(scores).toMatchObject({ taskAchievement: 7, overall: 7 })
+  })
+
+  it('分数是字符串、不在 0.5 刻度上或越界时归一', async () => {
+    reply({ taskAchievement: '6', coherenceCohesion: '6.5', lexicalResource: 7.2, grammaticalRange: 10 })
+    const scores = await getFinalScores('题目', 'a', 2)
+    expect(scores).toMatchObject({
+      taskAchievement: 6, coherenceCohesion: 6.5, lexicalResource: 7, grammaticalRange: 9, overall: 7,
+    })
+  })
+
+  it.each([
+    ['缺一项', { coherenceCohesion: 6, lexicalResource: 6, grammaticalRange: 6 }],
+    ['为 null', { taskAchievement: null, coherenceCohesion: 6, lexicalResource: 6, grammaticalRange: 6 }],
+    ['不是数字', { taskAchievement: '良好', coherenceCohesion: 6, lexicalResource: 6, grammaticalRange: 6 }],
+  ])('分项%s → 抛格式错误，不产出 0 分', async (_label, scores) => {
+    reply(scores)
+    await expect(getFinalScores('题目', 'a', 2)).rejects.toThrow('AI 评分格式错误')
   })
 
   it('Task 1 选 TASK1 rubric + 下限 150；不含 Task 2 标记', async () => {

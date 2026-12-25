@@ -4,6 +4,7 @@
       <div
         v-if="modelValue"
         class="modal-overlay"
+        :style="{ zIndex: `var(--z-${layer})` }"
         @click.self="closeOnOverlay && close()"
       >
         <div
@@ -12,6 +13,8 @@
           role="dialog"
           :aria-modal="true"
           :aria-labelledby="titleId"
+          tabindex="-1"
+          @keydown.stop="handleKeydown"
         >
           <!-- 头部 -->
           <header v-if="$slots.header || title" class="modal__header">
@@ -56,8 +59,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, onUnmounted } from 'vue'
-import { lockScroll, unlockScroll } from '@/shared/utils/scrollLock'
+import { nextTick, ref, watch } from 'vue'
+import { useOverlayLock } from '@/shared/composables/useOverlayLock'
 
 interface Props {
   modelValue: boolean
@@ -66,13 +69,16 @@ interface Props {
   closable?: boolean
   closeOnOverlay?: boolean
   closeOnEsc?: boolean
+  /** 所在层级，对应 tokens.css 的 --z-* */
+  layer?: 'modal' | 'confirm'
 }
 
 const props = withDefaults(defineProps<Props>(), {
   size: 'md',
   closable: true,
   closeOnOverlay: true,
-  closeOnEsc: true
+  closeOnEsc: true,
+  layer: 'modal'
 })
 
 const emit = defineEmits<{
@@ -88,32 +94,40 @@ const close = () => {
   emit('close')
 }
 
-// 锁定滚动（引用计数，支持嵌套 Modal）
-watch(() => props.modelValue, (open) => {
-  if (open) {
-    lockScroll()
-  } else {
-    unlockScroll()
-  }
-})
+useOverlayLock(() => props.modelValue)
 
-// ESC 关闭
-const handleEsc = (e: KeyboardEvent) => {
-  if (props.closeOnEsc && e.key === 'Escape' && props.modelValue) {
+// 打开时焦点进入对话框（优先落在带 data-autofocus 的元素上），关闭时还给触发元素
+let returnFocusTo: HTMLElement | null = null
+watch(() => props.modelValue, async (open) => {
+  if (open) {
+    returnFocusTo = document.activeElement as HTMLElement | null
+    await nextTick()
+    const modal = modalRef.value
+    ;(modal?.querySelector<HTMLElement>('[data-autofocus]') ?? modal)?.focus()
+  } else {
+    returnFocusTo?.focus({ preventScroll: true })
+    returnFocusTo = null
+  }
+}, { immediate: true })
+
+const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex="-1"])'
+
+// 按键在对话框内处理完，不再冒泡给背后的页面
+const handleKeydown = (e: KeyboardEvent) => {
+  if (e.key === 'Escape' && props.closeOnEsc) {
     close()
+    return
+  }
+  if (e.key !== 'Tab') return
+
+  const items = [...modalRef.value!.querySelectorAll<HTMLElement>(FOCUSABLE)]
+  const [first, last] = [items[0], items[items.length - 1]]
+  const active = document.activeElement
+  if (e.shiftKey ? active === first || active === modalRef.value : active === last) {
+    e.preventDefault()
+    ;(e.shiftKey ? last : first)?.focus()
   }
 }
-
-onMounted(() => {
-  document.addEventListener('keydown', handleEsc)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('keydown', handleEsc)
-  if (props.modelValue) {
-    unlockScroll()
-  }
-})
 
 // 暴露关闭方法
 defineExpose({ close })
@@ -123,7 +137,6 @@ defineExpose({ close })
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 1000;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -141,6 +154,12 @@ defineExpose({ close })
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-xl);
   overflow: hidden;
+}
+
+/* 对话框容器只是没有可聚焦元素时的落脚点，不需要焦点环 */
+.modal:focus-visible {
+  outline: none;
+  box-shadow: var(--shadow-xl);
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════

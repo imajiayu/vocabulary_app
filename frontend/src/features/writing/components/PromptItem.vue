@@ -119,17 +119,20 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed } from 'vue'
 import type { WritingPrompt } from '@/shared/types/writing'
 import { SESSION_STATUS_LABELS } from '@/shared/types/writing'
 import { useWritingContext } from '../composables'
 import PromptTextEditor from './PromptTextEditor.vue'
+import { useClickOutside } from '@/shared/composables/useClickOutside'
+import { useToast } from '@/shared/composables/useToast'
 
 const props = defineProps<{
   prompt: WritingPrompt
 }>()
 
 const context = useWritingContext()
+const toast = useToast()
 
 // Local state
 const showMoveMenu = ref(false)
@@ -161,7 +164,7 @@ function handleClick() {
     if (!isExpanded.value && context.currentSession.value) {
       const currentPromptId = context.currentSession.value.prompt_id
       if (currentPromptId === props.prompt.id) {
-        context.deselectSession()
+        context.selectPrompt(null)
       }
     }
   } else {
@@ -174,7 +177,7 @@ function handleClick() {
 function handleToggleSession(sessionId: number) {
   if (context.currentSession.value?.id === sessionId) {
     // Already selected, deselect
-    context.deselectSession()
+    context.selectPrompt(null)
   } else {
     // Select this session (also sets selectedPrompt internally)
     context.selectSession(sessionId)
@@ -191,7 +194,7 @@ async function handleEditSave(text: string) {
     await context.updatePrompt(props.prompt.id, { prompt_text: text })
     showEditModal.value = false
   } catch {
-    alert('更新题目失败')
+    toast.error('更新题目失败')
   } finally {
     editSubmitting.value = false
   }
@@ -203,7 +206,11 @@ function toggleMoveMenu() {
 
 async function handleMove(folderId: number | null) {
   showMoveMenu.value = false
-  await context.movePrompt(props.prompt.id, folderId)
+  try {
+    await context.movePrompt(props.prompt.id, folderId)
+  } catch {
+    toast.error('移动题目失败')
+  }
 }
 
 function handleDeleteSession(sessionId: number) {
@@ -220,20 +227,7 @@ function formatSessionDate(dateStr: string): string {
 }
 
 // 点击外部关闭菜单
-function handleClickOutside(e: MouseEvent) {
-  const target = e.target as HTMLElement
-  if (!target.closest('.move-dropdown')) {
-    showMoveMenu.value = false
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
+useClickOutside('.move-dropdown', () => { showMoveMenu.value = false })
 </script>
 
 <style scoped>
@@ -287,12 +281,12 @@ onUnmounted(() => {
 
 .is-task-1 .task-badge {
   background: rgba(34, 197, 94, 0.15);
-  color: #22c55e;
+  color: var(--writing-task-1);
 }
 
 .is-task-2 .task-badge {
   background: rgba(168, 85, 247, 0.15);
-  color: #a855f7;
+  color: var(--writing-task-2);
 }
 
 /* ── Prompt Text (full display, no truncation) ── */
@@ -481,18 +475,18 @@ onUnmounted(() => {
 .session-status.status-outline,
 .session-status.status-writing {
   background: rgba(251, 191, 36, 0.12);
-  color: #fbbf24;
+  color: var(--writing-status-active);
 }
 
 .session-status.status-feedback,
 .session-status.status-revision {
   background: rgba(59, 130, 246, 0.12);
-  color: #60a5fa;
+  color: var(--writing-status-review);
 }
 
 .session-status.status-completed {
   background: rgba(34, 197, 94, 0.12);
-  color: #22c55e;
+  color: var(--writing-status-done);
 }
 
 .session-date {

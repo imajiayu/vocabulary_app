@@ -33,12 +33,6 @@ const props = withDefaults(defineProps<Props>(), {
   showStatsButton: false
 })
 
-const emit = defineEmits<{
-  beforeNavigate: []
-  afterNavigate: []
-  navigationError: [error: Error]
-}>()
-
 const router = useRouter()
 const isNavigating = ref(false)
 const { isMobile } = useBreakpoint()
@@ -84,14 +78,8 @@ const goHome = async () => {
 
   try {
     isNavigating.value = props.showHomeLoading
-    emit('beforeNavigate')
-
     await router.push(props.homeButtonTo)
-
-    emit('afterNavigate')
-  } catch (error) {
-    emit('navigationError', error as Error)
-
+  } catch {
     // 备选方案：使用原生跳转
     window.location.href = props.homeButtonTo
   } finally {
@@ -229,7 +217,7 @@ const goStats = () => {
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1000;
+  z-index: var(--z-sticky);
   box-shadow:
     0 4px 20px rgba(139, 105, 20, 0.06),
     0 1px 3px rgba(0, 0, 0, 0.04);
@@ -502,25 +490,6 @@ const goStats = () => {
   text-overflow: ellipsis;
 }
 
-:deep(.nav-link) {
-  display: flex;
-  align-items: center;
-  gap: 0.25rem;
-  color: var(--primitive-copper-600);
-  text-decoration: none;
-  font-family: var(--font-ui);
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: color 0.2s ease;
-  white-space: nowrap;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-}
-
-:deep(.nav-link:hover) {
-  color: var(--primitive-copper-700);
-}
-
 :deep(.button) {
   padding: 0.375rem 0.75rem;
   border-radius: var(--radius-sm);
@@ -552,11 +521,11 @@ const goStats = () => {
   background: var(--gradient-primary);
   border-color: transparent;
   color: var(--primitive-paper-50);
-  box-shadow: 0 2px 8px rgba(153, 107, 61, 0.2);
+  box-shadow: var(--shadow-brand-sm);
 }
 
 :deep(.button.primary:hover) {
-  box-shadow: 0 4px 12px rgba(153, 107, 61, 0.3);
+  box-shadow: var(--shadow-brand-md);
   transform: translateY(-1px);
 }
 

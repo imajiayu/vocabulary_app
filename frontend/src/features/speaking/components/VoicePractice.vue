@@ -77,13 +77,13 @@
 
       <!-- 录音中：停止/完成按钮 -->
       <template v-else-if="machine.state === 'RECORDING'">
-        <button class="control-btn cancel-btn" @click="stopRecordingAndReset">
+        <button class="control-btn cancel-btn" @click="cancelRecording">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
             <rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/>
           </svg>
           <span class="btn-label">取消</span>
         </button>
-        <button class="control-btn finish-btn" @click="stopRecording">
+        <button class="control-btn finish-btn" @click="stopRecording" :disabled="!isRecording">
           <div class="btn-glow"></div>
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
             <path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -103,7 +103,7 @@
       </template>
 
       <!-- 完成状态：重试/提交按钮 -->
-      <template v-else-if="currentRecord.ai_feedback && currentRecord.score">
+      <template v-else-if="machine.state === 'COMPLETED'">
         <button class="control-btn retry-btn" @click="restartPractice">
           <svg class="btn-icon" viewBox="0 0 24 24" fill="none">
             <path d="M1 4V10H7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -129,104 +129,47 @@
         <line x1="12" y1="8" x2="12" y2="12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
         <circle cx="12" cy="16" r="1" fill="currentColor"/>
       </svg>
-      <span>{{ machine.context.error || '出错了' }}</span>
-      <button class="error-dismiss" @click="restartPractice">重试</button>
+      <span class="error-message">{{ machine.context.error }}</span>
+      <div class="error-actions">
+        <button v-if="currentRecord.audio_file" class="error-dismiss" @click="retryAnalysis">重新分析</button>
+        <button class="error-dismiss" @click="restartPractice">重新录音</button>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, onUnmounted } from 'vue'
-import { speakingLogger } from '@/shared/utils/logger'
-import { Question, SpeakingRecord } from '@/shared/types'
-import { api } from '@/shared/api'
-import type { CreateRecordPayload } from '@/shared/api/speaking'
-import { useAudioRecording } from '../composables/useAudioRecording'
-import { transcribeAudio } from '@/shared/services/transcription'
-import { useWebSpeechRecognition } from '@/shared/services/webSpeechRecognition'
+import { computed } from 'vue'
+import type { Question, SpeakingRecord } from '@/shared/types'
+import { useVoicePracticeSession } from '../composables/useVoicePracticeSession'
 import SwitchTab from '@/shared/components/controls/SwitchTab.vue'
 
 const props = defineProps<{ question: Question | null }>()
 const emit = defineEmits<{
-  newRecord: [record: SpeakingRecord]
   temporaryRecord: [record: Partial<SpeakingRecord> | null]
-  recordSaved: [payload: { tempId: number, savedRecord: SpeakingRecord }]
-  recordSaveFailed: [tempId: number]
 }>()
 
-// =========================
-// 状态机定义
-// =========================
-type State = 'IDLE' | 'RECORDING' | 'ANALYZING' | 'COMPLETED' | 'ERROR'
-
-type Event =
-  | 'START_PRACTICE'
-  | 'STOP_RECORDING'
-  | 'CANCEL_RECORDING'
-  | 'ANALYSIS_SUCCESS'
-  | 'ANALYSIS_ERROR'
-  | 'SUBMIT'
-  | 'RESTART'
-  | 'ERROR'
-
-interface StateContext {
-  record: Partial<SpeakingRecord & { cancelled?: boolean }>
-  error?: string
-}
-
-interface StateMachine {
-  state: State
-  context: StateContext
-  transitions: Record<State, Partial<Record<Event, State>>>
-}
-
-// 状态机配置
-const createStateMachine = (): StateMachine => ({
-  state: 'IDLE',
-  context: {
-    record: {},
-    error: undefined
-  },
-  transitions: {
-    IDLE: {
-      START_PRACTICE: 'RECORDING'
-    },
-    RECORDING: {
-      STOP_RECORDING: 'ANALYZING',
-      CANCEL_RECORDING: 'IDLE',
-      ERROR: 'ERROR'
-    },
-    ANALYZING: {
-      ANALYSIS_SUCCESS: 'COMPLETED',
-      ANALYSIS_ERROR: 'ERROR',
-      ERROR: 'ERROR'
-    },
-    COMPLETED: {
-      SUBMIT: 'IDLE',
-      RESTART: 'RECORDING'
-    },
-    ERROR: {
-      RESTART: 'IDLE'
-    }
-  }
+const {
+  machine,
+  selectedProvider,
+  isRecording,
+  recordingTime,
+  formatTime,
+  startPractice,
+  restartPractice,
+  stopRecording,
+  cancelRecording,
+  retryAnalysis,
+  submitPractice
+} = useVoicePracticeSession({
+  question: () => props.question,
+  onTemporaryRecord: (record) => emit('temporaryRecord', record)
 })
 
-// 状态机实例
-const machine = ref<StateMachine>(createStateMachine())
-
-// 使用录音 composable
-const audioRecording = useAudioRecording()
-
-// 使用 Web Speech API 语音识别（英语）
-const webSpeech = useWebSpeechRecognition({ lang: 'en-US' })
-
-// 转录方式 — 本地状态，不持久化
 const providerTabs = [
   { value: 'web-speech', label: '实时识别' },
   { value: 'ai-transcription', label: 'AI 转录' },
 ]
-const selectedProvider = ref('web-speech')
-const useWebSpeech = computed(() => selectedProvider.value === 'web-speech')
 const providerDescription = computed(() => {
   if (selectedProvider.value === 'web-speech') {
     return '边说边看文字，实时显示识别结果'
@@ -234,49 +177,8 @@ const providerDescription = computed(() => {
   return '录音结束后统一转录，识别更准确'
 })
 
-// 状态机操作
-const transition = (event: Event): void => {
-  const currentState = machine.value.state
-  const nextState = machine.value.transitions[currentState][event]
-
-  if (nextState) {
-    machine.value.state = nextState
-    handleStateEntry(nextState, event)
-  } else {
-    speakingLogger.warn(`Invalid transition: ${currentState} --${event}--> ?`)
-  }
-}
-
-// 状态进入处理
-const handleStateEntry = (state: State, event: Event): void => {
-  switch (state) {
-    case 'IDLE':
-      handleIdleEntry()
-      break
-    case 'RECORDING':
-      if (event === 'START_PRACTICE') {
-        handleRecordingStart()
-      } else if (event === 'RESTART') {
-        handleRecordingRestart()
-      }
-      updateTemporaryRecord()
-      break
-    case 'ANALYZING':
-      processTranscriptionAndAnalysis()
-      break
-    case 'COMPLETED':
-      handleCompletedEntry()
-      break
-    case 'ERROR':
-      handleErrorEntry()
-      break
-  }
-}
-
-// 计算属性
 const isProcessing = computed(() => machine.value.state === 'ANALYZING')
 const currentRecord = computed(() => machine.value.context.record)
-const recordingTime = computed(() => audioRecording.context.value.recordingTime)
 
 const consoleStateClass = computed(() => ({
   'state-idle': machine.value.state === 'IDLE',
@@ -298,311 +200,23 @@ const statusLabel = computed(() => {
 
 const statusDetail = computed(() => {
   switch (machine.value.state) {
-    case 'RECORDING': return '请清晰地说出你的回答'
+    case 'RECORDING': return isRecording.value ? '请清晰地说出你的回答' : '正在打开麦克风...'
     case 'ANALYZING': return '正在处理你的回答...'
     case 'COMPLETED': return '查看下方的结果'
-    case 'ERROR': return machine.value.context.error || '请重试'
+    case 'ERROR': return currentRecord.value.audio_file ? '录音已保留，可以重新分析' : '请重试'
     default: return '点击按钮开始'
   }
 })
 
-const processingText = computed(() => {
-  if (!useWebSpeech.value && !currentRecord.value.user_answer) {
-    return '正在转录语音...'
-  }
-  return '正在生成反馈...'
-})
+const processingText = computed(() =>
+  currentRecord.value.user_answer ? '正在生成反馈...' : '正在转录语音...'
+)
 
 const scoreOffset = computed(() => {
   const score = currentRecord.value.score || 0
   const circumference = 2 * Math.PI * 42
   return circumference - (score / 9) * circumference
 })
-
-// 监听题目变化，重置状态机
-watch(() => props.question, (newQuestion, oldQuestion) => {
-  if (newQuestion !== oldQuestion) {
-    machine.value = createStateMachine()
-    handleIdleEntry()
-  }
-}, { immediate: false })
-
-// 监听 Web Speech 识别结果变化
-watch(
-  [() => webSpeech.transcript.value, () => webSpeech.interimTranscript.value],
-  () => {
-    if (machine.value.state === 'RECORDING') {
-      updateTemporaryRecord()
-    }
-  }
-)
-
-// 组件卸载时清理资源
-let isMounted = true
-onUnmounted(() => {
-  isMounted = false
-  handleIdleEntry()
-})
-
-// =========================
-// 状态机处理器
-// =========================
-const handleIdleEntry = (): void => {
-  audioRecording.resetRecording()
-  webSpeech.abort()
-  machine.value.context.record = {}
-  machine.value.context.error = undefined
-  emit('temporaryRecord', null)
-}
-
-const handleRecordingStart = async (): Promise<void> => {
-  if (!props.question) return
-
-  try {
-    machine.value.context.record = {
-      user_answer: '',
-      ai_feedback: '',
-      score: 0,
-      created_at: new Date().toISOString()
-    }
-
-    if (useWebSpeech.value && webSpeech.isSupported.value) {
-      webSpeech.start()
-      speakingLogger.log('Web Speech API 已启动')
-    }
-
-    await audioRecording.setupAudioRecording(
-      (_pcm16Data: Int16Array) => {
-        updateTemporaryRecord()
-      },
-      () => {
-        if (!machine.value.context.record.cancelled) {
-          transition('STOP_RECORDING')
-        }
-      },
-      !useWebSpeech.value // AI 转录需要 webm 格式
-    )
-  } catch (error) {
-    speakingLogger.error('无法访问麦克风', error)
-    alert('无法访问麦克风，请检查权限')
-    transition('ERROR')
-  }
-}
-
-const handleRecordingRestart = (): void => {
-  handleIdleEntry()
-  handleRecordingStart()
-}
-
-const handleCompletedEntry = (): void => {
-  emit('temporaryRecord', { ...machine.value.context.record })
-}
-
-const handleErrorEntry = (): void => {
-  speakingLogger.error('Entered ERROR state:', machine.value.context.error)
-  emit('temporaryRecord', null)
-}
-
-// =========================
-// 工具函数
-// =========================
-const formatTime = (seconds: number) => {
-  const mins = Math.floor(seconds / 60)
-  const secs = seconds % 60
-  return `${mins}:${secs.toString().padStart(2, '0')}`
-}
-
-const updateTemporaryRecord = () => {
-  if (!props.question) return
-
-  let displayText = '等待语音...'
-  let feedbackText = '录音结束后将进行转录...'
-
-  if (machine.value.state === 'RECORDING') {
-    if (useWebSpeech.value && webSpeech.isListening.value) {
-      const currentText = webSpeech.getCurrentText()
-      displayText = currentText || '正在聆听...'
-    } else {
-      displayText = '正在聆听...'
-    }
-    feedbackText = '等待录音结束...'
-  }
-
-  const tempRecord: Partial<SpeakingRecord> = {
-    question_id: props.question.id,
-    user_answer: displayText,
-    audio_file: '',
-    ai_feedback: feedbackText,
-    score: undefined
-  }
-
-  emit('temporaryRecord', tempRecord)
-}
-
-// =========================
-// 处理函数
-// =========================
-const processTranscriptionAndAnalysis = async (): Promise<void> => {
-  try {
-    const audioFile = audioRecording.createAudioFile()
-    machine.value.context.record.audio_file = audioFile
-    machine.value.context.record.question_id = props.question?.id
-
-    let transcriptText = ''
-
-    if (useWebSpeech.value) {
-      // Web Speech API：实时识别，停止时获取最终结果
-      transcriptText = webSpeech.stop()
-      speakingLogger.log('Web Speech API 结果:', transcriptText)
-    } else {
-      // Google Cloud STT：录音结束后批量转录
-      speakingLogger.log('Google Cloud STT 转录中...')
-      const durationSeconds = audioRecording.context.value.recordingTime
-      const result = await transcribeAudio(audioFile, durationSeconds)
-      if (!isMounted) return
-      if (result.success) {
-        transcriptText = result.text
-      } else {
-        machine.value.context.error = result.error || '转录失败'
-        transition('ANALYSIS_ERROR')
-        return
-      }
-    }
-
-    if (!transcriptText.trim()) {
-      machine.value.context.error = '未检测到语音，请重试'
-      transition('ANALYSIS_ERROR')
-      return
-    }
-
-    machine.value.context.record.user_answer = transcriptText
-    emit('temporaryRecord', { ...machine.value.context.record })
-
-    const feedback = await getAIFeedback(transcriptText)
-    if (!isMounted) return
-    // 用分隔符合并两部分存入 ai_feedback
-    machine.value.context.record.ai_feedback = feedback.chineseFeedback && feedback.improvedEnglish
-      ? `${feedback.chineseFeedback}\n---\n${feedback.improvedEnglish}`
-      : feedback.chineseFeedback || feedback.improvedEnglish || ''
-    machine.value.context.record.score = feedback.score
-
-    emit('temporaryRecord', { ...machine.value.context.record })
-    transition('ANALYSIS_SUCCESS')
-  } catch (error) {
-    if (!isMounted) return
-    speakingLogger.error('处理错误:', error)
-    machine.value.context.error = '处理失败，请重试'
-    transition('ANALYSIS_ERROR')
-  }
-}
-
-// =========================
-// 用户操作接口
-// =========================
-const startPractice = () => {
-  transition('START_PRACTICE')
-}
-
-const stopRecording = () => {
-  if (audioRecording.isRecording.value) {
-    audioRecording.stopRecording()
-  }
-}
-
-const stopRecordingAndReset = () => {
-  if (audioRecording.isRecording.value) {
-    machine.value.context.record.cancelled = true
-    audioRecording.cancelRecording()
-    transition('CANCEL_RECORDING')
-  }
-}
-
-const restartPractice = () => {
-  transition('RESTART')
-}
-
-const submitPractice = () => {
-  if (!props.question || !machine.value.context.record.user_answer ||
-      !machine.value.context.record.audio_file || !machine.value.context.record.ai_feedback) return
-
-  if (machine.value.context.record.user_answer.includes('转录中') ||
-      machine.value.context.record.ai_feedback.includes('生成') ||
-      !machine.value.context.record.score) {
-    speakingLogger.warn('数据还在处理中，请等待完成后再提交')
-    return
-  }
-
-  // 在 transition 清空 context 之前，先快照所有数据
-  const audioFile = machine.value.context.record.audio_file as File
-  const userAnswer = machine.value.context.record.user_answer
-  const aiFeedback = machine.value.context.record.ai_feedback!
-  const score = machine.value.context.record.score!
-  const questionId = props.question.id
-
-  // 构建乐观记录（负数 ID 标记为未持久化，blob URL 用于本地播放）
-  const tempId = -Date.now()
-  const optimisticRecord: SpeakingRecord = {
-    id: tempId,
-    question_id: questionId,
-    user_answer: userAnswer,
-    audio_file: URL.createObjectURL(audioFile),
-    ai_feedback: aiFeedback,
-    score: score,
-    created_at: new Date().toISOString()
-  }
-
-  // 立即更新 UI，不等待网络
-  emit('newRecord', optimisticRecord)
-  transition('SUBMIT')
-
-  // 异步持久化（上传音频 + 写入数据库）
-  saveRecord({
-    question_id: questionId,
-    user_answer: userAnswer,
-    audio_file: audioFile,
-    ai_feedback: aiFeedback,
-    score: score
-  })
-    .then(savedRecord => {
-      URL.revokeObjectURL(optimisticRecord.audio_file as string)
-      emit('recordSaved', { tempId, savedRecord })
-    })
-    .catch(() => {
-      emit('recordSaveFailed', tempId)
-    })
-}
-
-// =========================
-// API函数
-// =========================
-const getAIFeedback = async (userAnswer: string) => {
-  try {
-    const result = await api.speaking.getAiFeedback(
-      props.question?.question_text || '',
-      userAnswer,
-      props.question?.topic_title,
-      props.question?.part
-    )
-    return {
-      chineseFeedback: result.chineseFeedback || '',
-      improvedEnglish: result.improvedEnglish || '',
-      score: result.score || 0
-    }
-  } catch (e) {
-    speakingLogger.error('获取AI反馈失败:', e)
-    return { chineseFeedback: '', improvedEnglish: '', score: 0 }
-  }
-}
-
-const saveRecord = async (record: CreateRecordPayload): Promise<SpeakingRecord> => {
-  try {
-    const result = await api.speaking.createRecord(record)
-    return result
-  } catch (e) {
-    speakingLogger.error('保存记录失败:', e)
-    throw e
-  }
-}
 </script>
 
 <style scoped>
@@ -1007,11 +621,16 @@ const saveRecord = async (record: CreateRecordPayload): Promise<SpeakingRecord> 
   background: radial-gradient(circle at center, rgba(255, 255, 255, 0.25), transparent 70%);
 }
 
-.finish-btn:hover .btn-glow {
+.finish-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.finish-btn:hover:not(:disabled) .btn-glow {
   opacity: 1;
 }
 
-.finish-btn:hover {
+.finish-btn:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow: 0 6px 20px rgba(93, 122, 93, 0.4);
 }
@@ -1088,6 +707,7 @@ const saveRecord = async (record: CreateRecordPayload): Promise<SpeakingRecord> 
 
 .error-toast {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 16px 20px;
@@ -1104,8 +724,25 @@ const saveRecord = async (record: CreateRecordPayload): Promise<SpeakingRecord> 
   flex-shrink: 0;
 }
 
+/* 上游报错可能很长，这里只留三行，完整内容在录音历史的当前会话里 */
+.error-message {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.error-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
 .error-dismiss {
-  margin-left: auto;
   padding: 6px 14px;
   background: rgba(155, 59, 59, 0.2);
   border: 1px solid rgba(155, 59, 59, 0.4);

@@ -3,14 +3,14 @@
  *
  * 组合 5 个子模块，保持对外接口不变：
  * - useReviewQueue:    队列管理、分页加载、进度恢复
- * - useReviewProgress: debounced index 持久化、beforeunload
+ * - useReviewProgress: 会话快照与索引的持久化
  * - useReviewResult:   结果计算、通知、负荷缓存
  * - useLapseSession:   Expanding Retrieval Practice
  * - useAudioPreloader: 音频预加载、缓存清理
  */
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { SpellingData } from '@/shared/types'
+import type { SpellingData, Word } from '@/shared/types'
 
 import { useReviewQueue } from './review/useReviewQueue'
 import { useReviewProgress } from './review/useReviewProgress'
@@ -33,10 +33,10 @@ export type { ReviewNotificationState } from './review/useReviewResult'
 
 export const useReviewStore = defineStore('review', () => {
   // === 子模块 ===
-  const queue = useReviewQueue()
   const progress = useReviewProgress()
+  const queue = useReviewQueue(progress)
   const result = useReviewResult()
-  const lapse = useLapseSession()
+  const lapse = useLapseSession(progress, result.reportPersistError)
 
   // 状态
   const mode = ref<ReviewMode>('mode_review')
@@ -53,25 +53,23 @@ export const useReviewStore = defineStore('review', () => {
 
   const progressPercent = computed(() => {
     if (mode.value === 'mode_lapse') {
-      return lapse.progress(queue.totalWords.value)
+      return lapse.progressPercent(queue.totalWords.value)
     }
     return 0
   })
 
-  const shouldLoadMore = computed(() => queue.shouldLoadMore(mode.value))
   const isCompleted = computed(() => queue.isCompleted(mode.value))
   const globalIndex = computed(() => queue.globalIndex(mode.value))
 
   // === 方法 ===
-  const loadWords = async (resetQueue = false, silent = false): Promise<void> => {
-    await queue.loadWords(
-      mode.value,
-      resetQueue,
-      silent,
-      progress.cancelPendingIndex,
-      lapse.graduatedCount,
-      lapse.wordGapLevels
-    )
+  const loadMore = () => queue.loadMore(mode.value)
+
+  // 非 lapse 模式推进到下一个词。索引随推进立即落库，不等本次结果保存：
+  // 结果保存失败的词 next_review 不变，下次会话仍会出现；反过来索引落后会让已答的词被重复计算
+  const advanceQueue = () => {
+    queue.currentIndex.value++
+    progress.advanceIndex(globalIndex.value)
+    void loadMore()
   }
 
   const submitResult = (wordId: number, wordResult: WordResult): void => {
@@ -92,10 +90,7 @@ export const useReviewStore = defineStore('review', () => {
     }
 
     // === 非 Lapse 模式 ===
-    queue.currentIndex.value++
-    if (shouldLoadMore.value && !isCompleted.value) {
-      loadWords(false, true)
-    }
+    advanceQueue()
 
     if (!wordForCalc) return
 
@@ -106,10 +101,8 @@ export const useReviewStore = defineStore('review', () => {
       wordResult,
       mode.value,
       source,
-      globalIndex.value,
       queue.wordQueue.value,
-      wordId,
-      progress.debouncedUpdateProgressIndex
+      wordId
     )
   }
 
@@ -120,36 +113,24 @@ export const useReviewStore = defineStore('review', () => {
       lapse.stopLapseWord(queue.wordQueue.value, wordId)
       queueVersion.value++
     } else {
-      queue.currentIndex.value++
-      if (shouldLoadMore.value && !isCompleted.value) {
-        loadWords(false, true)
-      }
-    }
-
-    if (mode.value !== 'mode_lapse') {
-      result.stopReviewWordNonLapse(
-        wordId,
-        queue.wordQueue,
-        progress.debouncedUpdateProgressIndex,
-        () => globalIndex.value
-      )
+      advanceQueue()
+      result.stopWordNonLapse('stop_review', wordId, queue.wordQueue)
     }
   }
 
   const stopSpellWord = (wordId: number): void => {
     result.wordResults.value.set(wordId, true)
+    advanceQueue()
+    result.stopWordNonLapse('stop_spell', wordId, queue.wordQueue)
+  }
 
-    queue.currentIndex.value++
-    if (shouldLoadMore.value && !isCompleted.value) {
-      loadWords(false, true)
-    }
+  // 侧边栏「忘记 / 拼写重置」：注入当前 mode + 队列，逻辑在 useReviewResult 内
+  const applyForgetReset = (wordId: number, updatedWord: Word, scheduledDay: number): void => {
+    result.applyForgetReset(wordId, updatedWord, scheduledDay, mode.value, queue.wordQueue.value)
+  }
 
-    result.stopSpellWordNonLapse(
-      wordId,
-      queue.wordQueue,
-      progress.debouncedUpdateProgressIndex,
-      () => globalIndex.value
-    )
+  const applySpellReset = (wordId: number, updatedWord: Word, scheduledDay: number): void => {
+    result.applySpellReset(wordId, updatedWord, scheduledDay, mode.value, queue.wordQueue.value)
   }
 
   const removeWordFromLapseSession = (wordId: number): void => {
@@ -158,7 +139,7 @@ export const useReviewStore = defineStore('review', () => {
   }
 
   const removeWordFromSnapshot = (wordId: number): void => {
-    queue.removeWordFromSnapshot(wordId, progress.debouncedUpdateProgressIndex, mode.value)
+    queue.removeWordFromSnapshot(wordId, mode.value)
   }
 
   const switchMode = async (newMode: ReviewMode): Promise<void> => {
@@ -168,9 +149,7 @@ export const useReviewStore = defineStore('review', () => {
     result.reviewLoadsCache.value = null
     result.spellLoadsCache.value = null
     lapse.reset()
-    await queue.initializeShuffle()
-    await queue.loadSettings()
-    await loadWords(true)
+    await queue.loadWords(newMode, lapse.graduatedCount, lapse.wordGapLevels)
   }
 
   const setAudioType = (type: AudioType) => {
@@ -204,6 +183,7 @@ export const useReviewStore = defineStore('review', () => {
     audioType,
     isLoading: queue.isLoading,
     isBackgroundLoading: queue.isBackgroundLoading,
+    loadError: queue.loadError,
     totalWords: queue.totalWords,
     settings: queue.settings,
     wordResults: result.wordResults,
@@ -223,25 +203,24 @@ export const useReviewStore = defineStore('review', () => {
     // 计算属性
     currentWord,
     progress: progressPercent,
-    shouldLoadMore,
     isCompleted,
     globalIndex,
 
     // 方法
-    loadWords,
+    loadMore,
     submitResult,
     stopReviewWord,
     stopSpellWord,
+    applyForgetReset,
+    applySpellReset,
     removeWordFromLapseSession,
     removeWordFromSnapshot,
     switchMode,
     setAudioType,
     reset,
-    initializeShuffle: queue.initializeShuffle,
     restoreFromProgress,
     preloadUpcomingAudio: audio.preloadUpcomingAudio,
     closeNotification: result.closeNotification,
-    flushProgressIndex: progress.flushProgressIndex,
     clearSessionProgress: progress.clearSessionProgress,
   }
 })
