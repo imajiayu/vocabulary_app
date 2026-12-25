@@ -12,7 +12,8 @@ concurrency:
 jobs:
   # 在 GitHub runner 上先跑类型检查 + 前后端测试，失败则不部署
   test:
-    runs-on: ubuntu-latest
+    # 固定版本：ubuntu-latest（26.04 起）没有 Python 3.9 的安装包，而生产服务器是 3.9
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
