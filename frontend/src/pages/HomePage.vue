@@ -157,7 +157,7 @@ const { config: ukConfig } = useCourseConfig('ukrainian')
 const VALID_TABS = ['words', 'speaking', 'writing', 'course-uk', 'settings']
 function resolveInitialTab(): string {
   const stored = localStorage.getItem('activeTab')
-  // 仅恢复已知 tab；历史遗留值（如已下线的 'course-legal'）回退到单词，避免渲染空白
+  // 仅恢复已知 tab；历史遗留值回退到单词，避免渲染空白
   if (stored && VALID_TABS.includes(stored)) return stored
   return 'words'
 }
